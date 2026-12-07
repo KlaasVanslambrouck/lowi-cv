@@ -165,6 +165,44 @@ IndexNow niet; daar blijven de sitemap en Search Console de weg.
 - **Wanneer:** na een deploy met inhoudelijke wijzigingen, niet bij elke commit.
   Zonder echte wijziging pingen levert niets op en kan tot `429` leiden.
 
+## Kerstspel (verborgen route)
+
+Een klein mobiel 3D-spel onder `/k/<sleutel>`, buiten de portfolio-site.
+
+- **Route**: `app/(kerstspel)/k/[sleutel]/` heeft een eigen root layout (eigen
+  `<html>`, minimale CSS, `viewport-fit=cover`, donkere themeColor; geen
+  portfolio-chrome en geen analytics). Metadata is altijd `noindex, nofollow`
+  met een neutrale titel. De route staat niet in sitemap, robots of llms.txt en
+  niet in de matcher van `proxy.ts`.
+- **404**: een verkeerde sleutel (of ontbrekende env) geeft `notFound()`; het
+  segment toont daarvoor dezelfde inhoud als de site-404
+  (`components/SiteNotFound.tsx`, gedeeld met `app/global-not-found.tsx`).
+- **Toegang**: sleutel en geheimen staan enkel in env (`KERSTSPEL_*`, zie
+  `.env.local.example`). Wachtwoordscherm zonder tekst (server action,
+  constant-time vergelijking, in-memory IP-limiet) of QR-ingang
+  `GET /k/<sleutel>/toegang?t=...`. Beide zetten een httpOnly-cookie
+  `<exp>.<hmac>` (pad `/k/<sleutel>`, 60 dagen). Logica en tests:
+  `lib/kerstspel/toegang.ts`.
+- **Assets**: nooit in git of `public/`. `GET /k/<sleutel>/assets` leest
+  `manifest.json` uit de privé-bucket `KERSTSPEL_BUCKET` en geeft signed URL's
+  (600 s). Zonder bucket is het manifest leeg en draait het spel op grijze
+  placeholders en de demo-graaf (`lib/kerstspel/demo.ts`). Alleen de generieke
+  Basis-transcoder voor KTX2 staat in `public/vendor/basis/`.
+- **Lokale assetmodus** (enkel ontwikkelen): is `KERSTSPEL_LOKALE_ASSETS` (absoluut
+  pad) gezet en `VERCEL !== "1"`, dan geeft de assets-route URL's naar
+  `/k/<sleutel>/lokaal/<naam>`, die het bestand uit die map streamt (achter de
+  cookie, enkel namen uit de allowlist in `lib/kerstspel/lokaleAssets.ts`).
+  Daarbuiten blijft de bucket de bron.
+- **Wereld en puzzelpunten**: `wereld.glb` vervangt de demo-wereld; benoemde
+  objecten (`spel_*`) zijn tikbaar. `lib/kerstspel/puzzelPunten.ts` koppelt de
+  generieke puzzellogica aan de punt-ID's van de demo- of de echte graaf.
+  Camera's komen uit `cameras.json` met een vaste horizontale fov.
+- **Spellogica** is pure TypeScript in `lib/kerstspel/`: `navGraaf.ts` (graaf,
+  A*), `puzzel.ts` (reducer, hint), `demo.ts`. Tests ernaast.
+- **Client**: `_spel/` (R3F). Frame-loop zonder React-state (refs en
+  `useFrame`), spelstatus in een kleine store (`useSyncExternalStore`).
+- **Rooktest**: `npm run kerstspel:rooktest` (Playwright, dummy-env, lokale server).
+
 ## Open punten / technische schuld
 
 ### Jarvis krijgt geen taal mee

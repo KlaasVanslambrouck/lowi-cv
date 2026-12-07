@@ -1,0 +1,200 @@
+.spel {
+  position: fixed;
+  inset: 0;
+}
+
+/* Liggend is het hoofdformaat: het canvas vult het hele venster. */
+.canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvw;
+  height: 100dvh;
+  touch-action: none;
+}
+
+.laden {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: #0b0f1a;
+  transition: opacity 0.5s ease;
+}
+
+.verdwijn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sok {
+  width: 96px;
+  height: 112px;
+}
+
+/* Vier gezichtsknoppen in een verticale kolom rechts. */
+.knoppen {
+  position: fixed;
+  top: 50%;
+  right: calc(12px + env(safe-area-inset-right));
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transform: translateY(-50%);
+  transition: opacity 0.4s ease;
+}
+
+.gedimd {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.knop {
+  width: 60px;
+  height: 60px;
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  opacity: 0.85;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.knop svg {
+  width: 70%;
+  height: 70%;
+}
+
+/* De actieve figuur: een witte ring rond haar knop. */
+.actief {
+  opacity: 1;
+  border-color: #fff;
+  box-shadow: 0 0 0 3px #fff;
+  transform: scale(1.08);
+}
+
+.hint {
+  animation: puls 1s ease-in-out infinite;
+}
+
+.ballon {
+  font-size: 30px;
+  line-height: 1;
+  pointer-events: none;
+  animation: wip 0.9s ease-in-out infinite;
+}
+
+.fotoWrap {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  animation: verschijn 1s ease 2.5s both;
+}
+
+/* Fotokader 4:5 (placeholder). */
+.foto {
+  height: min(80dvh, 112dvw);
+  aspect-ratio: 4 / 5;
+  display: grid;
+  place-items: center;
+  font-size: 96px;
+  border: 8px solid #fff;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.4);
+}
+
+/* Handje: een geanimeerde tik op het doel (de vingertop op het doel). */
+.handje {
+  pointer-events: none;
+  transform: translateY(34px);
+  animation: tik 1s ease-in-out infinite;
+}
+
+.handje svg {
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+
+/* Gsm rechtop: enkel een draai-icoon. */
+.draai {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  place-items: center;
+  background: rgba(11, 15, 26, 0.92);
+}
+
+.draaiIcoon {
+  width: 120px;
+  height: 120px;
+}
+
+.draaiGsm {
+  transform-origin: 32px 32px;
+  animation: draai 2.4s ease-in-out infinite;
+}
+
+@media (orientation: portrait) and (max-width: 900px), (max-aspect-ratio: 1 / 1) {
+  .draai {
+    display: grid;
+  }
+}
+
+@keyframes verschijn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes tik {
+  50% {
+    transform: translateY(24px) scale(0.92);
+  }
+}
+
+@keyframes draai {
+  0%,
+  20% {
+    transform: rotate(0deg);
+  }
+  60%,
+  100% {
+    transform: rotate(-90deg);
+  }
+}
+
+@keyframes puls {
+  50% {
+    box-shadow: 0 0 0 8px rgba(255, 211, 107, 0.45);
+  }
+}
+
+@keyframes wip {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint,
+  .ballon,
+  .handje,
+  .draaiGsm,
+  .fotoWrap {
+    animation: none;
+  }
+  .laden {
+    transition: none;
+  }
+}

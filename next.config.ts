@@ -114,6 +114,15 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Verborgen kerstspel-route: niet indexeren, geen referrer, nooit cachen.
+      {
+        source: "/k/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
       // Geen Vary: Accept voor de HTML-pagina's: Next overschrijft de Vary van
       // een app-pagina met zijn eigen RSC-waarden (build/templates/app-page.js,
       // res.setHeader). De Markdown-respons zet zelf Vary: Accept, en dat is de
