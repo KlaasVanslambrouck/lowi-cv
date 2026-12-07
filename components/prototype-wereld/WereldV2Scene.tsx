@@ -10,7 +10,7 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { OrbitControls, useGLTF } from "@react-three/drei";
 import { Bloom, EffectComposer, N8AO, TiltShift2, Vignette } from "@react-three/postprocessing";
 
-const GLB = "/prototype/wereld-v2.glb";
+export const GLB_V2 = "/prototype/wereld-v2.glb";
 const DRACO = "/vendor/draco/";
 
 export type PlekId = "jij" | "lowi" | "nidus" | "cases" | "ai" | "contact";
@@ -25,6 +25,8 @@ export const PLEK_POS: Record<PlekId, [number, number, number]> = {
 };
 
 interface Props {
+  /** Pad naar de wereld-GLB; standaard wereld v2. */
+  glb?: string;
   nacht: boolean;
   actief: PlekId | null;
   onKies: (id: PlekId | null) => void;
@@ -64,8 +66,16 @@ function plekVan(obj: THREE.Object3D | null): PlekId | null {
   return null;
 }
 
-function Landschap({ nachtRef, onKies }: { nachtRef: React.RefObject<number>; onKies: Props["onKies"] }) {
-  const { scene } = useGLTF(GLB, DRACO);
+function Landschap({
+  glb,
+  nachtRef,
+  onKies,
+}: {
+  glb: string;
+  nachtRef: React.RefObject<number>;
+  onKies: Props["onKies"];
+}) {
+  const { scene } = useGLTF(glb, DRACO);
   const groepRef = useRef<THREE.Group>(null);
   const gloeiRef = useRef<{ mat: THREE.MeshStandardMaterial; basis: number }[]>([]);
 
@@ -222,7 +232,7 @@ function Inhoud(props: Props & { portret: boolean }) {
   return (
     <>
       <Regie {...props} nachtRef={nachtRef} />
-      <Landschap nachtRef={nachtRef} onKies={props.onKies} />
+      <Landschap glb={props.glb ?? GLB_V2} nachtRef={nachtRef} onKies={props.onKies} />
     </>
   );
 }
@@ -264,4 +274,4 @@ export default function WereldV2Scene(props: Props) {
   );
 }
 
-useGLTF.preload(GLB, DRACO);
+useGLTF.preload(GLB_V2, DRACO);
