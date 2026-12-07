@@ -40,7 +40,8 @@ Commits op `feat/3d-redesign` (bovenop `main`):
 - `chore: ignore blender source files`
 - `feat: add look-dev prototype for style d`: `/prototype/lookdev`, één Nidus-diorama
 - `build: self-host the draco decoder`: `public/vendor/draco/`
-- `feat: add world v2 prototype as an open landscape`: **`/prototype/wereld-v2`, de huidige referentie**
+- `feat: add world v2 prototype as an open landscape`: `/prototype/wereld-v2`
+- `feat: add world v3 prototype with the nidus hero object`: **`/prototype/wereld-v3`, de huidige referentie** (v2 + Nidus uit Higgsfield)
 
 Alle `/prototype/*`-routes zijn wegwerpcode: `noindex`, niet in sitemap of analytics. Code in `components/prototype-wereld/`.
 
@@ -83,6 +84,11 @@ Doel: de zes simpele gebouwtjes (`gebouw_<plek>`) vervangen door herkenbare, ged
 
 Geen betaalde generaties in serie zonder akkoord: toon Klaas eerst het eerste model (bv. Nidus) in de wereld.
 
+**Stand 2026-12-07 (avond):** Nidus is klaar en staat in `/prototype/wereld-v3` (`wereld_v03.blend`, GLB 632 KB). De werkwijze die werkte, met prompts en job-id's: `~/Repo/portfolio-3d-bronnen/higgsfield/nidus/LEESMIJ.md`. Kort:
+- Niet rechtstreeks tekst-naar-3D, maar eerst een **conceptbeeld** (GPT Image 2.6 via `model: auto`, quality high, 1:1, de twee stijlreferenties mee, object vrijstaand op een lichtgrijze achtergrond, driekwartzicht), dan **`meshy_v7_image_to_3d`** met `target_polycount: 15000`, `should_texture: true`, `symmetry_mode: off` (± 38 credits).
+- In Blender de texture **omzetten naar paletmaterialen per vlak** (kleur per vlak samplen, k-means, groepen toewijzen) en de texture weggooien. Zo gloeien ramen via `raam` en blijft het bestand klein.
+- Vertices samenvoegen en het model **smooth** exporteren: de browser rendert met `flatShading`, maar Draco comprimeert gedeelde vertices veel beter (± 100 KB per model in plaats van 560 KB).
+
 ## 5. Werkwijze
 
 - **Telefoontest altijd op een productiebuild:** `npm run build && npx next start -p 3200 -H 0.0.0.0`, dan `http://<lan-ip>:3200/prototype/...`. De Next 16 dev-server blokkeert JavaScript naar andere toestellen (`allowedDevOrigins`).
@@ -109,7 +115,7 @@ Bestaande sessies: grill-sessie (alle beslissingen), fase 0 prototype, look-dev 
 | 0 | Prototype en kleurstudie | ✅ |
 | 0b | Look-dev, stijlkeuze | ✅ D |
 | 0c | Wereld v2: landschap | ✅ in de browser |
-| **0d** | **Held-objecten via Higgsfield** | ⏭️ volgende |
+| **0d** | **Held-objecten via Higgsfield** | 🔄 Nidus klaar, vijf te gaan |
 | 1 | Copy en informatiearchitectuur (drie lagen, korte copy NL/EN, CV-samenvatting) | |
 | 2 | Kader zonder 3D (header, CV-knop, rustige weergave, panelen, fallback, routes) | |
 | 3 | De echte wereld in de site (opening met boek, tour, plekken, dag/nacht gekoppeld aan het thema, budget) | |
