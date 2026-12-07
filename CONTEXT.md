@@ -18,10 +18,13 @@ Een korte notitie in de marge van het schetsboek die commentaar geeft bij de con
 De 3D-scène die de site vormt. Je navigeert door de wereld, maar de wereld is nooit de enige plek waar content staat.
 
 **Plek**
-Een herkenbaar deel van de wereld dat bij één onderwerp hoort (bv. LOWI, Nidus). Elke plek heeft een eigen URL of anker.
+Een herkenbaar deel van de wereld dat bij één onderwerp hoort (bv. LOWI, Nidus). Elke plek staat op een eigen plateau en heeft een eigen URL of anker.
+
+**Held-object**
+Het herkenbare model dat een plek voorstelt (bv. het huisje met het nest voor Nidus).
 
 **Pop-up-wereld**
-De vorm van de wereld: het schetsboek slaat open en de plekken vouwen eruit open zoals in een pop-upboek. De bezoeker kan ze ronddraaien en aantikken.
+De vorm van de wereld: het schetsboek slaat open, de camera duikt erin en de pagina wordt een miniatuurlandschap met de plekken op gloeiende plateaus. Na de opening is het boek zelf niet meer te zien. De bezoeker kan de wereld ronddraaien en plekken aantikken.
 
 **Paneel**
 De korte versie van een plek. Het opent in de wereld wanneer je de plek aantikt en linkt door naar de volledige pagina van die plek.
