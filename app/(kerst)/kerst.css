@@ -1,0 +1,20 @@
+/* Enkel geladen door app/(kerst)/layout.tsx: de portfolio-CSS komt hier niet. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #4b5882;
+  color: #f6efe3;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-kerst), "Avenir Next", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

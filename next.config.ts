@@ -51,6 +51,10 @@ const nextConfig: NextConfig = {
   // Geen dev-badge linksonder tijdens ontwikkelen/screenshots;
   // heeft geen effect op de productie-build.
   devIndicators: false,
+  // Enkel voor `next dev`: laat een ander toestel op het lokale netwerk (bv. je
+  // gsm via http://<ip-laptop>:3000) de dev-scripts laden. Komma-gescheiden
+  // hostnamen in DEV_ORIGINS (.env.local), zodat er geen IP in de repo staat.
+  allowedDevOrigins: process.env.DEV_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean),
   experimental: {
     // Twee root layouts (app/(nl) en app/(en)/en): de 404 voor onbekende URL's
     // komt uit app/global-not-found.tsx, want er is geen gedeelde layout.
@@ -113,6 +117,13 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      // Verborgen kerstpagina (app/(kerst)): nooit indexeren, ook niet de
+      // OG-afbeelding. Bewust NIET in robots.txt: een disallow-regel zou het
+      // pad publiek maken. /kerst zelf bestaat niet (404).
+      {
+        source: "/kerst/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
       },
       // Geen Vary: Accept voor de HTML-pagina's: Next overschrijft de Vary van
       // een app-pagina met zijn eigen RSC-waarden (build/templates/app-page.js,
