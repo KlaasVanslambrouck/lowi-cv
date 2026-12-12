@@ -1,0 +1,369 @@
+/* Papieren winterkamer in CSS-3D.
+   Bühne (container, 1u = 1/400 breedte) → camera (perspectief) → draai
+   (slepen, --draai) → wereld (zacht wiegen) → vloer, wand, uitknipsels.
+   Geen filter op 3D-lagen: dat zou preserve-3d platslaan. Schaduwen zijn
+   daarom eigen vlakken op de vloer. */
+
+.buhne {
+  --u: 0.25cqw;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 10 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.buhne:global(.sleept) {
+  cursor: grabbing;
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(900 * var(--u));
+  perspective-origin: 50% 30%;
+}
+
+.draai {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-24deg) scale3d(0.8, 0.8, 0.8) rotateY(var(--draai, 0deg));
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.buhne:global(.sleept) .draai {
+  transition: none;
+}
+
+.wereld {
+  position: absolute;
+  transform-style: preserve-3d;
+  animation:
+    binnen 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) 1000ms both,
+    wiegen 18s ease-in-out 2.4s infinite alternate;
+}
+
+/* Enkel transform: een opacity-animatie maakt in Chrome de 3D-ruimte plat. */
+@keyframes binnen {
+  from {
+    transform: translateY(calc(60 * var(--u))) rotateY(-40deg) scale3d(0.85, 0.85, 0.85);
+  }
+}
+
+@keyframes wiegen {
+  from { transform: rotateY(-8deg); }
+  to { transform: rotateY(8deg); }
+}
+
+.wereld > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ---------- vloer ---------- */
+
+.schijf {
+  border-radius: 50%;
+}
+
+.schijf0 { background: #8e9ab8; }
+.schijf1 { background: #b4bed4; }
+.schijf2 {
+  background:
+    radial-gradient(closest-side, #f7f6f2 0%, #eeeef0 70%, #dcdfe8 100%);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 255, 255, 0.6);
+}
+
+.lichtvlek {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 190, 100, 0.45), rgba(255, 190, 100, 0));
+  animation: flakker 3.6s ease-in-out infinite alternate;
+}
+
+.vloerschaduw {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(40, 50, 90, 0.28), rgba(40, 50, 90, 0));
+}
+
+/* ---------- gebogen wand ---------- */
+
+.wand {
+  backface-visibility: hidden;
+  background:
+    linear-gradient(180deg, rgba(20, 30, 70, 0.28) 0%, rgba(20, 30, 70, 0) 45%),
+    hsl(220 34% var(--licht));
+  /* naadje tussen de stroken, zoals geplooid karton */
+  box-shadow: inset calc(-1 * var(--u)) 0 0 rgba(30, 40, 80, 0.08);
+}
+
+.pegels {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 14%;
+}
+
+.maan {
+  position: absolute;
+  left: 6%;
+  top: 18%;
+  width: 90%;
+  filter: drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(20, 30, 70, 0.3));
+}
+
+.wandster {
+  position: absolute;
+  left: 40%;
+  top: 34%;
+  width: 22%;
+  aspect-ratio: 1;
+  background: #f6e7c4;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: twinkel 3.4s ease-in-out infinite;
+}
+
+@keyframes twinkel {
+  50% { opacity: 0.4; }
+}
+
+/* ---------- uitknipsels ---------- */
+
+.uitknip {
+  transform-style: preserve-3d;
+}
+
+.recht {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: popOp 800ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+  animation-delay: calc(var(--op, 0ms) + 600ms);
+}
+
+@keyframes popOp {
+  from { transform: rotateX(-88deg); }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* tikken */
+.recht:global(.getikt)[data-tik="sneeuwman"],
+.recht:global(.getikt)[data-tik="hert"] {
+  animation: hup 650ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+.recht:global(.getikt)[data-tik="huis"],
+.recht:global(.getikt)[data-tik="pakjes"] {
+  animation: wiebel 600ms ease-in-out both;
+}
+
+@keyframes hup {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.08, 0.9); }
+  45% { transform: translateY(-28%) scale(0.95, 1.06); }
+  75% { transform: translateY(0) scale(1.06, 0.94); }
+}
+
+@keyframes wiebel {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-5deg); }
+  50% { transform: rotate(4deg); }
+  75% { transform: rotate(-2deg); }
+}
+
+.rook {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: rook 3.3s ease-out infinite;
+  animation-delay: calc(2.6s + var(--rook, 0s));
+}
+
+@keyframes rook {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(9px, -40px) scale(2.2); }
+}
+
+.raam {
+  animation: flakker 2.8s ease-in-out infinite alternate;
+}
+
+@keyframes flakker {
+  0% { opacity: 0.84; }
+  40% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 1; }
+}
+
+.lichtje {
+  animation: knipper 1.6s steps(1, end) infinite;
+  animation-delay: var(--lichtje, 0s);
+}
+
+@keyframes knipper {
+  50% { opacity: 0.3; }
+}
+
+/* ---------- hangende vlokjes en bordje ---------- */
+
+.hanger {
+  transform-style: preserve-3d;
+}
+
+.slinger {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% calc(-1 * var(--draad));
+  animation: slinger 5s ease-in-out infinite alternate;
+  animation-delay: calc(-1 * var(--wieg, 0s));
+}
+
+.slinger::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  width: 1px;
+  height: var(--draad);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.slinger svg {
+  animation: tol 9s ease-in-out infinite alternate;
+}
+
+@keyframes slinger {
+  from { transform: rotate(-2.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
+@keyframes tol {
+  from { transform: rotateY(-50deg); }
+  to { transform: rotateY(50deg); }
+}
+
+.bordje {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: calc(3 * var(--u));
+  background: #f5ecda;
+  color: #9a4a35;
+  font-family: var(--font-hand), cursive;
+  font-size: calc(22 * var(--u));
+  line-height: 1;
+  box-shadow: 0 calc(3 * var(--u)) 0 #d9c9a8;
+}
+
+.bordje::before,
+.bordje::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  width: 1px;
+  height: var(--draad);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.bordje::before { left: 18%; }
+.bordje::after { right: 18%; }
+
+/* ---------- vallende sneeuw (plat) ---------- */
+
+.vlokken {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: size;
+}
+
+.valvlok {
+  position: absolute;
+  top: -12px;
+  left: var(--links);
+  width: var(--grootte);
+  height: var(--grootte);
+  border-radius: 50%;
+  background: #fbfaf6;
+  box-shadow: 0 1px 1.5px rgba(30, 40, 80, 0.3);
+  animation:
+    val var(--duur) linear infinite,
+    zwaai calc(var(--duur) / 3) ease-in-out infinite alternate;
+  animation-delay: var(--vertraging);
+}
+
+@keyframes val {
+  to { transform: translateY(calc(100cqh + 24px)); }
+}
+
+@keyframes zwaai {
+  from { translate: calc(var(--zwaai) * -1) 0; }
+  to { translate: var(--zwaai) 0; }
+}
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-hand), cursive;
+  font-size: calc(17 * var(--u));
+  color: rgba(255, 250, 240, 0.8);
+  pointer-events: none;
+  animation: hint 1s ease 3.6s both;
+}
+
+.hint::before { content: "← "; }
+.hint::after { content: " →"; }
+
+@keyframes hint {
+  from { opacity: 0; }
+}
+
+/* ---------- rustige weergave: eindstand, enkel slepen blijft ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wereld,
+  .recht,
+  .rook,
+  .raam,
+  .lichtvlek,
+  .lichtje,
+  .wandster,
+  .slinger,
+  .slinger svg,
+  .hint {
+    animation: none !important;
+  }
+
+  .rook {
+    opacity: 0.5;
+  }
+
+  .vlokken {
+    display: none;
+  }
+
+  .draai {
+    transition: none;
+  }
+}
