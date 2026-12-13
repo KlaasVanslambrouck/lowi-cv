@@ -35,7 +35,7 @@
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  transform: rotateX(-24deg) scale3d(0.8, 0.8, 0.8) rotateY(var(--draai, 0deg));
+  transform: rotateX(-24deg) scale3d(0.92, 0.92, 0.92) rotateY(var(--draai, 0deg));
   transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -79,7 +79,7 @@
 .schijf1 { background: #b4bed4; }
 .schijf2 {
   background:
-    radial-gradient(closest-side, #f7f6f2 0%, #eeeef0 70%, #dcdfe8 100%);
+    radial-gradient(closest-side, #f2f5fc 0%, #e3e9f6 70%, #ced8ee 100%);
   box-shadow: inset 0 0 0 calc(2 * var(--u)) rgba(255, 255, 255, 0.6);
 }
 
@@ -99,10 +99,9 @@
 .wand {
   backface-visibility: hidden;
   background:
-    linear-gradient(180deg, rgba(20, 30, 70, 0.28) 0%, rgba(20, 30, 70, 0) 45%),
-    hsl(220 34% var(--licht));
-  /* naadje tussen de stroken, zoals geplooid karton */
-  box-shadow: inset calc(-1 * var(--u)) 0 0 rgba(30, 40, 80, 0.08);
+    linear-gradient(180deg, rgba(8, 14, 50, 0.45) 0%, rgba(8, 14, 50, 0) 60%),
+    hsl(226 58% var(--licht));
+  box-shadow: inset calc(-1 * var(--u)) 0 0 rgba(10, 16, 60, 0.12);
 }
 
 .pegels {
@@ -113,21 +112,11 @@
   height: 14%;
 }
 
-.maan {
-  position: absolute;
-  left: 6%;
-  top: 18%;
-  width: 90%;
-  filter: drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(20, 30, 70, 0.3));
-}
-
 .wandster {
   position: absolute;
-  left: 40%;
-  top: 34%;
-  width: 22%;
+  width: 5%;
   aspect-ratio: 1;
-  background: #f6e7c4;
+  background: #fff6d8;
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   animation: twinkel 3.4s ease-in-out infinite;
 }
@@ -259,31 +248,37 @@
   to { transform: rotateY(50deg); }
 }
 
-.bordje {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: calc(3 * var(--u));
-  background: #f5ecda;
-  color: #9a4a35;
-  font-family: var(--font-hand), cursive;
-  font-size: calc(22 * var(--u));
-  line-height: 1;
-  box-shadow: 0 calc(3 * var(--u)) 0 #d9c9a8;
-}
+/* ---------- gebreide slinger, patronen ---------- */
 
-.bordje::before,
-.bordje::after {
-  content: "";
+.patronen {
   position: absolute;
-  bottom: 100%;
-  width: 1px;
-  height: var(--draad);
-  background: rgba(255, 255, 255, 0.55);
+  width: 0;
+  height: 0;
+  overflow: hidden;
 }
 
-.bordje::before { left: 18%; }
-.bordje::after { right: 18%; }
+.pootjes {
+  opacity: 0.85;
+}
+
+.letterTekst {
+  font-family: var(--font-kerst), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 29px;
+  paint-order: stroke;
+}
+
+.letter {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: letterWieg 3.6s ease-in-out infinite alternate;
+  animation-delay: var(--letter, 0s);
+}
+
+@keyframes letterWieg {
+  from { transform: rotate(-3.5deg); }
+  to { transform: rotate(3.5deg); }
+}
 
 /* ---------- vallende sneeuw (plat) ---------- */
 
@@ -351,6 +346,7 @@
   .wandster,
   .slinger,
   .slinger svg,
+  .letter,
   .hint {
     animation: none !important;
   }
