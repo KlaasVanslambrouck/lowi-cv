@@ -46,7 +46,7 @@ const nidusApiUrl = process.env.NIDUS_API_URL?.trim().replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
   // Enkel `next dev`: testen op de gsm via het wifi (bv. http://192.168.0.x:3000).
-  allowedDevOrigins: ["192.168.*.*"],
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   // Drie.js-gerelateerde packages worden getranspileerd door Next zelf,
   // verdere configuratie is voor deze fase niet nodig.
   reactStrictMode: true,
