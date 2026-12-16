@@ -1,5 +1,6 @@
 import {
   AgXToneMapping,
+  Box3,
   BufferAttribute,
   BufferGeometry,
   Color,
@@ -19,7 +20,8 @@ import { type Item, wiebel } from "@/lib/kerstspel/runner/banen";
 import type { Etappe } from "@/lib/kerstspel/runner/etappes";
 import { SPOREN, type Spel } from "@/lib/kerstspel/runner/motor";
 import { K, type Route } from "@/lib/kerstspel/runner/route";
-import { type Figuur, FIGUREN } from "./figuren";
+import { type Invoer, type Modus, pose } from "./animatie";
+import { type Figuur, FIGUREN, poseer } from "./figuren";
 import type { Scherm } from "../sessie";
 import { maakItem } from "./items";
 import { legeVloer, type Plekken, type Wereld } from "./wereld";
@@ -69,7 +71,15 @@ export class Tekenaar {
 
   private klok = 0;
   private slotT = 0;
+  // voor de animatie: wanneer de speler landde of botste, en hoe diep Maurice ingedrukt is
+  private landT = -Infinity;
+  private bonkT = -Infinity;
+  private vorigeY = 0;
+  private vorigeOnk = 0;
+  private indruk = 0;
   private slotStart = new Vector3();
+  /** Waar Wolleke op Maurice landt: een stuk in hem, want hij is zacht (zie indruk). */
+  private opMauriceY = 1.0;
   private slotSok: { van: Vector3 } | null = null;
   private readonly camDoel = new Vector3();
   private readonly kijkDoel = new Vector3();
@@ -150,6 +160,10 @@ export class Tekenaar {
     this.maan.intensity = 1.1 * etappe.licht;
     this.wereld?.zetLicht(etappe.licht);
     this.slotT = 0;
+    this.landT = this.bonkT = -Infinity;
+    this.vorigeY = spel.y;
+    this.vorigeOnk = spel.onkwetsbaar;
+    this.indruk = 0;
     this.zetSpeler(spel);
     this.zetCamera(spel, 1);
   }
@@ -162,6 +176,9 @@ export class Tekenaar {
     m.groep.position.set(eind.x, 0, haak.z);
     m.groep.rotation.y = Math.PI;
     groep.add(m.groep);
+    // 1,0 op Maurice van 1,69 hoog was goedgekeurd; die verhouding blijft als hij groeit.
+    const top = new Box3().setFromObject(m.groep).max.y;
+    this.opMauriceY = top > 0 ? top * 0.59 : 1.0;
     // Rudy en Marcel kijken toe, in beeld van de slotcamera.
     const r = FIGUREN.rudy();
     r.groep.position.set(0.55 * K, 0, haak.z - 0.07 * K);
@@ -191,14 +208,9 @@ export class Tekenaar {
     if (fase === "slot" || fase === "einde") slotKlaar = this.slot(dt) || fase === "einde";
     else this.zetSpeler(spel);
 
-    const lijf = this.speler.lijf;
     const lopen = fase === "lopen";
-    lijf.position.y = lopen && spel.y === 0 ? Math.abs(Math.sin(this.klok * spel.huidig.snelheid * 1.5)) * 0.1 : 0;
-    lijf.rotation.z = lopen ? (SPOREN[spel.spoor] - spel.x) * -0.25 : 0;
-    const rek = lopen && spel.y > 0 ? 1 + Math.min(0.15, spel.vy * 0.02) : 1;
-    lijf.scale.set(1 / Math.sqrt(rek), rek, 1 / Math.sqrt(rek));
+    this.animeer(spel, fase);
     this.speler.groep.visible = !(lopen && spel.onkwetsbaar > 0 && Math.floor(this.klok * 14) % 2);
-    if (this.wachter) this.wachter.lijf.position.y = Math.abs(Math.sin(this.klok * 3)) * 0.12;
 
     if (this.wereld) for (const l of this.wereld.lampjes) l.visible = !etappe.flikker || Math.random() > 0.04;
     this.valSneeuw(dt);
@@ -208,6 +220,32 @@ export class Tekenaar {
     this.zetCamera(spel, 1 - Math.pow(0.88, dt * 60), fase);
     this.renderer.render(this.scene, this.camera);
     return { slotKlaar };
+  }
+
+  /** Houdingen (zie ./animatie): de speler volgt de motor, de anderen wachten, ademen of juichen. */
+  private animeer(spel: Spel, fase: Scherm) {
+    const speler = this.speler!;
+    if (spel.y === 0 && this.vorigeY > 0) this.landT = this.klok;
+    if (spel.onkwetsbaar > this.vorigeOnk + 0.05) this.bonkT = this.klok;
+    this.vorigeY = spel.y;
+    this.vorigeOnk = spel.onkwetsbaar;
+
+    const slot = fase === "slot" || fase === "einde";
+    const juich = slot && this.slotT > 4.3;
+    const invoer = (modus: Modus, extra: Partial<Invoer> = {}): Invoer => ({
+      t: this.klok, modus, snelheid: 0, vy: 0, zij: 0, sindsLanding: Infinity, sindsBonk: Infinity, ...extra,
+    });
+    const modus: Modus = slot ? (juich ? "feest" : "stil") : fase === "lopen" ? (spel.y > 0 ? "lucht" : "lopen") : "stil";
+    poseer(speler, pose(speler.id, invoer(modus, {
+      snelheid: spel.huidig.snelheid * spel.rem,
+      vy: spel.vy,
+      zij: fase === "lopen" ? SPOREN[spel.spoor] - spel.x : 0,
+      sindsLanding: this.klok - this.landT,
+      sindsBonk: this.klok - this.bonkT,
+    })));
+    if (this.wachter) poseer(this.wachter, pose(this.wachter.id, invoer("wacht")));
+    if (this.maurice) poseer(this.maurice, pose("maurice", invoer("stil", { indruk: this.indruk })));
+    this.toeschouwers.forEach((f, i) => poseer(f, pose(f.id, invoer(juich ? "feest" : "stil", { t: this.klok + i * 0.37 }))));
   }
 
   private zetSpeler(spel: Spel) {
@@ -260,13 +298,17 @@ export class Tekenaar {
     const speler = this.speler!;
     const maurice = this.maurice;
     if (this.slotT === 0) this.slotStart.copy(speler.groep.position);
+    const voor = this.slotT;
     this.slotT += dt;
     const t = this.slotT;
+    // landen op Maurice en op de kast: indeuken (zie animeer)
+    if ((voor < 0.5 && t >= 0.5) || (voor < 2.0 && t >= 2.0)) this.landT = this.klok;
+    this.indruk = 0;
     const haak = this.haak();
     const kastBoven = this.plekken?.kastBoven ?? 0.8 * K;
     const kastVoor = this.plekken?.kastVoor ?? 0.4 * K;
     const pos = speler.groep.position;
-    const opMaurice = (maurice ? maurice.groep.position.clone() : this.slotStart.clone()).setY(1.0);
+    const opMaurice = (maurice ? maurice.groep.position.clone() : this.slotStart.clone()).setY(this.opMauriceY);
     const opKast = new Vector3(kastVoor * 0.5, kastBoven, haak.z);
     const rand = new Vector3(kastVoor - 0.02 * K, kastBoven, haak.z);
     const voorHaak = haak.clone().add(new Vector3(1.0, -1.2, 0));
@@ -276,7 +318,7 @@ export class Tekenaar {
       speler.groep.rotation.y += (Math.PI - speler.groep.rotation.y) * 0.2;
     } else if (t < 0.8) {
       const k = (t - 0.5) / 0.3;
-      if (maurice) maurice.lijf.scale.y = 1 - Math.sin(k * Math.PI) * 0.5;
+      if (maurice) this.indruk = Math.sin(k * Math.PI);
       pos.y = opMaurice.y - Math.sin(k * Math.PI) * 0.4;
     } else if (t < 2.0) {
       pos.copy(boog(opMaurice, opKast, 14, zacht(klem((t - 0.8) / 1.2))));
@@ -300,7 +342,6 @@ export class Tekenaar {
       const k = t - 4.3;
       pos.copy(voorHaak).add(new Vector3(0, Math.abs(Math.sin(k * 6)) * 0.35, 0.35 * Math.sin(k * 3)));
       speler.groep.rotation.z = Math.sin(k * 6) * 0.2;
-      this.toeschouwers.forEach((f, i) => (f.groep.position.y = Math.abs(Math.sin(k * 6 + i)) * 0.5));
     }
     return t > 6.6;
   }

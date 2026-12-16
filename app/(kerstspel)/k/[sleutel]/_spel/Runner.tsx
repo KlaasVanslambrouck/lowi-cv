@@ -11,6 +11,8 @@ import Laadscherm from "./Laadscherm";
 import type { Bron } from "./laden";
 import { Sessie } from "./sessie";
 import { Tekenaar } from "./tekenen/scene";
+import { zetModellen } from "./tekenen/figuren";
+import { laadModellen } from "./tekenen/modellen";
 import { laadWereld } from "./tekenen/wereld";
 import styles from "./spel.module.css";
 
@@ -42,9 +44,13 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
     setSessie(s);
 
     let weg = false;
-    laadWereld(tekenaar.renderer, bron.bestanden, bron.wereldInfo, (f) => setLaden(0.2 + 0.8 * f)).then((wereld) => {
+    Promise.all([
+      laadWereld(tekenaar.renderer, bron.bestanden, bron.wereldInfo, (f) => setLaden(0.2 + 0.8 * f)),
+      laadModellen(bron.bestanden),
+    ]).then(([wereld, modellen]) => {
       if (weg) return;
-      s.zetWereld(wereld);
+      zetModellen(modellen);
+      s.zetWereld(wereld); // bouwt de etappe opnieuw, nu met de modellen
       setKlaar(true);
     });
 

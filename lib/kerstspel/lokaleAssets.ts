@@ -10,11 +10,19 @@ export const ASSETS = {
   routes: "routes_v01.json",
 } as const;
 
+/** De figuren (G3D-opkuis, spel_v01). Ontbreekt er een, dan toont het spel de placeholder. */
+export const FIGUUR_ASSETS = {
+  wolleke: "wolleke.glb",
+  rudy: "rudy.glb",
+  marcel: "marcel.glb",
+  maurice: "maurice.glb",
+} as const;
+
 export const TOEGESTANE_NAMEN: ReadonlySet<string> = new Set([
   ...Object.values(ASSETS),
   "wereld_v05_lightmap_zithoek.webp",
   "wereld_v05_lightmap_rest.webp",
-  ...["wolleke", "rudy", "marcel", "maurice"].map((f) => `${f}.glb`),
+  ...Object.values(FIGUUR_ASSETS),
 ]);
 
 export function isToegestaneNaam(naam: unknown): naam is string {

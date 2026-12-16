@@ -4,23 +4,91 @@ import {
   ConeGeometry,
   CylinderGeometry,
   Group,
+  Euler,
   Mesh,
   MeshLambertMaterial,
+  type Object3D,
   SphereGeometry,
   TorusGeometry,
   type BufferGeometry,
   type Material,
 } from "three";
 import type { FiguurId } from "@/lib/kerstspel/runner/etappes";
+import type { Pose } from "./animatie";
+import type { Modellen } from "./modellen";
 
-// De figuren als placeholders uit het prototype (runner v2), ±1 eenheid groot, voorkant naar −z.
-// Ze worden vervangen door de GLB's uit Higgsfield (G3D-002…005). `lijf` beweegt (huppen,
-// overhellen, rekken); `sok` is de sok die de figuur draagt.
+// De figuren: het model uit Blender (G3D-opkuis, zie ./modellen) als het geladen is, anders de
+// placeholder uit het prototype (runner v2). ±1 eenheid groot, voorkant naar −z. `lijf` beweegt
+// (huppen, overhellen, rekken); `sok` is de sok die de figuur draagt; `delen` zijn de losse
+// onderdelen uit Blender (beentjes, armpjes, staart), elk met zijn oorsprong op het scharnier.
+
+export interface Delen {
+  beenL?: Object3D;
+  beenR?: Object3D;
+  armL?: Object3D;
+  armR?: Object3D;
+  staart?: Object3D;
+}
 
 export interface Figuur {
+  id: FiguurId;
   groep: Group;
   lijf: Group;
   sok: Group | null;
+  delen: Delen;
+}
+
+type Ruw = Omit<Figuur, "id" | "delen"> & { delen?: Delen };
+
+/** Knoopnamen in de GLB's (script 32_opkuis_figuren.py) → onderdeel. */
+const KNOPEN: Record<keyof Delen, string[]> = {
+  beenL: ["voet_l", "been_l"],
+  beenR: ["voet_r", "been_r"],
+  armL: ["arm_l"],
+  armR: ["arm_r"],
+  staart: ["staart"],
+};
+
+let modellen: Modellen = {};
+
+/** De geladen modellen; figuren die daarna gemaakt worden, gebruiken ze. */
+export function zetModellen(m: Modellen) {
+  modellen = m;
+}
+
+/** Het model van `id` in een nieuw lijf, of null (dan de placeholder). */
+function lijfUitModel(id: FiguurId): { groep: Group; lijf: Group; delen: Delen } | null {
+  const model = modellen[id];
+  if (!model) return null;
+  const groep = new Group();
+  const lijf = new Group();
+  groep.add(lijf);
+  const kopie = model.clone();
+  lijf.add(kopie);
+  const delen: Delen = {};
+  for (const [deel, namen] of Object.entries(KNOPEN) as [keyof Delen, string[]][]) {
+    const knoop = namen.map((n) => kopie.getObjectByName(n)).find(Boolean);
+    if (knoop) delen[deel] = knoop;
+  }
+  return { groep, lijf, delen };
+}
+
+/** Zet een houding (zie ./animatie) op het lijf, de onderdelen en de sok. */
+export function poseer(f: Figuur, p: Pose) {
+  const { lijf, delen } = f;
+  lijf.position.y = p.y;
+  lijf.rotation.set(-p.voorover, p.draai, p.opzij);
+  lijf.scale.set(p.sx, p.sy, p.sz);
+  // +x op een onderdeel tilt de voorkant op (de voorkant is −z); armen opzij rond z.
+  delen.beenL?.rotation.set(p.beenL, 0, 0);
+  delen.beenR?.rotation.set(p.beenR, 0, 0);
+  delen.armL?.rotation.set(p.armL, 0, -p.spreid);
+  delen.armR?.rotation.set(p.armR, 0, p.spreid);
+  delen.staart?.rotation.set(0, p.staart, 0);
+  if (f.sok) {
+    const basis = (f.sok.userData.basis ??= f.sok.rotation.clone()) as Euler;
+    f.sok.rotation.set(basis.x, basis.y, basis.z + p.sok);
+  }
 }
 
 const kleurMat = new Map<number, MeshLambertMaterial>();
@@ -54,7 +122,27 @@ function ogen(g: Group, y: number, z: number, afst = 0.14, r = 0.1) {
   }
 }
 
-function wolleke(): Figuur {
+/** Waar de sok zit op het model (in eenheden, in het lijf). */
+const SOK_OP_MODEL: Record<Exclude<FiguurId, "maurice">, { pos: [number, number, number]; rot: [number, number, number]; schaal: number }> = {
+  wolleke: { pos: [0.05, 1.0, 0], rot: [0, 0, 1.35], schaal: 0.9 },
+  rudy: { pos: [0.25, 1.5, 0.05], rot: [0, 0, -0.3], schaal: 1.1 },
+  marcel: { pos: [0, 1.15, 0.46], rot: [Math.PI / 2, 0, 0], schaal: 1 },
+};
+
+function metModel(id: Exclude<FiguurId, "maurice">): Ruw | null {
+  const m = lijfUitModel(id);
+  if (!m) return null;
+  const plek = SOK_OP_MODEL[id];
+  const s = sok(plek.schaal);
+  s.position.set(...plek.pos);
+  s.rotation.set(...plek.rot);
+  m.lijf.add(s);
+  return { ...m, sok: s };
+}
+
+function wolleke(): Ruw {
+  const model = metModel("wolleke");
+  if (model) return model;
   const groep = new Group();
   const lijf = new Group();
   groep.add(lijf);
@@ -82,7 +170,9 @@ function wolleke(): Figuur {
   return { groep, lijf, sok: s };
 }
 
-function rudy(): Figuur {
+function rudy(): Ruw {
+  const model = metModel("rudy");
+  if (model) return model;
   const groep = new Group();
   const lijf = new Group();
   groep.add(lijf);
@@ -114,7 +204,9 @@ function rudy(): Figuur {
   return { groep, lijf, sok: s };
 }
 
-function marcel(): Figuur {
+function marcel(): Ruw {
+  const model = metModel("marcel");
+  if (model) return model;
   const groep = new Group();
   const lijf = new Group();
   groep.add(lijf);
@@ -132,7 +224,9 @@ function marcel(): Figuur {
   return { groep, lijf, sok: s };
 }
 
-function maurice(): Figuur {
+function maurice(): Ruw {
+  const model = lijfUitModel("maurice");
+  if (model) return { ...model, sok: null };
   const groep = new Group();
   const lijf = new Group();
   groep.add(lijf);
@@ -146,4 +240,11 @@ function maurice(): Figuur {
   return { groep, lijf, sok: null };
 }
 
-export const FIGUREN: Record<FiguurId, () => Figuur> = { wolleke, rudy, marcel, maurice };
+const MAKERS: Record<FiguurId, () => Ruw> = { wolleke, rudy, marcel, maurice };
+
+export const FIGUREN = Object.fromEntries(
+  (Object.keys(MAKERS) as FiguurId[]).map((id) => [id, (): Figuur => {
+    const f = MAKERS[id]();
+    return { ...f, id, delen: f.delen ?? {} };
+  }]),
+) as Record<FiguurId, () => Figuur>;
