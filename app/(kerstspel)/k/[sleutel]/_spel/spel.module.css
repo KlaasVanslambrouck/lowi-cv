@@ -1,0 +1,344 @@
+/* De runner: staand is het hoofdformaat, liggend werkt ook. Stijl uit het prototype (runner v2). */
+.spel {
+  --nacht: #0d1426;
+  --goud: #f6c453;
+  --room: #fff4dc;
+  position: fixed;
+  inset: 0;
+  color: var(--room);
+  font-family: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  touch-action: none;
+}
+
+.canvas {
+  position: fixed;
+  inset: 0;
+  width: 100dvw;
+  height: 100dvh;
+  display: block;
+  touch-action: none;
+}
+
+/* ---------- HUD ---------- */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+
+.balk {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  text-shadow: 0 1px 3px #000a;
+}
+
+.pil {
+  background: #0d1426b0;
+  border: 1px solid #f6c45355;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.voortgang {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  height: 10px;
+  background: #ffffff22;
+  border-radius: 99px;
+}
+
+.voortgang i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  background: var(--goud);
+  border-radius: 99px;
+}
+
+.voortgang b {
+  position: absolute;
+  right: -6px;
+  top: -11px;
+  font-size: 22px;
+}
+
+.tip,
+.toast {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: 800;
+  opacity: 0;
+  transition: opacity 0.25s;
+  text-shadow: 0 2px 8px #000;
+}
+
+.tip {
+  bottom: 16%;
+  font-size: 26px;
+  transition-duration: 0.4s;
+}
+
+.toast {
+  top: 22%;
+  font-size: 30px;
+}
+
+.aan {
+  opacity: 1;
+}
+
+/* ---------- Kaarten ---------- */
+.kaart {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0d142699;
+  padding: 24px;
+}
+
+.kaart > div {
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  max-width: 420px;
+  width: 100%;
+  background: #1a2540ee;
+  border: 2px solid #f6c45366;
+  border-radius: 22px;
+  padding: 24px 22px;
+  text-align: center;
+  box-shadow: 0 10px 40px #0008;
+}
+
+.kaart h1 {
+  margin: 0 0 6px;
+  font-size: 28px;
+  color: var(--goud);
+}
+
+.kaart h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.kaart p {
+  font-size: 17px;
+  line-height: 1.4;
+  margin: 10px 0 18px;
+}
+
+.kaart button {
+  font-size: 20px;
+  font-weight: 800;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 32px;
+  background: var(--goud);
+  color: #2a1a08;
+  cursor: pointer;
+}
+
+.wie {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 20px;
+}
+
+.gezichten {
+  display: inline-flex;
+}
+
+.gezicht {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: #243055;
+  object-fit: cover;
+}
+
+.gezichten .gezicht + .gezicht {
+  margin-left: -10px;
+}
+
+.gezichten.klein {
+  vertical-align: middle;
+  margin: -6px 6px -4px -6px;
+}
+
+.gezichten.klein .gezicht {
+  width: 26px;
+  height: 26px;
+  border-width: 1.5px;
+}
+
+.gezichten.klein .gezicht + .gezicht {
+  margin-left: -6px;
+}
+
+.stip {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.toets {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 16px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #f6c45322;
+  color: var(--goud);
+  font-weight: 800;
+}
+
+.niveau {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #e5484d33;
+  color: #ffb3b5;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.score {
+  font-size: 40px;
+  font-weight: 900;
+  color: var(--goud);
+  margin: 4px 0;
+}
+
+.vangst {
+  font-weight: 700;
+  margin: 4px 0 8px;
+}
+
+.record {
+  font-weight: 900;
+  font-size: 20px;
+  color: #8cff8c;
+  margin: 4px 0 8px;
+}
+
+.klein {
+  font-size: 13px;
+  opacity: 0.7;
+  margin: 6px 0 12px;
+}
+
+/* ---------- Scorelijst ---------- */
+.lijst {
+  margin: 8px 0 4px;
+}
+
+.inzenden {
+  display: flex;
+  gap: 8px;
+}
+
+.inzenden input {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid #f6c45366;
+  background: #0d1426;
+  color: var(--room);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.kaart .inzenden button {
+  font-size: 16px;
+  padding: 10px 16px;
+  white-space: nowrap;
+}
+
+.kaart .inzenden button:disabled {
+  opacity: 0.5;
+}
+
+.top {
+  list-style: none;
+  margin: 10px 0 14px;
+  padding: 0;
+  text-align: left;
+}
+
+.top li {
+  display: flex;
+  gap: 10px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.top li:nth-child(odd) {
+  background: #ffffff0d;
+}
+
+.top li > span:first-child {
+  width: 26px;
+  text-align: center;
+}
+
+.top .naam {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.top .ik {
+  background: #f6c45333;
+  outline: 1px solid #f6c45399;
+  font-weight: 800;
+}
+
+/* ---------- Laadscherm ---------- */
+.laden {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: #0b0f1a;
+  transition: opacity 0.5s ease;
+}
+
+.verdwijn {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.sok {
+  width: 96px;
+  height: 112px;
+}
