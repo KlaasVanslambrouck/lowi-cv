@@ -10,12 +10,14 @@ import {
   type Object3D,
   SphereGeometry,
   TorusGeometry,
+  Vector3,
   type BufferGeometry,
   type Material,
 } from "three";
 import type { FiguurId } from "@/lib/kerstspel/runner/etappes";
 import type { Pose } from "./animatie";
 import type { Modellen } from "./modellen";
+import { maakProp } from "./props";
 
 // De figuren: het model uit Blender (G3D-opkuis, zie ./modellen) als het geladen is, anders de
 // placeholder uit het prototype (runner v2). ±1 eenheid groot, voorkant naar −z. `lijf` beweegt
@@ -104,8 +106,23 @@ export function mesh(geo: BufferGeometry, materiaal: Material, x = 0, y = 0, z =
   return m;
 }
 
+/**
+ * Het sokje van Wolleke (GP-003) in het omhulsel van de placeholder: even groot (boord tot zool
+ * ±0,6 eenheden, boord boven op 0,27), teen naar +z. `ophang` is het lusje, in het omhulsel.
+ */
+const SOK_MODEL = { schaal: 0.88, y: 0.39 };
+
 export function sok(schaal = 1, kleur = 0xd63a3a): Group {
   const g = new Group();
+  const model = maakProp("sok_wolleke");
+  if (model) {
+    model.scale.setScalar(SOK_MODEL.schaal);
+    model.position.y = SOK_MODEL.y;
+    g.add(model);
+    g.userData.ophang = new Vector3(0, SOK_MODEL.y, 0);
+    g.scale.setScalar(schaal);
+    return g;
+  }
   g.add(mesh(new CylinderGeometry(0.13, 0.13, 0.42, 12), mat(kleur)));
   const voet = mesh(new CylinderGeometry(0.13, 0.13, 0.3, 12), mat(kleur), 0, -0.2, 0.08);
   voet.rotation.x = Math.PI / 2;

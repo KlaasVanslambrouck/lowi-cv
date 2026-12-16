@@ -3,7 +3,7 @@ import { contentType, isToegestaneNaam, lokaleMap } from "./lokaleAssets";
 
 describe("lokale assets", () => {
   it("laat alleen de allowlist door", () => {
-    for (const naam of ["wereld_v05.glb", "wereld_v05.json", "routes_v01.json", "wereld_v05_lightmap_rest.webp", "wolleke.glb", "rudy.glb"]) {
+    for (const naam of ["wereld_v05.glb", "wereld_v05.json", "routes_v01.json", "wereld_v05_lightmap_rest.webp", "wolleke.glb", "rudy.glb", "props_hindernissen_v01.glb", "props_sokken_v01.glb"]) {
       expect(isToegestaneNaam(naam)).toBe(true);
     }
     for (const naam of ["../wereld_v05.glb", "v05/wereld_v05.glb", "manifest.json", "Wereld_v05.glb", "wereld_v05.glb/", "", "..", "%2e%2e%2fx", 5]) {

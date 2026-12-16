@@ -24,6 +24,7 @@ import { type Invoer, type Modus, pose } from "./animatie";
 import { type Figuur, FIGUREN, poseer } from "./figuren";
 import type { Scherm } from "../sessie";
 import { maakItem } from "./items";
+import { HAAKJE_UIT, maakProp } from "./props";
 import { legeVloer, type Plekken, type Wereld } from "./wereld";
 
 // Het tekenwerk: neemt de toestand van de motor en zet die in een three.js-scène. Rekent
@@ -37,6 +38,8 @@ const OMHOOG = new Vector3(0, 1, 0);
  * (+z), zodat de sokken rechts in beeld hangen. In eenheden, ten opzichte van Wolleke.
  */
 const SLOT_CAMERA = { afstand: new Vector3(11, 4, 5), kijk: new Vector3(-2, 0.2, -2) };
+/** Zo groot hangt het sokje (en het haakje) aan de kast, naast de gezinssokken. */
+const SLOT_SOK = 2.4;
 
 interface Vlieg {
   item: Item;
@@ -80,7 +83,9 @@ export class Tekenaar {
   private slotStart = new Vector3();
   /** Waar Wolleke op Maurice landt: een stuk in hem, want hij is zacht (zie indruk). */
   private opMauriceY = 1.0;
-  private slotSok: { van: Vector3 } | null = null;
+  private slotSok: { van: Vector3; naar: Vector3 } | null = null;
+  /** Het ophangpunt van het haakje (GP-003) in de finale, of null zonder model. */
+  private haakPunt: Vector3 | null = null;
   private readonly camDoel = new Vector3();
   private readonly kijkDoel = new Vector3();
   private readonly kijk = new Vector3();
@@ -191,6 +196,16 @@ export class Tekenaar {
       groep.add(f.groep);
     }
     this.toeschouwers = [r, c];
+    // Het vijfde haakje: het plaatje tegen de kast, het ophangpunt op de hoogte van de sokken.
+    const haakje = maakProp("haakje");
+    this.haakPunt = null;
+    if (haakje) {
+      const kastVoor = this.plekken?.kastVoor ?? 0.4 * K;
+      this.haakPunt = new Vector3(kastVoor + HAAKJE_UIT * SLOT_SOK, haak.y, haak.z);
+      haakje.position.copy(this.haakPunt);
+      haakje.scale.setScalar(SLOT_SOK);
+      groep.add(haakje);
+    }
   }
 
   private haak(): Vector3 {
@@ -333,11 +348,16 @@ export class Tekenaar {
       if (sokje && !this.slotSok) {
         sokje.removeFromParent();
         this.groep!.add(sokje);
-        sokje.scale.setScalar(2.4);
-        sokje.rotation.set(0, Math.PI / 2, 0);
-        this.slotSok = { van: pos.clone().add(new Vector3(0, 1.1, 0)) };
+        sokje.scale.setScalar(SLOT_SOK);
+        // Het model hangt met zijn lusje aan het haakje, de teen opzij zoals de gezinssokken.
+        const ophang = sokje.userData.ophang as Vector3 | undefined;
+        sokje.rotation.set(0, ophang ? 0 : Math.PI / 2, 0);
+        const naar = ophang
+          ? (this.haakPunt ?? haak).clone().addScaledVector(ophang, -SLOT_SOK)
+          : haak.clone().add(new Vector3(0.1, -0.45, 0));
+        this.slotSok = { van: pos.clone().add(new Vector3(0, 1.1, 0)), naar };
       }
-      if (sokje && this.slotSok) sokje.position.lerpVectors(this.slotSok.van, haak.clone().add(new Vector3(0.1, -0.45, 0)), zacht(klem((t - 3.8) / 0.5)));
+      if (sokje && this.slotSok) sokje.position.lerpVectors(this.slotSok.van, this.slotSok.naar, zacht(klem((t - 3.8) / 0.5)));
     } else {
       const k = t - 4.3;
       pos.copy(voorHaak).add(new Vector3(0, Math.abs(Math.sin(k * 6)) * 0.35, 0.35 * Math.sin(k * 3)));

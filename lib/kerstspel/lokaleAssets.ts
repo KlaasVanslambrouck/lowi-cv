@@ -18,11 +18,19 @@ export const FIGUUR_ASSETS = {
   maurice: "maurice.glb",
 } as const;
 
+/** De props (GP-001…003, props_v01). Ontbreekt er een, dan toont het spel de placeholders. */
+export const PROP_ASSETS = {
+  hindernissen: "props_hindernissen_v01.glb",
+  kerstballetje: "props_kerstballetje_v01.glb",
+  sokken: "props_sokken_v01.glb",
+} as const;
+
 export const TOEGESTANE_NAMEN: ReadonlySet<string> = new Set([
   ...Object.values(ASSETS),
   "wereld_v05_lightmap_zithoek.webp",
   "wereld_v05_lightmap_rest.webp",
   ...Object.values(FIGUUR_ASSETS),
+  ...Object.values(PROP_ASSETS),
 ]);
 
 export function isToegestaneNaam(naam: unknown): naam is string {

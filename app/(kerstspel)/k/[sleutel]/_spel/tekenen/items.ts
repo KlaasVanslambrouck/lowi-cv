@@ -14,9 +14,10 @@ import {
 import type { Item } from "@/lib/kerstspel/runner/banen";
 import type { Thema } from "@/lib/kerstspel/runner/etappes";
 import { mat, mesh } from "./figuren";
+import { maakProp, type PropNaam, propVoor } from "./props";
 
-// Hindernissen en kerstballetjes als placeholders uit het prototype, per plek in de living.
-// Ze worden vervangen door GP-001 (hindernissen) en GP-002 (kerstballetje).
+// Hindernissen en kerstballetjes, per plek in de living: de props uit Blender (GP-001 en GP-002,
+// zie ./props) als ze geladen zijn, anders de placeholders uit het prototype.
 
 const DUPLO = [0x4fa3e0, 0xf2b632, 0x8cc63f, 0xe2493b, 0xb57edc];
 const BONT = [0xffd36b, 0xff6f61, 0x8cff8c, 0x6bc7ff];
@@ -107,8 +108,14 @@ function gouden(): Group {
   const g = new Group();
   g.add(mesh(new SphereGeometry(0.36, 20, 14), balGoud));
   g.add(mesh(new CylinderGeometry(0.09, 0.09, 0.12, 8), mat(0xfff1b0), 0, 0.38, 0));
-  g.add(mesh(new SphereGeometry(0.6, 16, 12), new MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.18, depthWrite: false })));
+  g.add(gloedBol());
   return g;
+}
+
+const gloedMat = new MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.18, depthWrite: false });
+
+function gloedBol() {
+  return mesh(new SphereGeometry(0.6, 16, 12), gloedMat);
 }
 
 /** Een hartje: twee bollen en een kegel. */
@@ -121,7 +128,26 @@ function hartje(): Group {
   return g;
 }
 
+/** Pakpapier van de cadeautjes, zoals onder de boom in de wereld (rood, groen, crème). */
+const PAK = [0xb5352b, 0x5f7a45, 0xe9dcc0];
+
+/** Per instantie een andere kleur, zoals de placeholders: duplo's, pakjes en boekenkaften. */
+function kleurenVoor(naam: PropNaam, item: Item): Record<string, number> | undefined {
+  const i = Math.floor(Math.abs(item.d * 7)) % 5;
+  if (naam === "duplo") return { duplo_a: DUPLO[i], duplo_b: DUPLO[(i + 2) % 5] };
+  if (naam === "cadeau") return { pak: PAK[i % 3] };
+  if (naam === "prentenboek") return { boek_kaft: item.variant ? 0x8c2d3a : 0x2d5a8c };
+  return undefined;
+}
+
 export function maakItem(item: Item, thema: Thema): Group {
+  const naam = propVoor(item, thema);
+  const prop = maakProp(naam, kleurenVoor(naam, item));
+  if (prop) {
+    // De gouden bal houdt zijn gloed, zodat je hem van ver ziet hangen.
+    if (item.soort === "goud") prop.add(gloedBol());
+    return prop;
+  }
   if (item.soort === "blok") return blok(thema, item.variant, DUPLO[Math.floor(Math.abs(item.d * 7)) % 5], item.d);
   if (item.soort === "laag") return laag(thema, item);
   if (item.soort === "goud") return gouden();

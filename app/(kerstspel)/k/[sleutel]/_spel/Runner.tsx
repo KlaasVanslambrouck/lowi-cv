@@ -13,6 +13,7 @@ import { Sessie } from "./sessie";
 import { Tekenaar } from "./tekenen/scene";
 import { zetModellen } from "./tekenen/figuren";
 import { laadModellen } from "./tekenen/modellen";
+import { laadProps, zetProps } from "./tekenen/props";
 import { laadWereld } from "./tekenen/wereld";
 import styles from "./spel.module.css";
 
@@ -47,10 +48,12 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
     Promise.all([
       laadWereld(tekenaar.renderer, bron.bestanden, bron.wereldInfo, (f) => setLaden(0.2 + 0.8 * f)),
       laadModellen(bron.bestanden),
-    ]).then(([wereld, modellen]) => {
+      laadProps(bron.bestanden),
+    ]).then(([wereld, modellen, props]) => {
       if (weg) return;
       zetModellen(modellen);
-      s.zetWereld(wereld); // bouwt de etappe opnieuw, nu met de modellen
+      zetProps(props);
+      s.zetWereld(wereld); // bouwt de etappe opnieuw, nu met de modellen en de props
       setKlaar(true);
     });
 
