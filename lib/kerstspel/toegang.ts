@@ -98,3 +98,18 @@ export function clientIp(headers: Headers): string {
   if (doorgestuurd) return doorgestuurd.split(",")[0]?.trim() || "onbekend";
   return headers.get("x-real-ip") ?? "onbekend";
 }
+
+/**
+ * Ingang vanaf de kerstpagina (/kerst/<code>/spel): wie de link van de QR-kaart heeft, mag spelen,
+ * zonder wachtwoord. Geeft de sleutel van het spel en een verse cookiewaarde, of null als de code
+ * niet klopt of het spel niet ingesteld is.
+ */
+export function ingangViaKerstCode(
+  code: unknown,
+  env: { kerstCode: string | null; sleutel: string | undefined; geheim: string | undefined },
+  nu: number = Date.now(),
+): { sleutel: string; token: string } | null {
+  if (!env.kerstCode || !env.sleutel || !env.geheim) return null;
+  if (!klaptMetEnv(code, env.kerstCode)) return null;
+  return { sleutel: env.sleutel, token: maakToken(env.geheim, nu) };
+}

@@ -161,6 +161,42 @@
   animation-delay: 2150ms;
 }
 
+/* Het spelletje is speelbaar: het hele kaartje is de link (de ::after van .speel). */
+.speelbaar {
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.speelbaar:hover,
+.speelbaar:focus-within {
+  transform: rotate(0deg) translateY(-3px) scale(1.03);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 16px 22px -10px rgba(25, 30, 60, 0.6);
+}
+
+.speel {
+  font-family: var(--font-hand), cursive;
+  font-size: 1.15rem;
+  line-height: 1;
+  color: #2f7a3e;
+  text-decoration: none;
+}
+
+.speel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.speel:focus-visible {
+  outline: none;
+}
+
+.speelbaar:focus-within {
+  outline: 2px solid #f6c453;
+  outline-offset: 3px;
+}
+
 @keyframes prik {
   from {
     opacity: 0;
