@@ -40,7 +40,10 @@ export const metadata: Metadata = {
     index: false,
     follow: false,
     nocache: true,
-    googleBot: { index: false, follow: false, noimageindex: true },
+    noarchive: true,
+    nosnippet: true,
+    noimageindex: true,
+    googleBot: { index: false, follow: false, noimageindex: true, nosnippet: true },
   },
   // Eigen, eenvoudige preview voor WhatsApp en co. Geen canonical, geen
   // hreflang, niets van de portfolio-metadata.

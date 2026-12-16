@@ -2,13 +2,15 @@
 
 import { useActionState } from "react";
 import { probeerWachtwoord, type WachtwoordStaat } from "../actions";
+import { probeerCijferWachtwoord } from "../cijfers/acties";
 import styles from "./Wachtwoordscherm.module.css";
 
 // Wachtwoordscherm zonder zichtbare tekst: slotje, invoerveld, pijlknop.
 // Een fout wachtwoord geeft een schudanimatie (de key herstart de animatie).
-export default function Wachtwoordscherm({ sleutel }: { sleutel: string }) {
+// Voor het spel, of (voor = "cijfers") voor de cijferpagina, met een eigen wachtwoord.
+export default function Wachtwoordscherm({ sleutel, voor = "spel" }: { sleutel: string; voor?: "spel" | "cijfers" }) {
   const [staat, actie, bezig] = useActionState<WachtwoordStaat, FormData>(
-    probeerWachtwoord.bind(null, sleutel),
+    (voor === "cijfers" ? probeerCijferWachtwoord : probeerWachtwoord).bind(null, sleutel),
     { fout: 0 },
   );
 

@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
+  CIJFERS_LEVENSDUUR_S,
+  cijfersCookieOpties,
+  cijfersEnv,
+  cijfersGeheim,
   controleerToken,
+  heeftCijferToegang,
   gelijkConstant,
   ingangViaKerstCode,
   klaptMetEnv,
@@ -85,5 +90,31 @@ describe("ingang via de kerstpagina", () => {
     expect(ingangViaKerstCode("abc123", { ...env, kerstCode: null }, NU)).toBeNull();
     expect(ingangViaKerstCode("abc123", { ...env, sleutel: undefined }, NU)).toBeNull();
     expect(ingangViaKerstCode("abc123", { ...env, geheim: "" }, NU)).toBeNull();
+  });
+});
+
+describe("cijferpagina", () => {
+  const env = { KERSTSPEL_CIJFERS_WACHTWOORD: "sneeuw", KERSTSPEL_GEHEIM: "g".repeat(32) } as unknown as NodeJS.ProcessEnv;
+  const nu = Date.parse("2026-12-24T12:00:00Z");
+  const token = maakToken(cijfersGeheim("sneeuw", "g".repeat(32)), nu, CIJFERS_LEVENSDUUR_S);
+
+  it("aanvaardt een geldig cijfercookie, een week lang", () => {
+    expect(heeftCijferToegang(token, nu, env)).toBe(true);
+    expect(heeftCijferToegang(token, nu + (CIJFERS_LEVENSDUUR_S + 1) * 1000, env)).toBe(false);
+  });
+
+  it("weigert het cookie van het spel en een cookie van een oud wachtwoord", () => {
+    expect(heeftCijferToegang(maakToken("g".repeat(32), nu), nu, env)).toBe(false);
+    const nieuw = { ...env, KERSTSPEL_CIJFERS_WACHTWOORD: "ijs" } as NodeJS.ProcessEnv;
+    expect(heeftCijferToegang(token, nu, nieuw)).toBe(false);
+  });
+
+  it("bestaat niet zonder wachtwoord in de env", () => {
+    expect(cijfersEnv({ KERSTSPEL_GEHEIM: "g" } as unknown as NodeJS.ProcessEnv)).toBeNull();
+    expect(heeftCijferToegang(token, nu, { KERSTSPEL_GEHEIM: "g".repeat(32) } as unknown as NodeJS.ProcessEnv)).toBe(false);
+  });
+
+  it("zet het cookie enkel op het pad van de cijfers", () => {
+    expect(cijfersCookieOpties("abc")).toMatchObject({ path: "/k/abc/cijfers", httpOnly: true, sameSite: "strict" });
   });
 });

@@ -1,14 +1,35 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextRequest, NextResponse, type NextFetchEvent } from "next/server";
 import { verifyAdminAuth } from "@/lib/auth/admin";
-import { requestObservation } from "@/lib/analytics/requestObservation";
+import { isPrefetch, requestObservation } from "@/lib/analytics/requestObservation";
 import { logRequest } from "@/lib/analytics/logRequest";
+import { kerstLogPath } from "@/lib/kerst";
+import { isKerstPad, isMens } from "@/lib/kerstspel/bots";
+import { clientIp } from "@/lib/kerstspel/toegang";
+import { kenmerk } from "@/lib/kerstspel/telling";
+import { telKerstBezoek } from "@/lib/kerstspel/tellingOpslag";
 
 function redirectToLogin(request: NextRequest) {
   return NextResponse.redirect(new URL("/beheer", request.url));
 }
 
+// Een pad dat niet bestaat: de rewrite toont de gewone 404 van de site, dezelfde als bij een foute code.
+const NIET_GEVONDEN = "/kerst";
+
+// Het kerstproject (/kerst/…, /k/…): bots krijgen een 404 (lib/kerstspel/bots.ts), en een bezoek
+// aan de kerstpagina zelf wordt cookieloos geteld (lib/kerstspel/telling.ts). Er gaat niets naar de
+// request-logging van de portfolio.
+function kerstproject(request: NextRequest, event: NextFetchEvent) {
+  const userAgent = request.headers.get("user-agent");
+  if (!isMens(userAgent)) return NextResponse.rewrite(new URL(NIET_GEVONDEN, request.url));
+  if (request.method === "GET" && kerstLogPath(request.nextUrl.pathname) && !isPrefetch(request.headers)) {
+    event.waitUntil(telKerstBezoek(kenmerk(clientIp(request.headers), userAgent)));
+  }
+  return NextResponse.next();
+}
+
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (isKerstPad(request.nextUrl.pathname)) return kerstproject(request, event);
   if (!request.nextUrl.pathname.startsWith("/beheer/dashboard")) {
     if (process.env.PORTFOLIO_REQUEST_LOGGING === "true") {
       const observation = requestObservation(request.nextUrl, request.method, request.headers, process.env.VERCEL === "1");
@@ -53,5 +74,5 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/beheer/dashboard/:path*", "/", "/en/:path*", "/nidus", "/lowi", "/cases/:path*", "/projects/:path*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json", "/kerst/:path*"],
+  matcher: ["/beheer/dashboard/:path*", "/", "/en/:path*", "/nidus", "/lowi", "/cases/:path*", "/projects/:path*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json", "/kerst", "/kerst/:path*", "/k", "/k/:path*"],
 };

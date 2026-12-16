@@ -19,7 +19,7 @@ export function kerstPath(): string | null {
 }
 
 /**
- * Het pad zoals het gelogd mag worden: enkel exact de kerstpagina (zonder
+ * Het pad dat als bezoek geteld wordt (proxy.ts): enkel exact de kerstpagina (zonder
  * query, fragment of trailing slash). Geraden of foute codes worden niet
  * bewaard, net zoals andere onbekende paden.
  */
