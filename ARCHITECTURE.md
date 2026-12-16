@@ -185,23 +185,27 @@ Een klein mobiel 3D-spel onder `/k/<sleutel>`, buiten de portfolio-site.
   `lib/kerstspel/toegang.ts`.
 - **Assets**: nooit in git of `public/`. `GET /k/<sleutel>/assets` leest
   `manifest.json` uit de privé-bucket `KERSTSPEL_BUCKET` en geeft signed URL's
-  (600 s). Zonder bucket is het manifest leeg en draait het spel op grijze
-  placeholders en de demo-graaf (`lib/kerstspel/demo.ts`). Alleen de generieke
-  Basis-transcoder voor KTX2 staat in `public/vendor/basis/`.
+  (600 s). De runner gebruikt `wereld_v05.glb` (Draco), `wereld_v05.json`, de twee
+  lightmaps `wereld_v05_lightmap_{zithoek,rest}.webp` en `routes_v01.json` (zie
+  `ASSETS` in `lib/kerstspel/lokaleAssets.ts`). Zonder bucket is het manifest leeg
+  en loopt het spel op neutrale demoroutes over een lege vloer. Alleen generieke
+  decoders staan in `public/vendor/` (Draco, Basis).
 - **Lokale assetmodus** (enkel ontwikkelen): is `KERSTSPEL_LOKALE_ASSETS` (absoluut
   pad) gezet en `VERCEL !== "1"`, dan geeft de assets-route URL's naar
   `/k/<sleutel>/lokaal/<naam>`, die het bestand uit die map streamt (achter de
   cookie, enkel namen uit de allowlist in `lib/kerstspel/lokaleAssets.ts`).
   Daarbuiten blijft de bucket de bron.
-- **Wereld en puzzelpunten**: `wereld.glb` vervangt de demo-wereld; benoemde
-  objecten (`spel_*`) zijn tikbaar. `lib/kerstspel/puzzelPunten.ts` koppelt de
-  generieke puzzellogica aan de punt-ID's van de demo- of de echte graaf.
-  Camera's komen uit `cameras.json` met een vaste horizontale fov.
-- **Spellogica** is pure TypeScript in `lib/kerstspel/`: `navGraaf.ts` (graaf,
-  A*), `puzzel.ts` (reducer, hint), `demo.ts`. Tests ernaast.
-- **Client**: `_spel/` (R3F). Frame-loop zonder React-state (refs en
-  `useFrame`), spelstatus in een kleine store (`useSyncExternalStore`).
-- **Rooktest**: `npm run kerstspel:rooktest` (Playwright, dummy-env, lokale server).
+- **Spellogica** (een runner met drie sporen, vier etappes) is pure TypeScript in
+  `lib/kerstspel/runner/`, zonder tekenwerk of klok: `route.ts` (afstand langs de
+  route, zijwaartse positie), `banen.ts` (hindernissen en ballen uit een zaad),
+  `motor.ts` (`stap(spel, acties, ms)`: sporen, springen, hartjes, ballen),
+  `etappes.ts`. Tests ernaast; `banen.test.ts` laat een botje 150 banen uitlopen.
+- **Client**: `_spel/`, three.js zonder R3F. `sessie.ts` is de lus en de kaarten,
+  `tekenen/` de scène (wereld met lightmaps, placeholderfiguren, het slot),
+  `invoer.ts` vegen en tikken. React toont enkel de HUD en de kaarten
+  (`useSyncExternalStore`).
+- **Rooktest**: `npm run kerstspel:rooktest` (Playwright, dummy-env, lokale server);
+  met `--dev --echt` loopt hij elke etappe met de lokale assets en maakt screenshots.
 
 ## Open punten / technische schuld
 

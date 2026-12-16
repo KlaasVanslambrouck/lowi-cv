@@ -1,14 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { isToegestaneNaam, lokaleMap } from "./lokaleAssets";
+import { contentType, isToegestaneNaam, lokaleMap } from "./lokaleAssets";
 
 describe("lokale assets", () => {
   it("laat alleen de allowlist door", () => {
-    for (const naam of ["wereld.glb", "navgraaf.json", "cameras.json", "cameras_v2.json", "wolleke.glb", "rudy.glb"]) {
+    for (const naam of ["wereld_v05.glb", "wereld_v05.json", "routes_v01.json", "wereld_v05_lightmap_rest.webp", "wolleke.glb", "rudy.glb"]) {
       expect(isToegestaneNaam(naam)).toBe(true);
     }
-    for (const naam of ["../wereld.glb", "a/wereld.glb", "manifest.json", "Wereld.glb", "wereld.glb/", "", "..", "%2e%2e%2fx", 5]) {
+    for (const naam of ["../wereld_v05.glb", "v05/wereld_v05.glb", "manifest.json", "Wereld_v05.glb", "wereld_v05.glb/", "", "..", "%2e%2e%2fx", 5]) {
       expect(isToegestaneNaam(naam)).toBe(false);
     }
+  });
+
+  it("geeft het juiste type per extensie", () => {
+    expect(contentType("a.json")).toBe("application/json");
+    expect(contentType("a.webp")).toBe("image/webp");
+    expect(contentType("a.glb")).toBe("model/gltf-binary");
   });
 
   it("gebruikt de map enkel buiten Vercel en met een absoluut pad", () => {
