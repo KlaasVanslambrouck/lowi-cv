@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Item } from "./banen";
 import { ETAPPES, type Etappe } from "./etappes";
-import { type Actie, HARTEN, herstart, nieuwSpel, niveauFactor, PUNTEN, type Spel, stap, UITLOOP, volgende } from "./motor";
+import { type Actie, HARTEN, HOOGTE, herstart, nieuwSpel, niveauFactor, PUNTEN, type Spel, SPRONG, stap, UITLOOP, volgende, ZWAARTEKRACHT } from "./motor";
 import { K } from "./route";
 
 const BEELD_MS = 16;
@@ -216,5 +216,13 @@ describe("score en extra's", () => {
     let spel: Spel = { ...zwaar, items: [{ id: 0, soort: "bal", spoor: 1, d: 20, breed: false, variant: 0, h: 0.6 }], staat: ["ligt"] };
     spel = loopTot(spel, 25);
     expect(spel.punten).toBe(Math.round(PUNTEN.bal * niveauFactor(2)));
+  });
+});
+
+describe("de sprong", () => {
+  it("is hoger dan Wolleke, maar blijft onder een blok", () => {
+    const top = SPRONG ** 2 / (2 * ZWAARTEKRACHT);
+    expect(top).toBeGreaterThan(1.3);
+    expect(top).toBeLessThan(HOOGTE.blok);
   });
 });

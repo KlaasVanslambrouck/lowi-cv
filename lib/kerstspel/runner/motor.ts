@@ -67,8 +67,10 @@ export interface Spel {
 
 export const SPOREN = [-1.6, 0, 1.6] as const;
 export const HARTEN = 3;
-export const SPRONG = 7.6;
-export const ZWAARTEKRACHT = 24;
+// Een sprong gaat tot SPRONG² / (2 × ZWAARTEKRACHT) ≈ 1,38 eenheden, net onder een blok, en duurt
+// ±0,63 s, zoals in het prototype (7,6 en 24 gaven 1,2: "niet hoog genoeg", Klaas, 16 december).
+export const SPRONG = 8.8;
+export const ZWAARTEKRACHT = 28;
 /** Hoe hoog je moet zijn om over een hindernis te raken. Een blok is hoger dan een sprong. */
 export const HOOGTE = { blok: 1.5, laag: 0.36 } as const;
 /** Voorbij het einde van de route loopt de figuur nog zo ver, tot bij wie overneemt. */
