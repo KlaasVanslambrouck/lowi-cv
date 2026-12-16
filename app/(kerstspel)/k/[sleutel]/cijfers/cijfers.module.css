@@ -1,0 +1,140 @@
+/* body.ks staat vast en laat niet selecteren (voor het spel); deze pagina scrolt en is leesbaar. */
+.pagina {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  user-select: text;
+  -webkit-user-select: text;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  max-width: 720px;
+  margin: 0 auto;
+  line-height: 1.4;
+}
+
+.kop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kop button {
+  background: none;
+  border: 1px solid #2b3550;
+  color: #c9d2e6;
+  border-radius: 999px;
+  padding: 6px 14px;
+  cursor: pointer;
+}
+
+.pagina h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.pagina h2 {
+  margin: 28px 0 12px;
+  font-size: 20px;
+  color: #f6c453;
+}
+
+.pagina h3 {
+  margin: 22px 0 8px;
+  font-size: 16px;
+}
+
+.getallen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.getal {
+  flex: 1 1 120px;
+  background: #141a2b;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.getal b {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.getal span {
+  font-size: 14px;
+  color: #9aa6c2;
+}
+
+.pagina table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagina th,
+.pagina td {
+  text-align: right;
+  padding: 6px 8px;
+  border-bottom: 1px solid #1d2438;
+}
+
+.pagina th:first-child,
+.pagina td:first-child {
+  text-align: left;
+}
+
+.pagina th {
+  font-weight: 600;
+  color: #9aa6c2;
+  font-size: 13px;
+}
+
+.anoniem td {
+  color: #9aa6c2;
+}
+
+.trechter {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.trechter li {
+  display: grid;
+  grid-template-columns: minmax(130px, 38%) 1fr 3ch;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+
+.trechter b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.balk {
+  height: 12px;
+  background: #141a2b;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.balk i {
+  display: block;
+  height: 100%;
+  background: #f6c453;
+  border-radius: 6px;
+}
+
+.klein {
+  font-size: 13px;
+  color: #9aa6c2;
+  margin-top: 24px;
+}

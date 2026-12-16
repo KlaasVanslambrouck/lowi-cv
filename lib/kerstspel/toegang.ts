@@ -113,3 +113,31 @@ export function ingangViaKerstCode(
   if (!klaptMetEnv(code, env.kerstCode)) return null;
   return { sleutel: env.sleutel, token: maakToken(env.geheim, nu) };
 }
+
+// --- de cijferpagina (/k/<sleutel>/cijfers) ---
+// Een eigen wachtwoord (KERSTSPEL_CIJFERS_WACHTWOORD) en een eigen cookie, enkel geldig op dat pad.
+// Het cookie is gesigneerd met een sleutel die van het wachtwoord afhangt: een nieuw wachtwoord
+// maakt alle oude sessies ongeldig.
+
+export const CIJFERS_COOKIE = "ksc";
+export const CIJFERS_LEVENSDUUR_S = 7 * 24 * 60 * 60;
+
+export function cijfersGeheim(wachtwoord: string, geheim: string): string {
+  return createHmac("sha256", geheim).update(`cijfers\n${wachtwoord}`).digest("hex");
+}
+
+/** De env-waarden voor de cijferpagina, of null als ze niet ingesteld is (dan is er geen pagina). */
+export function cijfersEnv(env: NodeJS.ProcessEnv = process.env): { wachtwoord: string; geheim: string } | null {
+  const wachtwoord = env.KERSTSPEL_CIJFERS_WACHTWOORD;
+  const geheim = env.KERSTSPEL_GEHEIM;
+  return wachtwoord && geheim ? { wachtwoord, geheim } : null;
+}
+
+export function heeftCijferToegang(cookieWaarde: string | undefined, nu: number = Date.now(), env: NodeJS.ProcessEnv = process.env): boolean {
+  const c = cijfersEnv(env);
+  return c ? controleerToken(cookieWaarde, cijfersGeheim(c.wachtwoord, c.geheim), nu) : false;
+}
+
+export function cijfersCookieOpties(sleutel: string) {
+  return { ...cookieOpties(sleutel), path: `/k/${sleutel}/cijfers`, maxAge: CIJFERS_LEVENSDUUR_S, sameSite: "strict" as const };
+}
