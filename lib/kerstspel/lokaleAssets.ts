@@ -25,12 +25,21 @@ export const PROP_ASSETS = {
   sokken: "props_sokken_v01.glb",
 } as const;
 
+/** De gezichtjes voor de HUD en de etappekaarten (GU-001). Ontbreekt er een, dan het gekleurde bolletje. */
+export const GEZICHT_ASSETS = {
+  wolleke: "gezicht_wolleke_v01.webp",
+  rudy: "gezicht_rudy_v01.webp",
+  marcel: "gezicht_marcel_v01.webp",
+  maurice: "gezicht_maurice_v01.webp",
+} as const;
+
 export const TOEGESTANE_NAMEN: ReadonlySet<string> = new Set([
   ...Object.values(ASSETS),
   "wereld_v05_lightmap_zithoek.webp",
   "wereld_v05_lightmap_rest.webp",
   ...Object.values(FIGUUR_ASSETS),
   ...Object.values(PROP_ASSETS),
+  ...Object.values(GEZICHT_ASSETS),
 ]);
 
 export function isToegestaneNaam(naam: unknown): naam is string {

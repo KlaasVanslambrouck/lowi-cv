@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bewaard } from "./bewaard";
 import Scorelijst from "./Scorelijst";
-import { DEMO_ROUTES, ETAPPES } from "@/lib/kerstspel/runner/etappes";
+import { DEMO_ROUTES, ETAPPES, type Etappe } from "@/lib/kerstspel/runner/etappes";
 import { HARTEN } from "@/lib/kerstspel/runner/motor";
 import { maakRoute } from "@/lib/kerstspel/runner/route";
+import { type Gezichten, gooiGezichtenWeg, laadGezichten, wieOpDeKaart } from "./gezichten";
 import { koppelInvoer } from "./invoer";
 import Laadscherm from "./Laadscherm";
 import type { Bron } from "./laden";
@@ -29,6 +30,22 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
   const [sessie, setSessie] = useState<Sessie | null>(null);
   const [laden, setLaden] = useState(0.2);
   const [klaar, setKlaar] = useState(false);
+  const [gezichten, setGezichten] = useState<Gezichten>({});
+
+  // De gezichtjes los van de wereld: klein, en het spel wacht er niet op.
+  useEffect(() => {
+    let weg = false;
+    let geladen: Gezichten = {};
+    laadGezichten(bron.bestanden).then((g) => {
+      geladen = g;
+      if (weg) gooiGezichtenWeg(g);
+      else setGezichten(g);
+    });
+    return () => {
+      weg = true;
+      gooiGezichtenWeg(geladen);
+    };
+  }, [bron]);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -72,13 +89,13 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
   return (
     <div ref={wrap} className={styles.spel}>
       <canvas ref={canvas} className={styles.canvas} />
-      {sessie && <Bovenlaag sessie={sessie} sleutel={sleutel} />}
+      {sessie && <Bovenlaag sessie={sessie} sleutel={sleutel} gezichten={gezichten} />}
       <Laadscherm voortgang={laden} klaar={klaar} />
     </div>
   );
 }
 
-function Bovenlaag({ sessie, sleutel }: { sessie: Sessie; sleutel: string }) {
+function Bovenlaag({ sessie, sleutel, gezichten }: { sessie: Sessie; sleutel: string; gezichten: Gezichten }) {
   const ui = useSyncExternalStore(sessie.subscribe, sessie.getState, sessie.getState);
   const etappe = sessie.etappes[ui.etappe];
   const hudZichtbaar = ui.scherm !== "titel";
@@ -89,6 +106,7 @@ function Bovenlaag({ sessie, sleutel }: { sessie: Sessie; sleutel: string }) {
         <div className={styles.hud}>
           <div className={styles.balk}>
             <span className={styles.pil}>
+              <Wie etappe={etappe} gezichten={gezichten} klein />
               {ui.etappe + 1}. {etappe.titel}
             </span>
             <span className={styles.pil}>
@@ -127,7 +145,7 @@ function Bovenlaag({ sessie, sleutel }: { sessie: Sessie; sleutel: string }) {
           <h1>{etappe.titel}</h1>
           {ui.niveau > 0 && <div className={styles.niveau}>Niveau {ui.niveau + 1}</div>}
           <div className={styles.wie}>
-            <span className={styles.stip} style={{ background: etappe.kleur }} />
+            <Wie etappe={etappe} gezichten={gezichten} />
             <span>{etappe.wie}</span>
           </div>
           <p>{etappe.uitleg}</p>
@@ -155,6 +173,21 @@ function Bovenlaag({ sessie, sleutel }: { sessie: Sessie; sleutel: string }) {
         </Kaart>
       )}
     </>
+  );
+}
+
+/** De gezichtjes van wie de etappe loopt; zonder gezichtjes het gekleurde bolletje (in de HUD niets). */
+function Wie({ etappe, gezichten, klein = false }: { etappe: Etappe; gezichten: Gezichten; klein?: boolean }) {
+  const ids = wieOpDeKaart(etappe).filter((id) => gezichten[id]);
+  if (ids.length === 0) return klein ? null : <span className={styles.stip} style={{ background: etappe.kleur }} />;
+  return (
+    <span className={`${styles.gezichten} ${klein ? styles.klein : ""}`}>
+      {ids.map((id) => (
+        // Blob-URL uit de privé-bucket: next/image heeft hier niets te optimaliseren.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img key={id} src={gezichten[id]} alt="" className={styles.gezicht} style={{ borderColor: etappe.kleur }} />
+      ))}
+    </span>
   );
 }
 

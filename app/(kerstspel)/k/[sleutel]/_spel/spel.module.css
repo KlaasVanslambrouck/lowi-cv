@@ -166,6 +166,38 @@
   font-size: 20px;
 }
 
+.gezichten {
+  display: inline-flex;
+}
+
+.gezicht {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2px solid;
+  background: #243055;
+  object-fit: cover;
+}
+
+.gezichten .gezicht + .gezicht {
+  margin-left: -10px;
+}
+
+.gezichten.klein {
+  vertical-align: middle;
+  margin: -6px 6px -4px -6px;
+}
+
+.gezichten.klein .gezicht {
+  width: 26px;
+  height: 26px;
+  border-width: 1.5px;
+}
+
+.gezichten.klein .gezicht + .gezicht {
+  margin-left: -6px;
+}
+
 .stip {
   width: 22px;
   height: 22px;
