@@ -10,6 +10,7 @@ import { type Gezichten, gooiGezichtenWeg, laadGezichten, wieOpDeKaart } from ".
 import { koppelInvoer } from "./invoer";
 import Laadscherm from "./Laadscherm";
 import type { Bron } from "./laden";
+import { maakMelder, nieuweSpelId } from "./melden";
 import { Sessie } from "./sessie";
 import { Tekenaar } from "./tekenen/scene";
 import { zetModellen } from "./tekenen/figuren";
@@ -51,7 +52,7 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
     const el = canvas.current!;
     const tekenaar = new Tekenaar(el);
     const routes = (bron.routes ?? DEMO_ROUTES).map((punten) => maakRoute(punten));
-    const s = new Sessie(tekenaar, routes, bewaard, startEtappe());
+    const s = new Sessie(tekenaar, routes, bewaard, startEtappe(), maakMelder(sleutel, bewaard.bijnaam), nieuweSpelId);
 
     const pas = () => tekenaar.grootte(el.clientWidth, el.clientHeight);
     const kijker = new ResizeObserver(pas);
@@ -84,7 +85,7 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
       kijker.disconnect();
       tekenaar.dispose();
     };
-  }, [bron]);
+  }, [bron, sleutel]);
 
   return (
     <div ref={wrap} className={styles.spel}>
@@ -134,6 +135,7 @@ function Bovenlaag({ sessie, sleutel, gezichten }: { sessie: Sessie; sleutel: st
             Breng hem terug voor het ochtend is! 🧦
           </p>
           <Record niveau={ui.niveau} />
+          <Bijnaam onStart={sessie.start} />
           <Scorelijst sleutel={sleutel} compact />
         </Kaart>
       )}
@@ -188,6 +190,33 @@ function Wie({ etappe, gezichten, klein = false }: { etappe: Etappe; gezichten: 
         <img key={id} src={gezichten[id]} alt="" className={styles.gezicht} style={{ borderColor: etappe.kleur }} />
       ))}
     </span>
+  );
+}
+
+/** De bijnaam bij de start: optioneel, onthouden op het toestel, ook voor de scorelijst. Enter start. */
+function Bijnaam({ onStart }: { onStart: () => void }) {
+  const [naam, setNaam] = useState(() => bewaard.bijnaam());
+  return (
+    <form
+      className={styles.inzenden}
+      onSubmit={(e) => {
+        e.preventDefault();
+        onStart();
+      }}
+    >
+      <input
+        value={naam}
+        onChange={(e) => {
+          setNaam(e.target.value);
+          bewaard.zetBijnaam(e.target.value.trim());
+        }}
+        placeholder="Je bijnaam (mag, hoeft niet)"
+        maxLength={40}
+        autoComplete="nickname"
+        enterKeyHint="go"
+        aria-label="Je bijnaam"
+      />
+    </form>
   );
 }
 

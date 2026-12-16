@@ -1,15 +1,17 @@
 import { classifyUserAgent } from "./classify";
 import { normalizeReferrer } from "./privacy";
-import { kerstLogPath } from "@/lib/kerst";
 import { publicPath } from "./session";
 
+/** Navigation prefetches/RSC fetches are not independent page visits. */
+export function isPrefetch(headers: Headers): boolean {
+  return Boolean(headers.get("next-router-prefetch") || headers.get("purpose") === "prefetch" || headers.get("sec-purpose")?.includes("prefetch") || headers.get("rsc") === "1");
+}
+
 export function requestObservation(url: URL, method: string, headers: Headers, trustedVercel = false) {
-  // De kerstpagina staat niet in publicPath (die lijst draait ook in de browser
-  // en de code mag niet in de bundel): enkel hier, server-side, uit de env.
-  const path = publicPath(url.pathname) ?? kerstLogPath(url.pathname);
+  // De kerstpagina hoort hier niet: die telt apart (lib/kerstspel/telling.ts), zonder pad of code.
+  const path = publicPath(url.pathname);
   if (!path || !["GET", "HEAD"].includes(method)) return null;
-  // Navigation prefetches/RSC fetches are not independent page visits.
-  if (headers.get("next-router-prefetch") || headers.get("purpose") === "prefetch" || headers.get("sec-purpose")?.includes("prefetch") || headers.get("rsc") === "1") return null;
+  if (isPrefetch(headers)) return null;
   const classification = classifyUserAgent(headers.get("user-agent"));
   return {
     path, method,

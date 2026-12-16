@@ -20,7 +20,7 @@ describe("kerstCode", () => {
   );
 });
 
-describe("kerstLogPath", () => {
+describe("kerstLogPath (het pad dat geteld wordt)", () => {
   it("laat enkel exact de kerstpagina door", () => {
     vi.stubEnv("KERST_CODE", "abc123xyz");
     expect(kerstLogPath("/kerst/abc123xyz")).toBe("/kerst/abc123xyz");
@@ -35,12 +35,10 @@ describe("kerstLogPath", () => {
     expect(kerstLogPath("/kerst/")).toBeNull();
   });
 
-  it("wordt een serverwaarneming, zonder query", () => {
+  it("komt nooit in de request-logging van de portfolio (de code mag daar niet staan)", () => {
     vi.stubEnv("KERST_CODE", "abc123xyz");
     const url = new URL("https://site.test/kerst/abc123xyz?utm_source=kaart");
-    expect(requestObservation(url, "GET", new Headers())).toMatchObject({
-      path: "/kerst/abc123xyz",
-    });
+    expect(requestObservation(url, "GET", new Headers({ "user-agent": "Mozilla/5.0" }))).toBeNull();
     expect(
       requestObservation(new URL("https://site.test/kerst/fout1234"), "GET", new Headers()),
     ).toBeNull();

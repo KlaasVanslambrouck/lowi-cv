@@ -1,5 +1,6 @@
 import { type Actie, herstart, nieuwSpel, type Spel, stap, volgende, voortgang } from "@/lib/kerstspel/runner/motor";
 import type { Route } from "@/lib/kerstspel/runner/route";
+import type { SpelMelding } from "./melden";
 import type { Tekenaar } from "./tekenen/scene";
 import type { Wereld } from "./tekenen/wereld";
 
@@ -56,12 +57,16 @@ export class Sessie {
   private toastWis: ReturnType<typeof setTimeout> | undefined;
   private oeiWacht: ReturnType<typeof setTimeout> | undefined;
   private balk: HTMLElement | null = null;
+  private spelId = "";
 
   constructor(
     private readonly tekenaar: Tekenaar,
     private readonly routes: readonly Route[],
     private readonly geheugen: Geheugen,
     private readonly startEtappe = 0,
+    /** Voor de telling (melden.ts). Mag niets teruggeven en nooit wachten. */
+    private readonly melder: (m: SpelMelding) => void = () => {},
+    private readonly nieuweId: () => string = () => "",
   ) {
     this.spel = this.nieuw();
     this.ui = {
@@ -106,6 +111,8 @@ export class Sessie {
   /** Titelkaart "Start" en eindkaart "Nog eens": een nieuw spel met een nieuw zaad. */
   start = () => {
     this.spel = this.nieuw();
+    this.spelId = this.nieuweId();
+    this.meld("start");
     this.intro();
   };
 
@@ -147,6 +154,15 @@ export class Sessie {
     this.tekenaar.bouwEtappe(this.spel, this.routes[this.spel.etappe]);
     const s = this.spel;
     this.zet({ scherm: "intro", etappe: s.etappe, niveau: s.niveau, harten: s.harten, ballen: s.ballen, punten: s.punten, uitslag: null, tip: false });
+  }
+
+  private meld(soort: SpelMelding["soort"], punten?: number) {
+    const s = this.spel;
+    try {
+      this.melder({ spel: this.spelId, soort, gehaald: s.etappe, niveau: s.niveau, ...(punten === undefined ? {} : { punten }) });
+    } catch {
+      // De telling mag het spel nooit storen.
+    }
   }
 
   private toast(tekst: string) {
@@ -192,10 +208,12 @@ export class Sessie {
       }
       if (this.ui.tip && nu > this.tipTot) this.zet({ tip: false });
       if (this.spel.fase === "oei") {
+        this.meld("oei");
         this.zet({ scherm: "gebotst", tip: false });
         this.oeiWacht = setTimeout(() => this.zet({ scherm: "oei" }), OEI_PAUZE_MS);
       } else if (this.spel.fase === "etappeKlaar") {
         this.spel = volgende(this.spel);
+        this.meld("etappe"); // etappe = de index van de volgende = het aantal gehaalde
         this.intro();
       } else if (this.spel.fase === "slot") this.zet({ scherm: "slot", tip: false });
     }
@@ -204,6 +222,7 @@ export class Sessie {
     if (slotKlaar && this.ui.scherm === "slot") {
       const { punten, ballen, goud, niveau } = this.spel;
       const record = this.geheugen.uitgespeeld(punten);
+      this.meld("einde", punten);
       this.zet({ scherm: "einde", punten, uitslag: { punten, ballen, goud, niveau, record } });
     }
   }
