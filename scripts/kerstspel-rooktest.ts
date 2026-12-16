@@ -57,6 +57,12 @@ const wachtwoord = externeUrl ? (process.env.KERSTSPEL_WACHTWOORD ?? ENV.KERSTSP
 const qrToken = externeUrl ? (process.env.KERSTSPEL_QR_TOKEN ?? ENV.KERSTSPEL_QR_TOKEN) : ENV.KERSTSPEL_QR_TOKEN;
 const BASE = externeUrl ?? `http://localhost:${PORT}`;
 
+// Het kerstproject weigert alles wat geen gewone browser is (lib/kerstspel/bots.ts): ook Node's
+// fetch en headless Chrome. De test doet zich daarom voor als Chrome, en kijkt apart of bots een 404 krijgen.
+const BROWSER_UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36";
+const haal = (url: string, ua = BROWSER_UA) => fetch(url, { headers: { "user-agent": ua } });
+
 let mislukt = 0;
 function controle(naam: string, ok: boolean, detail = "") {
   console.log(`${ok ? "OK  " : "FAIL"} ${naam}${!ok && detail ? ` (${detail})` : ""}`);
@@ -92,7 +98,7 @@ const LAADSCHERM_WEG = 'div[aria-hidden="true"] svg[aria-label="laden"]';
 // Per etappe: openen met ?etappe=N, Start, Go, even lopen; screenshots van de kaart en het lopen.
 // In de laatste etappe wachten tot het slot klaar is (de eindkaart).
 async function doorloop(browser: Browser, pad: string, label: string, viewport: { width: number; height: number }, mobiel: boolean) {
-  const ctx = await browser.newContext({ viewport, hasTouch: mobiel, isMobile: mobiel, deviceScaleFactor: 1 });
+  const ctx = await browser.newContext({ viewport, hasTouch: mobiel, isMobile: mobiel, deviceScaleFactor: 1, userAgent: BROWSER_UA });
   const page = await ctx.newPage();
   const fout: string[] = [];
   page.on("pageerror", (e) => fout.push(e.message));
@@ -160,8 +166,8 @@ async function main() {
     const pad = `/k/${sleutel}`;
 
     // 1. Verkeerde sleutel: 404, identiek aan de site-404, zonder iets over het spel.
-    const onbekend = await fetch(`${BASE}/dit-bestaat-niet`);
-    const verkeerd = await fetch(`${BASE}/k/verkeerde-sleutel`);
+    const onbekend = await haal(`${BASE}/dit-bestaat-niet`);
+    const verkeerd = await haal(`${BASE}/k/verkeerde-sleutel`);
     const titel = (html: string) => /<title>(.*?)<\/title>/.exec(html)?.[1];
     const verkeerdHtml = await verkeerd.text();
     controle("verkeerde sleutel geeft 404", verkeerd.status === 404, String(verkeerd.status));
@@ -175,13 +181,21 @@ async function main() {
     controle("404 verraadt niets", !/kerst|wachtwoord|canvas/i.test(zichtbaar));
 
     // 2. Headers op de echte sleutel.
-    const kaal = await fetch(`${BASE}${pad}`);
+    const kaal = await haal(`${BASE}${pad}`);
     controle("X-Robots-Tag", /noindex/.test(kaal.headers.get("x-robots-tag") ?? ""));
     controle("Referrer-Policy no-referrer", kaal.headers.get("referrer-policy") === "no-referrer");
     controle("Cache-Control no-store", /no-store/.test(kaal.headers.get("cache-control") ?? ""));
-    controle("bestandsroute zonder cookie geeft 404", (await fetch(`${BASE}${pad}/lokaal/wereld_v05.glb`)).status === 404);
-    controle("assets zonder cookie geeft 404", (await fetch(`${BASE}${pad}/assets`)).status === 404);
-    controle("toegang met fout token geeft 404", (await fetch(`${BASE}${pad}/toegang?t=fout`)).status === 404);
+    controle("bestandsroute zonder cookie geeft 404", (await haal(`${BASE}${pad}/lokaal/wereld_v05.glb`)).status === 404);
+    controle("assets zonder cookie geeft 404", (await haal(`${BASE}${pad}/assets`)).status === 404);
+    controle("toegang met fout token geeft 404", (await haal(`${BASE}${pad}/toegang?t=fout`)).status === 404);
+    controle("X-Robots-Tag verbiedt ook AI", /noai/.test(kaal.headers.get("x-robots-tag") ?? ""));
+    for (const [wie, ua] of [
+      ["GPTBot", "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)"],
+      ["WhatsApp", "WhatsApp/2.24.1 A"],
+      ["curl", "curl/8.7.1"],
+    ]) {
+      controle(`${wie} krijgt een 404 op het spel`, (await haal(`${BASE}${pad}`, ua)).status === 404);
+    }
 
     // 3. Wachtwoordscherm (iPhone-emulatie), fout wachtwoord, juist wachtwoord.
     const iphone = devices["iPhone 13"];

@@ -3,12 +3,28 @@ import { NextRequest, NextResponse, type NextFetchEvent } from "next/server";
 import { verifyAdminAuth } from "@/lib/auth/admin";
 import { requestObservation } from "@/lib/analytics/requestObservation";
 import { logRequest } from "@/lib/analytics/logRequest";
+import { isKerstPad, isMens } from "@/lib/kerstspel/bots";
 
 function redirectToLogin(request: NextRequest) {
   return NextResponse.redirect(new URL("/beheer", request.url));
 }
 
+// Een pad dat niet bestaat: de rewrite toont de gewone 404 van de site, dezelfde als bij een foute code.
+const NIET_GEVONDEN = "/kerst";
+
+// Het kerstproject (/kerst/…, /k/…): bots krijgen een 404 (lib/kerstspel/bots.ts).
+function kerstproject(request: NextRequest, event: NextFetchEvent) {
+  if (!isMens(request.headers.get("user-agent"))) return NextResponse.rewrite(new URL(NIET_GEVONDEN, request.url));
+  // De kerstpagina zelf blijft in de request-logging van de portfolio.
+  if (process.env.PORTFOLIO_REQUEST_LOGGING === "true") {
+    const observation = requestObservation(request.nextUrl, request.method, request.headers, process.env.VERCEL === "1");
+    if (observation) event.waitUntil(logRequest(observation));
+  }
+  return NextResponse.next();
+}
+
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (isKerstPad(request.nextUrl.pathname)) return kerstproject(request, event);
   if (!request.nextUrl.pathname.startsWith("/beheer/dashboard")) {
     if (process.env.PORTFOLIO_REQUEST_LOGGING === "true") {
       const observation = requestObservation(request.nextUrl, request.method, request.headers, process.env.VERCEL === "1");
@@ -53,5 +69,5 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/beheer/dashboard/:path*", "/", "/en/:path*", "/nidus", "/lowi", "/cases/:path*", "/projects/:path*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json", "/kerst/:path*"],
+  matcher: ["/beheer/dashboard/:path*", "/", "/en/:path*", "/nidus", "/lowi", "/cases/:path*", "/projects/:path*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json", "/kerst", "/kerst/:path*", "/k", "/k/:path*"],
 };

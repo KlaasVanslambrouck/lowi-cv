@@ -44,6 +44,9 @@ if (
 // enkel in de rewrite gebruikt, dus ze hoeft niet in de browserbundel.
 const nidusApiUrl = process.env.NIDUS_API_URL?.trim().replace(/\/+$/, "");
 
+// Voor het hele kerstproject: niet indexeren, niet tonen, niet bewaren, niet gebruiken voor AI.
+const KERST_ROBOTS = "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai";
+
 const nextConfig: NextConfig = {
   // Drie.js-gerelateerde packages worden getranspileerd door Next zelf,
   // verdere configuratie is voor deze fase niet nodig.
@@ -123,10 +126,12 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       // Verborgen kerstspel-route: niet indexeren, geen referrer, nooit cachen.
+      // Bots krijgen hier sowieso een 404 (proxy.ts, lib/kerstspel/bots.ts); de header is een
+      // tweede slot voor wie zich als browser voordoet.
       {
         source: "/k/:path*",
         headers: [
-          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "X-Robots-Tag", value: KERST_ROBOTS },
           { key: "Referrer-Policy", value: "no-referrer" },
           { key: "Cache-Control", value: "private, no-store" },
         ],
@@ -136,7 +141,7 @@ const nextConfig: NextConfig = {
       // pad publiek maken. /kerst zelf bestaat niet (404).
       {
         source: "/kerst/:path*",
-        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }],
+        headers: [{ key: "X-Robots-Tag", value: KERST_ROBOTS }],
       },
       // Geen Vary: Accept voor de HTML-pagina's: Next overschrijft de Vary van
       // een app-pagina met zijn eigen RSC-waarden (build/templates/app-page.js,
