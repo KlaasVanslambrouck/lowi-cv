@@ -166,6 +166,22 @@ function Inhoud({ c }: { c: Cijfers }) {
         )}
       </section>
 
+      {c.spel.verhalen.length > 0 && (
+        <section>
+          <h2>Verhaaltjes van Jarvis</h2>
+          <ul className={styles.verhalen}>
+            {c.spel.verhalen.map((v) => (
+              <li key={`${v.wanneer}-${v.naam ?? ""}`}>
+                <div className={styles.verhaalKop}>
+                  {v.naam ?? "Zonder bijnaam"} · {v.punten ?? "–"} punten · {tijdFormaat.format(new Date(v.wanneer))}
+                </div>
+                <p>{v.tekst}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <p className={styles.klein}>
         Zonder cookies: een toestel telt één keer per dag, dus wie op twee dagen kwam, telt twee keer. Bots tellen niet mee. De
         bijnaam is wat spelers zelf invullen; zonder login kan iedereen elke naam typen.
