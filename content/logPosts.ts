@@ -1,14 +1,41 @@
 import type { Bilingual } from "@/types/content";
+import { KERSTCASE } from "./kerstcase";
 
-// De log: korte berichten over oude proefcases en ander werk. Bewust vaag:
-// geen namen van organisaties of personen. Eén bestand voor de pagina's
+// De log: korte berichten over oude proefcases en ander werk. De proefcases
+// zijn bewust vaag: geen namen van organisaties of personen. De kerstcase
+// (content/kerstcase.ts) is een persoonlijk project en mag uitgebreid zijn. Eén bestand voor de pagina's
 // (app/(nl)/log, app/(en)/en/log), de sitemap, llms.txt en de Markdown-versie.
 
-export type LogSlug = "tweede-corrector" | "agents-in-het-lab";
+export type LogSlug = "tweede-corrector" | "agents-in-het-lab" | "een-kerst-in-wol";
+
+/** Een beeld uit public/, met vaste maten (geen layout shift). */
+export interface LogBeeld {
+  src: `/log/${string}`;
+  breedte: number;
+  hoogte: number;
+  alt: Bilingual;
+  bijschrift?: Bilingual;
+}
 
 export type LogBlok =
   | { soort: "alinea"; tekst: Bilingual }
-  | { soort: "lijst"; genummerd?: boolean; items: readonly Bilingual[] };
+  | { soort: "lijst"; genummerd?: boolean; items: readonly Bilingual[] }
+  /** Eén beeld over de volle kolom, of breder dan de tekst (`breed`). */
+  | { soort: "beeld"; beeld: LogBeeld; breed?: boolean }
+  /** Twee of drie beelden naast elkaar, met één bijschrift. */
+  | { soort: "beelden"; beelden: readonly LogBeeld[]; bijschrift?: Bilingual }
+  | { soort: "citaat"; tekst: Bilingual; bron: Bilingual }
+  /** Een rij harde cijfers: waarde en wat het is. */
+  | { soort: "cijfers"; items: readonly { waarde: Bilingual; label: Bilingual }[] };
+
+/** Standen van de papieren kamer bovenaan de kerstcase (components/log/kerst). */
+export type KerstHalte = "kaart" | "film" | "spel" | "sokken";
+
+/** Kaartjes die over een scène scrollen, vóór het lange verhaal. */
+export interface LogRondleiding {
+  haltes: readonly { stand: KerstHalte; eyebrow: Bilingual; kop: Bilingual; tekst: Bilingual }[];
+  brug: { eyebrow: Bilingual; kop: Bilingual; tekst: Bilingual; link: Bilingual };
+}
 
 export interface LogSectie {
   kop: Bilingual;
@@ -29,6 +56,8 @@ export interface LogPost {
   /** Zelfde, in de derde persoon en in het Engels, voor llms.txt. */
   voorAgents: string;
   lead: Bilingual;
+  /** Optioneel: een papieren scène met kaartjes bovenaan (enkel de kerstcase). */
+  rondleiding?: LogRondleiding;
   secties: readonly LogSectie[];
 }
 
@@ -37,6 +66,7 @@ const alinea = (nl: string, en: string): LogBlok => ({ soort: "alinea", tekst: {
 const PROEFCASE: Bilingual = { nl: "Proefcase", en: "Test case" };
 
 export const LOG_POSTS: readonly LogPost[] = [
+  KERSTCASE,
   {
     slug: "tweede-corrector",
     basePath: "/log/tweede-corrector",

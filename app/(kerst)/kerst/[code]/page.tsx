@@ -2,6 +2,7 @@ import Aankondiging from "@/components/kerst/Aankondiging";
 import { kerstCode, kerstOndertekening } from "@/lib/kerst";
 import { kerstFilmBeschikbaar } from "@/lib/kerstFilm";
 import { kerstKaartBeschikbaar } from "@/lib/kerstKaart";
+import { kerstWensenAan } from "@/lib/kerstspel/wensen";
 
 // /kerst/<code>: de URL op de kerstkaart. Ze mag nooit veranderen.
 // Statisch gegenereerd voor precies één code (KERST_CODE, gelezen tijdens de
@@ -24,5 +25,7 @@ export default function KerstPage() {
   const film = code && kerstFilmBeschikbaar() ? `/kerst/${code}/film` : null;
   // De digitale kaart (de gedeelde link) als papiertje, voor wie via de QR binnenkomt.
   const kaart = code && kerstKaartBeschikbaar() ? `/kerst/${code}/kaart` : null;
-  return <Aankondiging ondertekening={kerstOndertekening()} spel={spel} film={film} kaart={kaart} />;
+  // De kerstwensen onder de pagina, enkel met KERST_WENSEN=aan (na de migratie kerst_wensen).
+  const wensen = code && kerstWensenAan() ? `/kerst/${code}/wens` : null;
+  return <Aankondiging ondertekening={kerstOndertekening()} spel={spel} film={film} kaart={kaart} wensen={wensen} />;
 }

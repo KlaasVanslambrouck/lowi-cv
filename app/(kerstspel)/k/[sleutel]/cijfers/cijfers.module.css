@@ -163,3 +163,62 @@
   font-size: 13px;
   color: #9aa6c2;
 }
+
+/* ---------- kerstwensen ---------- */
+
+.wensen {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wensen li {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid #4f8a5b;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.wensen p {
+  margin: 4px 0 0;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.wensen li.wens_wacht {
+  border-left-color: #f6c453;
+  background: rgba(246, 196, 83, 0.1);
+}
+
+.wensen li.wens_verborgen {
+  border-left-color: #59627a;
+  opacity: 0.65;
+}
+
+.reden {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9aa6c2;
+}
+
+.wensKnoppen {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.wensKnoppen button {
+  min-height: 36px;
+  padding: 4px 16px;
+  border: 1px solid #2b3550;
+  border-radius: 999px;
+  color: #c9d2e6;
+  background: none;
+  cursor: pointer;
+}
+
+.wensKnoppen button:hover {
+  border-color: #f6c453;
+  color: #f6c453;
+}

@@ -9,8 +9,9 @@ import type { Bilingual } from "@/types/content";
 import styles from "./DorpScene.module.css";
 
 // De log-posts onder Nidus op de halte "werk": een titel en één zin, rustig,
-// zonder knoppen. Bovenaan de gesloten posts (content/gesloten): enkel de
-// publieke titel en zin, met nofollow; bots krijgen op die pagina een 404.
+// zonder knoppen. De kerstcase staat er al als eigen blok (DorpScene), dus
+// niet nog eens in dit lijstje. Bovenaan de gesloten posts (content/gesloten):
+// enkel de publieke titel en zin, met nofollow; bots krijgen er een 404.
 export default function LogLinks({ kop }: { kop: Bilingual }) {
   const { language, t } = useLanguage();
 
@@ -26,7 +27,7 @@ export default function LogLinks({ kop }: { kop: Bilingual }) {
             <p className={styles.logZin}>{t(post.samenvatting)}</p>
           </li>
         ))}
-        {LOG_LIJST.map((post) => (
+        {LOG_LIJST.filter((post) => post.slug !== "een-kerst-in-wol").map((post) => (
           <li key={post.slug}>
             <Link className={styles.logLink} href={localizedPath(post.href, language)}>
               {t(post.titel)}

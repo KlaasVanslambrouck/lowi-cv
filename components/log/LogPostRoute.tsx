@@ -1,10 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import PortfolioDesign from "@/components/PortfolioDesign";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import ctaStyles from "@/components/CtaLink.module.css";
-import { LOG_LABELS, LOG_POSTS, logPost, type LogBlok, type LogSlug } from "@/content/logPosts";
+import KerstkamerScene from "@/components/log/kerst/KerstkamerScene";
+import { LOG_LABELS, LOG_POSTS, logPost, type LogBeeld, type LogBlok, type LogSlug } from "@/content/logPosts";
 import { placeholderContent } from "@/content/placeholderContent";
 import { SessionInsightProvider } from "@/context/SessionInsightContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -16,8 +18,10 @@ import type { Language } from "@/types/content";
 import styles from "./LogPost.module.css";
 
 // Gedeeld door app/(nl)/log/<slug>/page.tsx en app/(en)/en/log/<slug>/page.tsx.
-// Een rustige leespagina zonder scène: kop, lead, secties, een uitnodiging om
-// te mailen en een link naar de andere post. De metadata staat in
+// Een rustige leespagina: kop, lead, secties, een uitnodiging om te mailen en
+// een link naar de andere posts. Heeft een post een rondleiding (de
+// kerstcase), dan staat bovenaan een papieren scène met de titel en de
+// kaartjes, en volgt het verhaal daarna. De metadata staat in
 // lib/localizedPages.ts.
 
 interface LogPostRouteProps {
@@ -25,8 +29,64 @@ interface LogPostRouteProps {
   language: Language;
 }
 
+// Beelden staan in public/log/; de kolom is 680px, brede beelden 960px.
+function Figuur({ beeld, language, breed = false }: { beeld: LogBeeld; language: Language; breed?: boolean }) {
+  return (
+    <Image
+      className={styles.beeld}
+      src={beeld.src}
+      width={beeld.breedte}
+      height={beeld.hoogte}
+      alt={beeld.alt[language]}
+      sizes={breed ? "(max-width: 1000px) 100vw, 960px" : "(max-width: 728px) 100vw, 680px"}
+    />
+  );
+}
+
 function Blok({ blok, language }: { blok: LogBlok; language: Language }) {
   if (blok.soort === "alinea") return <p className={styles.alinea}>{blok.tekst[language]}</p>;
+  if (blok.soort === "beeld") {
+    return (
+      <figure className={`${styles.figuur} ${blok.breed ? styles.breed : ""}`}>
+        <Figuur beeld={blok.beeld} language={language} breed={blok.breed} />
+        {blok.beeld.bijschrift ? <figcaption className={styles.bijschrift}>{blok.beeld.bijschrift[language]}</figcaption> : null}
+      </figure>
+    );
+  }
+  if (blok.soort === "beelden") {
+    return (
+      <figure className={`${styles.figuur} ${styles.breed}`}>
+        <div className={styles.galerij} data-aantal={blok.beelden.length}>
+          {blok.beelden.map((beeld) => (
+            <Figuur key={beeld.src} beeld={beeld} language={language} breed />
+          ))}
+        </div>
+        {blok.bijschrift ? <figcaption className={styles.bijschrift}>{blok.bijschrift[language]}</figcaption> : null}
+      </figure>
+    );
+  }
+  if (blok.soort === "citaat") {
+    return (
+      <figure className={styles.citaat}>
+        <blockquote>
+          <p>{blok.tekst[language]}</p>
+        </blockquote>
+        <figcaption className={styles.bijschrift}>{blok.bron[language]}</figcaption>
+      </figure>
+    );
+  }
+  if (blok.soort === "cijfers") {
+    return (
+      <dl className={styles.cijfers}>
+        {blok.items.map((item) => (
+          <div key={item.label.nl}>
+            <dt>{item.label[language]}</dt>
+            <dd>{item.waarde[language]}</dd>
+          </div>
+        ))}
+      </dl>
+    );
+  }
   const Lijst = blok.genummerd ? "ol" : "ul";
   return (
     <Lijst className={styles.lijst}>
@@ -50,18 +110,22 @@ export default function LogPostRoute({ slug, language }: LogPostRouteProps) {
         <ThemeProvider>
           <SessionInsightProvider>
             <PortfolioDesign className={styles.page}>
-              <SiteHeader labels={placeholderContent.uiLabels} />
-              <main id="inhoud" tabIndex={-1} className={styles.main}>
-                <article className={styles.artikel} aria-labelledby="log-titel">
-                  <header className={styles.kop}>
-                    <p className={styles.eyebrow}>
-                      {post.soort[language]}
-                    </p>
-                    <h1 id="log-titel" className={styles.titel}>
-                      {post.titel[language]}
-                    </h1>
-                    <p className={styles.lead}>{post.lead[language]}</p>
-                  </header>
+              <SiteHeader labels={placeholderContent.uiLabels} showBeweging={Boolean(post.rondleiding)} />
+              <main id="inhoud" tabIndex={-1}>
+                {post.rondleiding ? <KerstkamerScene post={post} /> : null}
+                <div className={`${styles.main} ${post.rondleiding ? styles.naScene : ""}`}>
+                <article id="verhaal" className={styles.artikel} aria-labelledby="log-titel">
+                  {post.rondleiding ? null : (
+                    <header className={styles.kop}>
+                      <p className={styles.eyebrow}>
+                        {post.soort[language]}
+                      </p>
+                      <h1 id="log-titel" className={styles.titel}>
+                        {post.titel[language]}
+                      </h1>
+                      <p className={styles.lead}>{post.lead[language]}</p>
+                    </header>
+                  )}
 
                   {post.secties.map((sectie) => (
                     <section key={sectie.kop.nl} className={styles.sectie}>
@@ -101,6 +165,7 @@ export default function LogPostRoute({ slug, language }: LogPostRouteProps) {
                     {LOG_LABELS.terug[language]}
                   </Link>
                 </aside>
+                </div>
               </main>
               <SiteFooter current="log" />
             </PortfolioDesign>
