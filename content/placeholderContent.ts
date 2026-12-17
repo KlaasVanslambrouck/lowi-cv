@@ -847,7 +847,7 @@ render(reply.text);`,
   ],
 
   contact: {
-    email: "klaas.d.g.vanslambrouck@gmail.com",
+    email: "hello@klaasvanslambrouck.dev",
     linkedinUrl: "https://www.linkedin.com/in/klaas-vanslambrouck-66a82934/",
     location: { nl: "Oudenaarde, België", en: "Oudenaarde, Belgium" },
     // Eigen domein; next.config.ts stuurt dit door naar nidus-api.

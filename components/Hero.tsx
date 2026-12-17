@@ -35,7 +35,6 @@ export default function Hero({ content, nidusCtaLabel }: HeroProps) {
       <SketchScope state={sketchState}>
         <div className={styles.heroText}>
           <p className={styles.heroRoles}>
-            <span className={styles.eyebrow}>{t(content.currentRole)}</span>{" "}
             <span className={styles.heroTarget}>{t(content.targetRole)}</span>
           </p>
           <h1 id="hero-naam" className={styles.heroName}>
