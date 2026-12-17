@@ -316,6 +316,29 @@ const WOLKEN = [
   { x: 160, z: -96, y: 150, b: 46 },
 ];
 
+const kamerKlasse = (dim: Record<Laag, boolean>, l: Laag) => `${styles.kamer} ${dim[l] ? styles.gedimd : ""}`;
+
+/** Het huis met zijn inrichting en het nest, zonder tuin. Ook gebruikt op de homepage. */
+export function HuisMetInrichting({ dim = GEEN_DIM }: { dim?: Record<Laag, boolean> }) {
+  return (
+    <>
+      <Huis dim={dim} />
+
+      {/* zolder: client */}
+      <Uitknip x={-8} z={-14} y={2 * V} w={62} h={40} vertraging={820}><div className={kamerKlasse(dim, "client")}><Scherm /></div></Uitknip>
+      {/* eerste: api */}
+      <Uitknip x={-14} z={-D / 2 + 3} y={V + 6} w={58} h={36} vertraging={760} schaduw={false}><div className={kamerKlasse(dim, "api")}><Schakelbord /></div></Uitknip>
+      {/* gelijkvloers: data */}
+      <Uitknip x={-30} z={-12} y={0} w={70} h={37} vertraging={700}><div className={kamerKlasse(dim, "data")}><Databank /></div></Uitknip>
+      <Uitknip x={42} z={-D / 2 + 3} y={4} w={34} h={28} vertraging={720} schaduw={false}><div className={kamerKlasse(dim, "data")}><Grafiekbord /></div></Uitknip>
+      {/* nok: het nest met de AI */}
+      <Uitknip x={0} z={0} y={NOK - 6} w={42} h={27} vertraging={980} tik="ai" beweging="hup" schaduw={false}><div className={kamerKlasse(dim, "ai")}><Nest /></div></Uitknip>
+    </>
+  );
+}
+
+const GEEN_DIM: Record<Laag, boolean> = { ai: false, client: false, api: false, data: false, edge: false };
+
 const STERREN: [number, number, number][] = [[0, 30, 20], [1, 70, 35], [2, 40, 14], [4, 25, 24], [5, 60, 10], [6, 72, 18], [8, 30, 30], [9, 60, 12], [10, 45, 26]];
 
 export default function Poppenhuis({ stand }: { stand: HuisStand }) {
@@ -355,17 +378,8 @@ export default function Poppenhuis({ stand }: { stand: HuisStand }) {
           <OpDeVloer x={-4} z={D / 2 + 50} w={30} d={84}><Pad /></OpDeVloer>
           <OpDeVloer x={W / 2 + 26} z={20} w={60} d={26} className={kamer("edge")}><Kabel /></OpDeVloer>
 
-          <Huis dim={dim} />
+          <HuisMetInrichting dim={dim} />
 
-          {/* zolder: client */}
-          <Uitknip x={-8} z={-14} y={2 * V} w={62} h={40} vertraging={820}><div className={kamer("client")}><Scherm /></div></Uitknip>
-          {/* eerste: api */}
-          <Uitknip x={-14} z={-D / 2 + 3} y={V + 6} w={58} h={36} vertraging={760} schaduw={false}><div className={kamer("api")}><Schakelbord /></div></Uitknip>
-          {/* gelijkvloers: data */}
-          <Uitknip x={-30} z={-12} y={0} w={70} h={37} vertraging={700}><div className={kamer("data")}><Databank /></div></Uitknip>
-          <Uitknip x={42} z={-D / 2 + 3} y={4} w={34} h={28} vertraging={720} schaduw={false}><div className={kamer("data")}><Grafiekbord /></div></Uitknip>
-          {/* nok: het nest met de AI */}
-          <Uitknip x={0} z={0} y={NOK - 6} w={42} h={27} vertraging={980} tik="ai" beweging="hup" schaduw={false}><div className={kamer("ai")}><Nest /></div></Uitknip>
           {/* tuin: edge */}
           <Uitknip x={124} z={34} w={52} h={52} vertraging={900} draai={-6}><div className={kamer("edge")}><Tuinhuis /></div></Uitknip>
           <Uitknip x={-132} z={-60} w={34} h={60} vertraging={600}><Boom kleur="#5f9a6e" /></Uitknip>

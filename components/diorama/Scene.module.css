@@ -1,5 +1,5 @@
-/* Scène bovenaan de Nidus-pagina: het poppenhuis sticky over de volle
-   breedte, de kaartjes scrollen erover (NidusHuisScene.tsx). */
+/* Scène als pagina: een sticky diorama over de volle breedte, kaartjes
+   scrollen erover. Gebruikt door NidusHuisScene en DorpScene (home). */
 
 .scene {
   position: relative;

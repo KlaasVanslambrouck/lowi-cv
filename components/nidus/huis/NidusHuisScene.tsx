@@ -12,7 +12,7 @@ import { useSketchReveal } from "@/hooks/useSketchReveal";
 import type { Bilingual } from "@/types/content";
 import type { NidusCaseStudyContent } from "@/types/nidusCaseStudy";
 import Poppenhuis, { type HuisStand } from "./Poppenhuis";
-import styles from "./NidusHuisScene.module.css";
+import styles from "@/components/diorama/Scene.module.css";
 
 // De bovenkant van de Nidus-pagina als één scène (feat/diorama-paginas):
 // het papieren poppenhuis staat sticky over de volle breedte, en de kaartjes
