@@ -1,0 +1,289 @@
+/* De kerstwensen onder de kerstpagina: dezelfde nachtblauwe kamer, papiertjes met een punaise. */
+
+.wensen {
+  --inkt: #2f2a38;
+  position: relative;
+  padding: 40px 16px max(48px, env(safe-area-inset-bottom));
+  color: #fbf6ec;
+  background: linear-gradient(180deg, #4b5882 0%, #434f78 100%);
+}
+
+.binnen {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.titel {
+  margin: 0 0 6px;
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  line-height: 1.1;
+  font-weight: 600;
+  color: #fffaf0;
+  text-align: center;
+}
+
+.uitleg {
+  margin: 0 auto 22px;
+  max-width: 34ch;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: #eee7da;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ---------- het briefje om te schrijven ---------- */
+
+.briefje {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 6px 34px;
+  padding: 20px 16px 14px;
+  border-radius: 2px;
+  color: var(--inkt);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0) 40%),
+    #f5eedf;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 12px 18px -8px rgba(25, 30, 60, 0.55);
+  transform: rotate(-0.8deg);
+}
+
+.label {
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.optioneel {
+  font-weight: 400;
+  color: #6b6474;
+}
+
+.veld {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #c9bfae;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 1rem; /* 16px: iOS zoomt dan niet in */
+  line-height: 1.4;
+  color: var(--inkt);
+  background: #fffdf7;
+  resize: vertical;
+}
+
+.veld:focus-visible {
+  outline: 2px solid #d9a22b;
+  outline-offset: 1px;
+  border-color: #d9a22b;
+}
+
+.veld::placeholder {
+  color: #9a92a3;
+}
+
+.teller {
+  align-self: flex-end;
+  margin-top: -2px;
+  font-size: 0.8rem;
+  color: #6b6474;
+}
+
+.teVeel {
+  color: #b4532f;
+  font-weight: 600;
+}
+
+.privacy {
+  margin: 4px 0 2px;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: #5d5666;
+}
+
+.knop {
+  align-self: center;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.35rem;
+  line-height: 1;
+  color: #fffaf0;
+  background: #2f7a3e;
+  box-shadow: 0 4px 0 #225a2d;
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+.knop:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.knop:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #225a2d;
+}
+
+.knop:focus-visible {
+  outline: 2px solid #d9a22b;
+  outline-offset: 3px;
+}
+
+.knop:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.melding {
+  min-height: 1.4em;
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: center;
+  color: #2f7a3e;
+}
+
+.melding.oei {
+  color: #b4532f;
+}
+
+/* ---------- de muur ---------- */
+
+.muur {
+  min-height: 60px;
+}
+
+.leeg {
+  margin: 0;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.35rem;
+  text-align: center;
+  color: #fff1d6;
+}
+
+.lijst {
+  list-style: none;
+  margin: 0;
+  padding: 0 6px;
+  display: grid;
+  gap: 22px;
+}
+
+.wens {
+  position: relative;
+  padding: 18px 16px 12px;
+  border-radius: 2px;
+  color: var(--inkt);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0) 40%),
+    var(--papier, #f5eedf);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.06),
+    0 10px 16px -8px rgba(25, 30, 60, 0.55);
+  transform: rotate(var(--kanteling, 0deg));
+  animation: prik 420ms cubic-bezier(0.2, 0.9, 0.25, 1.2) both;
+}
+
+@keyframes prik {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(calc(var(--kanteling, 0deg) * -2)) scale(1.04);
+  }
+}
+
+.wensTekst {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.van {
+  margin: 8px 0 0;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.35rem;
+  line-height: 1;
+  text-align: right;
+  color: #8a3f2a;
+  overflow-wrap: anywhere;
+}
+
+.van::before {
+  content: "— ";
+}
+
+.punaise {
+  position: absolute;
+  top: -6px;
+  left: 50%;
+  width: 13px;
+  height: 13px;
+  margin-left: -6.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f19a8a 0 20%, #c8584a 45%, #9c3d33 100%);
+  box-shadow: 2px 3px 3px rgba(25, 30, 60, 0.35);
+}
+
+/* ---------- groter scherm: het briefje links, de muur rechts in kolommen ---------- */
+
+@media (min-width: 960px) {
+  .wensen {
+    padding: 64px 32px 80px;
+  }
+
+  .binnen {
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    grid-template-areas:
+      "titel  titel"
+      "uitleg uitleg"
+      "briefje muur";
+    column-gap: 48px;
+    align-items: start;
+  }
+
+  .titel {
+    grid-area: titel;
+    font-size: 2.6rem;
+  }
+
+  .uitleg {
+    grid-area: uitleg;
+    margin-bottom: 36px;
+  }
+
+  .briefje {
+    grid-area: briefje;
+    position: sticky;
+    top: 24px;
+  }
+
+  .muur {
+    grid-area: muur;
+  }
+
+  .lijst {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    align-items: start;
+    gap: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wens {
+    animation: none;
+  }
+
+  .knop {
+    transition: none;
+  }
+}

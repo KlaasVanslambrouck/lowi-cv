@@ -252,6 +252,14 @@
   from { clip-path: inset(-20% 104% -20% -4%); }
 }
 
+/* Verder: de digitale kaart en de kerstwensen, naast elkaar onder de ondertekening. */
+.verder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 4px;
+}
+
 /* De digitale kaart (de link die gedeeld wordt): klein, in handschrift, na de ondertekening. */
 .naarKaart {
   display: inline-flex;
@@ -293,6 +301,11 @@
   .kaart {
     align-items: flex-start;
     text-align: left;
+  }
+
+  .verder {
+    justify-content: flex-start;
+    margin-left: -10px;
   }
 
   .titel {
