@@ -17,6 +17,7 @@ import { useSketchReveal, type SketchState } from "@/hooks/useSketchReveal";
 import { localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
 import CelTekening from "./CelTekening";
+import PapierCel from "./PapierCel";
 import { HOOFDSTUK_FASE, isCelFase, type CelFase } from "./celFasen";
 import sketch from "@/components/sketch/sketch.module.css";
 import styles from "./LowiCelPagina.module.css";
@@ -58,6 +59,8 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
   return <section ref={sectieRef} id={id} data-section-id={id} data-phase={HOOFDSTUK_FASE[hoofdstuk.id]} aria-labelledby={`${id}-titel`}
     className={isDeling ? `${styles.hoofdstuk} ${styles.hoofdstukDeling}` : styles.hoofdstuk}>
     <SketchScope state={sketchState}>
+      {/* papieren kaartje boven de cel (feat/diorama-paginas) */}
+      <div className={styles.kaartje}>
       <p className={styles.nummer}>{String(index + 1).padStart(2, '0')} / 07</p>
       <h2 id={`${id}-titel`} className={styles.hoofdstukTitel}>{t(hoofdstuk.titel)}</h2>
       <p className={styles.kernzin}>
@@ -94,6 +97,7 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
         </ol>
         <p className={styles.deelstappenNoot}>{t(lowiPaginaTekst.deelstappenNoot)}</p>
       </>}
+      </div>
     </SketchScope>
   </section>;
 });
@@ -175,7 +179,7 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
       <div className={styles.celKolom}>
         <div className={styles.celPlek}>
           {!sceneFailed && <SceneBoundary onFailure={() => setSceneFailed(true)}>
-            <CelTekening fase={fase} bijschrift={ANNOTATIE} className={styles.cel} />
+            <PapierCel fase={fase} bijschrift={ANNOTATIE} className={styles.cel} />
           </SceneBoundary>}
           <nav className={styles.hoofdstukKnoppen} aria-label={t(HOOFDSTUK_NAV)}>{hoofdstukLinks(true)}</nav>
         </div>

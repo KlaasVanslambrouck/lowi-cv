@@ -5,6 +5,11 @@
    pagina's; mobiel 1.25rem rand.
 --------------------------------------------------------------------------- */
 
+/* de ingezoomde papieren cel mag de pagina niet breder maken */
+.pagina {
+  overflow-x: clip;
+}
+
 .pagina :is(a, summary, button):focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
@@ -44,12 +49,15 @@
 .celgrid {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  gap: 64px;
+  /* feat/diorama-paginas: de papieren cel is de scène, dus de grootste kolom */
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 48px;
   padding: 0 max(96px, calc((100% - 1248px) / 2));
 }
 
 .tekstKolom {
+  position: relative;
+  z-index: 3;
   grid-row: 1;
   grid-column: 1;
   display: flex;
@@ -65,16 +73,18 @@
 
 .celPlek {
   position: sticky;
-  top: 92px;
+  top: 76px;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 10px;
-  padding: 36px 0 40px;
+  min-height: calc(100vh - 76px);
+  padding: 12px 0 24px;
 }
 
 .cel {
-  width: min(100%, 520px);
+  width: min(100%, 720px, calc(100vh - 150px));
 }
 
 /* nummerknoppen onder de cel: alleen mobiel */
@@ -224,6 +234,24 @@
 
 .hoofdstukDeling {
   min-height: 1100px;
+}
+
+/* De papieren cel loopt ingezoomd onder de tekst door (de cel is de scène);
+   de tekst staat daarom op een papieren kaartje erboven. */
+.kaartje {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0 -28px;
+  padding: 28px 28px 32px;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow:
+    0 2px 0 rgb(29 63 78 / 0.12),
+    0 18px 40px rgb(10 30 40 / 0.16);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .nummer {
@@ -544,8 +572,19 @@
     gap: 6px;
     margin: 0 -1.25rem;
     padding: 8px 1.25rem 10px;
+    min-height: 0;
+    overflow: hidden;
     border-bottom: 2px dashed var(--rule);
     background-color: var(--paper);
+  }
+
+  .kaartje {
+    margin: 0;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
 
   .cel {
