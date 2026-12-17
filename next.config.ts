@@ -5,6 +5,7 @@ import {
   MARKDOWN_ROUTES,
   markdownDestination,
 } from "./lib/markdownRoutes";
+import { OUDENAARDE_WERELD_PAD, oudenaardeWereldRewrites } from "./lib/oudenaardeWereld";
 
 const securityHeaders = [
   {
@@ -102,9 +103,13 @@ const nextConfig: NextConfig = {
         ]
       : [];
 
+    // Oudenaarde 1550 (LOWI): de wereld draait als apart Vercel-project (lib/oudenaardeWereld.ts).
+    // Zonder OUDENAARDE_WERELD_URL bestaat het pad niet (404).
+    const oudenaardeWereld = oudenaardeWereldRewrites(process.env.OUDENAARDE_WERELD_URL);
+
     return {
       beforeFiles: markdownPages,
-      afterFiles: cvPdf,
+      afterFiles: [...cvPdf, ...oudenaardeWereld],
       fallback: [markdownNotFound],
     };
   },
@@ -154,6 +159,12 @@ const nextConfig: NextConfig = {
       {
         source: "/kerst/:path*",
         headers: [{ key: "X-Robots-Tag", value: KERST_ROBOTS }],
+      },
+      // De wereld zelf is een canvas zonder leesbare inhoud: niet indexeren. De uitleg komt op een
+      // gewone LOWI-pagina. Het project van de wereld stuurt dezelfde header; dit is een tweede slot.
+      {
+        source: `${OUDENAARDE_WERELD_PAD}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
       // Geen Vary: Accept voor de HTML-pagina's: Next overschrijft de Vary van
       // een app-pagina met zijn eigen RSC-waarden (build/templates/app-page.js,
