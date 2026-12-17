@@ -16,7 +16,10 @@ import { useSketchReveal } from "@/hooks/useSketchReveal";
 import { experienceFor } from "@/lib/experience";
 import type { Bilingual, PortfolioContent } from "@/types/content";
 import scene from "@/components/diorama/Scene.module.css";
-import Dorp, { type DorpStand } from "./Dorp";
+import BewegingKnop from "@/components/diorama/BewegingKnop";
+import { useBeweging } from "@/hooks/useBeweging";
+import { useScrollCamera } from "@/hooks/useScrollCamera";
+import Dorp, { CAMERA, rigTransform, type DorpStand } from "./Dorp";
 import styles from "./DorpScene.module.css";
 
 // De bovenkant van de homepage als één scène (feat/diorama-paginas): het
@@ -42,11 +45,24 @@ function numbered(number: string, title?: Bilingual): Bilingual {
   return title ? { nl: `${number} · ${title.nl}`, en: `${number} · ${title.en}` } : { nl: number, en: number };
 }
 
+// uitzoomen onderweg: positie = x, hoogte, z (in u), zoom = index 5
+const BOOG = { positie: [0, 1, 2], zoom: 5, perEenheid: 0.0024, max: 0.45 } as const;
+
 export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
   const { actieveFase } = useScrollVoortgang(containerRef);
   const stand = (actieveFase ?? "overzicht") as DorpStand;
+  const rigRef = useRef<HTMLDivElement>(null);
+  const [beweging, wisselBeweging] = useBeweging();
+  useScrollCamera(containerRef, {
+    camera: (fase) => CAMERA[fase as DorpStand] ?? CAMERA.overzicht,
+    schrijf: (camera) => {
+      if (rigRef.current) rigRef.current.style.transform = rigTransform(camera);
+    },
+    beweging,
+    boog: BOOG,
+  });
   const [heroRef] = useSectionTracking<HTMLDivElement>("hero");
   const [duoRef] = useSectionTracking<HTMLDivElement>("duo");
   const [aboutRef] = useSectionTracking<HTMLDivElement>("about");
@@ -61,7 +77,8 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
   return (
     <section ref={containerRef} className={scene.scene} aria-labelledby="hero-naam">
       <div className={scene.podiumPlek}>
-        <Dorp stand={stand} jaren={{ mengtafel: "2010", podium: "2012", analyse: "2021", nu: `2026 · ${t(TEKST.nu)}` }} />
+        <Dorp stand={stand} rigRef={rigRef} jaren={{ mengtafel: "2010", podium: "2012", analyse: "2021", nu: `2026 · ${t(TEKST.nu)}` }} />
+        <BewegingKnop aan={beweging} wissel={wisselBeweging} />
       </div>
 
       <div className={scene.kaarten}>

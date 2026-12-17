@@ -178,7 +178,7 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
       <div className={styles.celKolom}>
         <div className={styles.celPlek}>
           {!sceneFailed && <SceneBoundary onFailure={() => setSceneFailed(true)}>
-            <PapierCel fase={fase} bijschrift={ANNOTATIE} className={styles.cel} />
+            <PapierCel fase={fase} bijschrift={ANNOTATIE} className={styles.cel} scrollContainer={containerRef} />
           </SceneBoundary>}
           <nav className={styles.hoofdstukKnoppen} aria-label={t(HOOFDSTUK_NAV)}>{hoofdstukLinks(true)}</nav>
         </div>

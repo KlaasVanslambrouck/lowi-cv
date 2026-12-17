@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import { OpDeVloer, RuimteTekst, Uitknip, Vloer, Wand, WandSter } from "@/components/diorama/Kamer";
 import { r2, u } from "@/components/diorama/maat";
 import { INKT, PALET } from "@/components/diorama/papier";
@@ -16,13 +16,18 @@ import styles from "./Dorp.module.css";
 export type DorpStand = "overzicht" | "nidus" | "lowi" | "atelier" | "pad";
 
 // [focus x, focus hoogte, focus z, rotateX, rotateY, zoom]
-const CAMERA: Record<DorpStand, readonly [number, number, number, number, number, number]> = {
+export const CAMERA: Record<DorpStand, readonly [number, number, number, number, number, number]> = {
   overzicht: [34, 34, -24, -24, 8, 0.62],
   nidus: [104, 40, -72, -12, -24, 2.1],
   lowi: [-104, 34, -70, -16, 22, 2.35],
   atelier: [2, 26, 30, -14, 10, 2.5],
   pad: [-74, 18, 96, -30, 30, 1.85],
 };
+
+/** Transform van de rig voor een camera [x, hoogte, z, rotateX, rotateY, zoom]. */
+export function rigTransform([fx, fy, fz, rx, ry, zoom]: readonly number[]): string {
+  return `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${u(-fx)}, ${u(fy)}, ${u(-fz)})`;
+}
 
 const lijn = { stroke: INKT, strokeWidth: 1.4, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const svgVol: CSSProperties = { display: "block", width: "100%", height: "100%", overflow: "visible" };
@@ -270,12 +275,15 @@ function Wolk() {
 
 const STERREN: [number, number, number][] = [[0, 30, 20], [1, 70, 35], [2, 40, 14], [4, 25, 24], [5, 60, 10], [6, 72, 18], [8, 30, 30], [9, 60, 12], [10, 45, 26], [11, 20, 16]];
 
-export default function Dorp({ stand, jaren }: { stand: DorpStand; jaren: { mengtafel: string; podium: string; analyse: string; nu: string } }) {
-  const [fx, fy, fz, rx, ry, zoom] = CAMERA[stand];
+export default function Dorp({ stand, jaren, rigRef }: {
+  stand: DorpStand;
+  jaren: { mengtafel: string; podium: string; analyse: string; nu: string };
+  rigRef?: RefObject<HTMLDivElement | null>;
+}) {
   return (
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.camera}>
-        <div className={styles.rig} style={{ transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${u(-fx)}, ${u(fy)}, ${u(-fz)})` }}>
+        <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
           <Wand r={226} h={320} bereik={250} segmenten={13} inhoud={(i) => STERREN.filter(([s]) => s === i).map(([, l, b], j) => <WandSter key={j} links={l} boven={b} />)} />
           <Vloer r={214} dikte={12} />
           <OpDeVloer x={0} z={0} w={300} d={220} className={styles.gloed} />

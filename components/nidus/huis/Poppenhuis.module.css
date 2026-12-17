@@ -66,7 +66,7 @@
   width: 0;
   height: 0;
   transform-style: preserve-3d;
-  transition: transform 1300ms cubic-bezier(0.45, 0, 0.15, 1);
+  /* geen transition: useScrollCamera schrijft de camera per frame */
   animation: binnen 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
 }
 
@@ -214,10 +214,21 @@
   pointer-events: none;
 }
 
+/* Beweging uit (knop of systeeminstelling, zie hooks/useBeweging). */
+:global(html[data-beweging="uit"]) .rig,
+:global(html[data-beweging="uit"]) .gloeiAi,
+:global(html[data-beweging="uit"]) .lichtje {
+  animation: none;
+}
+
+:global(html[data-beweging="uit"]) .kamer,
+:global(html[data-beweging="uit"]) .dim {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rig {
     animation: none;
-    transition: none;
   }
 
   .gloeiAi,

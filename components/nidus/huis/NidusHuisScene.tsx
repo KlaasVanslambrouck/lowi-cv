@@ -11,7 +11,10 @@ import { useSectionTracking } from "@/hooks/useSectionTracking";
 import { useSketchReveal } from "@/hooks/useSketchReveal";
 import type { Bilingual } from "@/types/content";
 import type { NidusCaseStudyContent } from "@/types/nidusCaseStudy";
-import Poppenhuis, { type HuisStand } from "./Poppenhuis";
+import BewegingKnop from "@/components/diorama/BewegingKnop";
+import { useBeweging } from "@/hooks/useBeweging";
+import { useScrollCamera } from "@/hooks/useScrollCamera";
+import Poppenhuis, { CAMERA, rigTransform, type HuisStand } from "./Poppenhuis";
 import styles from "@/components/diorama/Scene.module.css";
 
 // De bovenkant van de Nidus-pagina als één scène (feat/diorama-paginas):
@@ -84,11 +87,24 @@ interface NidusHuisSceneProps {
   status?: Bilingual;
 }
 
+// uitzoomen onderweg: positie = x, hoogte, z (in u), zoom = index 5
+const BOOG = { positie: [0, 1, 2], zoom: 5, perEenheid: 0.0024, max: 0.45 } as const;
+
 export default function NidusHuisScene({ content, status }: NidusHuisSceneProps) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
   const { actieveFase } = useScrollVoortgang(containerRef);
   const stand = (actieveFase ?? "overzicht") as HuisStand;
+  const rigRef = useRef<HTMLDivElement>(null);
+  const [beweging, wisselBeweging] = useBeweging();
+  useScrollCamera(containerRef, {
+    camera: (fase) => CAMERA[fase as HuisStand] ?? CAMERA.overzicht,
+    schrijf: (camera) => {
+      if (rigRef.current) rigRef.current.style.transform = rigTransform(camera);
+    },
+    beweging,
+    boog: BOOG,
+  });
   const [introRef] = useSectionTracking<HTMLDivElement>("nidus-intro");
   const [archRef] = useSectionTracking<HTMLDivElement>("nidus-architectuur");
   const sketchState = useSketchReveal(introRef);
@@ -98,7 +114,8 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
   return (
     <section ref={containerRef} className={styles.scene} aria-labelledby="nidus-titel">
       <div className={styles.podiumPlek}>
-        <Poppenhuis stand={stand} />
+        <Poppenhuis stand={stand} rigRef={rigRef} />
+        <BewegingKnop aan={beweging} wissel={wisselBeweging} />
       </div>
 
       <div className={styles.kaarten}>

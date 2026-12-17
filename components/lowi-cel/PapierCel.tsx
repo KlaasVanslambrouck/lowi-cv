@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useBeweging } from "@/hooks/useBeweging";
+import { useScrollCamera } from "@/hooks/useScrollCamera";
 import { celLabels, celStandTekst, celTekst } from "@/content/lowiCelTekst";
 import { useLanguage } from "@/hooks/useLanguage";
 import type { Bilingual } from "@/types/content";
-import { CAMERA, isDeling, LABEL_ANKERS, laagOpaciteit, mitoTransformen, type CelFase } from "./celFasen";
+import { CAMERA, isCelFase, isDeling, LABEL_ANKERS, laagOpaciteit, mitoTransformen, type CelFase } from "./celFasen";
 import * as T from "./celVormen";
 import celStyles from "./CelTekening.module.css";
 import styles from "./PapierCel.module.css";
@@ -65,7 +67,37 @@ interface PapierCelProps {
   toonKader?: boolean;
   /** zonder beweging en meteen opengevouwen (bv. de kleine cel bij de projecten) */
   stil?: boolean;
+  /** container met [data-phase]-haltes: de camera volgt dan vloeiend de scroll */
+  scrollContainer?: RefObject<HTMLElement | null>;
   className?: string;
+}
+
+// uitzoomen onderweg tussen twee organellen (afstand in eenheden van 800)
+const BOOG = { positie: [0, 1], zoom: 2, perEenheid: 0.0012, max: 0.4 } as const;
+
+// Camera: [brandpunt x, brandpunt y, zoom, rotateX, rotateZ].
+function cameraVoor(fase: CelFase, open: boolean): number[] {
+  const [cx, cy, schaal] = CAMERA[fase];
+  const [rx, rz, extra] = open ? KANTEL[fase] : [0, 0, 1];
+  return [cx, cy, schaal * extra, rx, rz];
+}
+
+// Brandpunt naar het midden, zoomen, kantelen. De speldjes lezen --rx, --rz
+// en --zoom om naar de kijker te blijven draaien.
+function zetRig(element: HTMLElement, [cx, cy, zoom, rx, rz]: readonly number[]) {
+  element.style.transform = rigTransform([cx, cy, zoom, rx, rz]);
+  element.style.setProperty("--rx", `${rx}deg`);
+  element.style.setProperty("--rz", `${rz}deg`);
+  element.style.setProperty("--zoom", String(zoom));
+}
+
+function rigTransform([cx, cy, zoom, rx, rz]: readonly number[]): string {
+  return `translate(50%, 50%) scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateZ(${rz}deg) translate(${-cx / 8}%, ${-cy / 8}%)`;
+}
+
+function rigStijl(camera: readonly number[]): CSSProperties {
+  const [, , zoom, rx, rz] = camera;
+  return { transform: rigTransform(camera), "--rx": `${rx}deg`, "--rz": `${rz}deg`, "--zoom": zoom } as CSSProperties;
 }
 
 function Vel({
@@ -94,21 +126,39 @@ function Vel({
   );
 }
 
-export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKader = true, stil = false, className }: PapierCelProps) {
+export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKader = true, stil = false, scrollContainer, className }: PapierCelProps) {
   const { t } = useLanguage();
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const id = (naam: string) => `${naam}-${uid}`;
   const ref = useRef<HTMLDivElement>(null);
+  const rigRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(stil);
-  const [gepauzeerd, setGepauzeerd] = useState(false);
+  const [vouwt, setVouwt] = useState(!stil);
+  const [beweging, wisselBeweging] = useBeweging();
+  const gepauzeerd = !beweging;
   const [breedte, setBreedte] = useState(560);
 
-  // Eerst de vlakke tekening tonen, dan openvouwen (pop-upboek).
+  // Eerst de vlakke tekening tonen, dan openvouwen (pop-upboek). Tijdens het
+  // openvouwen krijgt de rig een overgang; daarna volgt hij de scroll.
   useEffect(() => {
     if (stil) return;
-    const timer = window.setTimeout(() => setOpen(true), 450);
-    return () => window.clearTimeout(timer);
-  }, [stil]);
+    const open = window.setTimeout(() => setOpen(true), beweging ? 450 : 0);
+    const klaar = window.setTimeout(() => setVouwt(false), beweging ? 1800 : 0);
+    return () => {
+      window.clearTimeout(open);
+      window.clearTimeout(klaar);
+    };
+  }, [stil, beweging]);
+
+  useScrollCamera(scrollContainer, {
+    camera: (halte) => cameraVoor(isCelFase(halte) ? halte : "overzicht", open),
+    schrijf: (camera) => {
+      if (rigRef.current) zetRig(rigRef.current, camera);
+    },
+    beweging,
+    sleutel: open,
+    boog: BOOG,
+  });
 
   useEffect(() => {
     const element = ref.current;
@@ -138,9 +188,6 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   const o = laagOpaciteit(fase);
   const mitos = mitoTransformen(fase);
   const focus = FOCUS[fase];
-  const [cx, cy, schaal] = CAMERA[fase];
-  const [rx, rz, extra] = open ? KANTEL[fase] : [0, 0, 1];
-  const zoom = schaal * extra;
   const spreid = open ? (fase === "overzicht" || isDeling(fase) ? SPREIDING.overzicht : SPREIDING.dicht) : 0;
   const lift = (groep: Groep) => (open && focus === groep ? LIFT : 0);
   const h = (basis: number, groep?: Groep) => basis * spreid + (groep ? lift(groep) : 0);
@@ -165,21 +212,20 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   const membraanVorm = o.membraanInsnoering ? T.MEMBRAAN_INSNOERING : o.membraanOvaal ? T.MEMBRAAN_OVAAL : T.MEMBRAAN;
   const membraanRand = o.membraanInsnoering || o.membraanOvaal ? membraanVorm : T.MEMBRAAN_LIJN;
 
-  const rootClassName = [celStyles.cel, styles.papierCel, breedte < 420 ? styles.compact : null, open ? styles.open : null, gepauzeerd || stil ? styles.stil : null, kleinBeeld ? celStyles.klein : null, className]
+  const rootClassName = [celStyles.cel, styles.papierCel, scrollContainer ? styles.volgt : null, vouwt ? styles.vouwt : null, breedte < 420 ? styles.compact : null, open ? styles.open : null, gepauzeerd || stil ? styles.stil : null, kleinBeeld ? celStyles.klein : null, className]
     .filter(Boolean)
     .join(" ");
 
-  const rig: CSSProperties = {
-    transformOrigin: `${cx / 8}% ${cy / 8}%`,
-    transform: `translate(${50 - cx / 8}%, ${50 - cy / 8}%) scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateZ(${rz}deg)`,
-  };
+  // Met scrollContainer schrijft useScrollCamera de rig; de stijl hier blijft
+  // dan constant, zodat React hem bij een nieuwe stand niet terugzet.
+  const rig = rigStijl(scrollContainer ? cameraVoor("overzicht", false) : cameraVoor(fase, open));
 
   return (
     <div ref={ref} className={rootClassName} data-fase={fase} onPointerMove={kijk} onPointerLeave={rust}>
       <div className={styles.licht} aria-hidden="true" />
       <div className={styles.ruimte} role="img" aria-label={`${t(bijschrift)} — ${stand}`}>
         <div className={styles.kijk}>
-          <div className={styles.rig} style={rig}>
+          <div ref={rigRef} className={styles.rig} style={rig}>
             {/* slagschaduw van de hele cel op de ondergrond */}
             <Vel z={-2} opacity={1} className={styles.celSchaduw}>
               <path d={membraanVorm} />
@@ -297,18 +343,14 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
             {/* speldjes met vlaggetjes: de labels van deze stand */}
             {ankers.map((anker, i) => {
               const z = topVoor();
-              const naald = SPELD / zoom;
               return (
                 <div
                   key={`${fase}-${anker.id}`}
                   className={`${styles.speld} ${anker.primair ? styles.primair : ""}`}
-                  style={{ left: `${anker.x / 8}%`, top: `${anker.y / 8}%`, "--z": z.toFixed(2), "--naald": naald.toFixed(2), "--vertraging": `${300 + i * 140}ms` } as CSSProperties}
+                  style={{ left: `${anker.x / 8}%`, top: `${anker.y / 8}%`, "--z": z.toFixed(2), "--speld": SPELD, "--vertraging": `${300 + i * 140}ms` } as CSSProperties}
                 >
                   <span className={styles.naald} />
-                  <span
-                    className={styles.vlagDrager}
-                    style={{ transform: `translateZ(calc(${naald.toFixed(2)} * var(--m))) rotateZ(${-rz}deg) rotateX(${-rx}deg) scale(${(1 / zoom).toFixed(3)})` }}
-                  >
+                  <span className={styles.vlagDrager}>
                     <span className={styles.kopje} />
                     <span className={`${styles.vlag} ${anker.kant === "l" ? styles.vlagLinks : ""}`}>{t(celLabels[anker.id])}</span>
                   </span>
@@ -327,7 +369,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
           </div>
           <p className={celStyles.bijschrift}>{t(bijschrift)}</p>
           {!kleinBeeld ? (
-            <button type="button" className={celStyles.pauze} aria-pressed={gepauzeerd} onClick={() => setGepauzeerd((huidig) => !huidig)}>
+            <button type="button" className={celStyles.pauze} aria-pressed={gepauzeerd} onClick={wisselBeweging}>
               <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
                 <path d={gepauzeerd ? "M4 2 L12 7 L4 12 Z" : "M4 2 V12 M10 2 V12"} />
               </svg>

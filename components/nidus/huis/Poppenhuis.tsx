@@ -1,4 +1,4 @@
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { OpDeVloer, Uitknip, Vloer, Wand, WandSter } from "@/components/diorama/Kamer";
 import { u, r2, type Stijl } from "@/components/diorama/maat";
 import { INKT, PALET } from "@/components/diorama/papier";
@@ -23,7 +23,7 @@ const GOOT = 3 * V; // dakgoot
 const NOK = GOOT + 40; // nok
 
 // [focus x, focus y (omhoog positief), focus z, rotateX, rotateY, zoom]
-const CAMERA: Record<HuisStand, readonly [number, number, number, number, number, number]> = {
+export const CAMERA: Record<HuisStand, readonly [number, number, number, number, number, number]> = {
   overzicht: [8, 92, 0, -17, -20, 1.1],
   ai: [0, NOK - 4, 0, -26, 14, 2.2],
   client: [0, 2.5 * V + 2, -8, -9, -16, 2.35],
@@ -32,6 +32,11 @@ const CAMERA: Record<HuisStand, readonly [number, number, number, number, number
   edge: [116, 28, 36, -14, -12, 2.4],
   principes: [6, 92, 0, -20, 26, 1.08],
 };
+
+/** Transform van de rig voor een camera [x, hoogte, z, rotateX, rotateY, zoom]. */
+export function rigTransform([fx, fy, fz, rx, ry, zoom]: readonly number[]): string {
+  return `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${u(-fx)}, ${u(fy)}, ${u(-fz)})`;
+}
 
 const LAAG_VAN: Record<HuisStand, Laag | null> = {
   overzicht: null,
@@ -341,8 +346,7 @@ const GEEN_DIM: Record<Laag, boolean> = { ai: false, client: false, api: false, 
 
 const STERREN: [number, number, number][] = [[0, 30, 20], [1, 70, 35], [2, 40, 14], [4, 25, 24], [5, 60, 10], [6, 72, 18], [8, 30, 30], [9, 60, 12], [10, 45, 26]];
 
-export default function Poppenhuis({ stand }: { stand: HuisStand }) {
-  const [fx, fy, fz, rx, ry, zoom] = CAMERA[stand];
+export default function Poppenhuis({ stand, rigRef }: { stand: HuisStand; rigRef?: RefObject<HTMLDivElement | null> }) {
   const laag = LAAG_VAN[stand];
   const dim: Record<Laag, boolean> = {
     ai: laag !== null && laag !== "ai",
@@ -357,10 +361,7 @@ export default function Poppenhuis({ stand }: { stand: HuisStand }) {
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.lucht} />
       <div className={styles.camera}>
-        <div
-          className={styles.rig}
-          style={{ transform: `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${u(-fx)}, ${u(fy)}, ${u(-fz)})` }}
-        >
+        <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
           <Wand r={196} h={300} bereik={250} segmenten={13} inhoud={(i) => STERREN.filter(([s]) => s === i).map(([, l, b], j) => <WandSter key={j} links={l} boven={b} />)} />
           <Vloer r={190} dikte={12} />
           {WOLKEN.map((w, i) => (
