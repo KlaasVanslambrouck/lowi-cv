@@ -83,6 +83,25 @@
   top: 0;
 }
 
+/* 's Nachts verdwijnt wat uit focus is helemaal (licht uit): eerst vervagen,
+   dan verbergen. Opacity alleen blijft in Chrome binnen de 3D-ruimte deels
+   zichtbaar; visibility maakt de ruimte niet plat. */
+.regio {
+  transition: visibility 0s linear 0s;
+}
+
+:global(html[data-cv-theme="dark"]) .regio[data-vaag="true"],
+:global(html:not([data-cv-theme])) .regio[data-vaag="true"] {
+  visibility: hidden;
+  transition: visibility 0s linear 600ms;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .regio[data-vaag="true"] {
+    visibility: visible;
+  }
+}
+
 /* ---------- uitknipsels ---------- */
 
 .uitknip {
@@ -96,6 +115,10 @@
   height: 100%;
   transform-origin: 50% 100%;
   pointer-events: auto;
+}
+
+/* vervagen op de tekening zelf (blad), niet op het 3D-element */
+.recht > * {
   opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
   transition: opacity 600ms ease;
 }
@@ -175,7 +198,8 @@
   animation: none !important;
 }
 
-:global(html[data-beweging="uit"]) .recht,
+:global(html[data-beweging="uit"]) .recht > *,
+:global(html[data-beweging="uit"]) .regio,
 :global(html[data-beweging="uit"]) .vloerschaduw,
 :global(html[data-beweging="uit"]) .ruimtetekst {
   transition: none;

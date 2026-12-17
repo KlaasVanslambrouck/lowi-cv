@@ -61,8 +61,17 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0 -64px 0 -100vw;
-  background: linear-gradient(90deg, var(--paper) calc(100% - 120px), transparent);
+  inset: 0 -200px 0 -100vw;
+  /* vol papier tot aan de rand van de tekstkolom (ook onder de
+     hoofdstukbalk), daarna een lange, zachte uitloop */
+  background: linear-gradient(
+    90deg,
+    var(--paper) calc(100% - 200px),
+    color-mix(in srgb, var(--paper) 80%, transparent) calc(100% - 150px),
+    color-mix(in srgb, var(--paper) 40%, transparent) calc(100% - 90px),
+    color-mix(in srgb, var(--paper) 12%, transparent) calc(100% - 40px),
+    transparent
+  );
   pointer-events: none;
 }
 
@@ -645,6 +654,8 @@
 /* ===== Mobiel: kleine sticky cel bovenaan, nummerknoppen ===== */
 
 @media (max-width: 760px) {
+  /* Mobiel = hetzelfde systeem als home en Nidus: de cel staat sticky als
+     scène bovenaan, de hoofdstukken schuiven er als papieren kaartjes over. */
   .celgrid {
     display: block;
     padding: 0 1.25rem;
@@ -656,28 +667,35 @@
 
   .celPlek {
     top: 76px;
-    z-index: 6;
+    z-index: 1;
+    justify-content: flex-start;
     gap: 6px;
     margin: 0 -1.25rem;
-    padding: 8px 1.25rem 10px;
+    padding: 10px 1.25rem 0;
+    height: calc(100vh - 76px);
+    height: calc(100svh - 76px);
     min-height: 0;
     overflow: hidden;
-    border-bottom: 2px dashed var(--rule);
     background-color: var(--paper);
+  }
+
+  .cel {
+    width: min(82vw, 40svh);
+  }
+
+  .tekstKolom {
+    margin-top: calc(-100vh + 76px);
+    margin-top: calc(-100svh + 76px);
+  }
+
+  .tekstKolom::before {
+    display: none;
   }
 
   .kaartje {
     margin: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-
-  .cel {
-    width: 240px;
+    padding: 22px 20px 24px;
+    gap: 16px;
   }
 
   .hoofdstukKnoppen {
@@ -689,16 +707,19 @@
     display: none;
   }
 
+  /* ruimte boven elk kaartje: daar blijft de cel zichtbaar */
   .intro {
-    min-height: 0;
-    padding: 36px 0 40px;
+    min-height: calc(100svh - 76px);
+    justify-content: flex-start;
+    padding: 50svh 0 6svh;
   }
 
   .hoofdstuk,
   .hoofdstukDeling {
-    min-height: 0;
-    padding: 56px 0 48px;
-    scroll-margin-top: 420px;
+    min-height: 100svh;
+    padding: 30svh 0 8svh;
+    border-top: 0;
+    scroll-margin-top: 0;
   }
 
   .twee {

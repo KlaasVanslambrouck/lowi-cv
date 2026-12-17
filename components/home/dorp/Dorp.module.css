@@ -31,14 +31,14 @@
   --d-wand-onder: #24505e;
   --d-ster: #fff3cf;
   /* 's nachts: uit focus sterker vervagen (lijnen blijven anders zichtbaar) */
-  --vaag-sterkte: 0.86;
+  --vaag-sterkte: 0.95;
   /* 's nachts een gedempt eiland: minder contrast met de lucht */
   --d-vloer: #8fa088;
   --d-vloer-rand: #7b8d72;
   --d-vloer-zij: #5f7d52;
   --d-vloer-onder: #3d5636;
   --d-schaduw: rgb(5 20 28 / 0.4);
-  --d-gloed: rgb(255 196 105 / 0.42);
+  --d-gloed: rgb(255 196 105 / 0.22);
   --raam: #ffd36b;
   --glas: rgb(255 226 160 / 0.2);
   --lamp: rgb(255 214 120 / 0.55);

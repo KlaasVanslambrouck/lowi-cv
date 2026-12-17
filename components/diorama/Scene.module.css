@@ -63,12 +63,11 @@
 :global(html[data-cv-theme="dark"]) .podiumPlek::after,
 :global(html:not([data-cv-theme])) .podiumPlek::after {
   background: radial-gradient(
-    ellipse 600px 130% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
-    var(--paper) 0%,
-    color-mix(in srgb, var(--paper) 85%, transparent) 36%,
-    color-mix(in srgb, var(--paper) 45%, transparent) 56%,
-    color-mix(in srgb, var(--paper) 15%, transparent) 68%,
-    transparent 80%
+    ellipse 520px 110% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
+    color-mix(in srgb, var(--paper) 55%, transparent) 0%,
+    color-mix(in srgb, var(--paper) 45%, transparent) 38%,
+    color-mix(in srgb, var(--paper) 18%, transparent) 58%,
+    transparent 74%
   );
 }
 

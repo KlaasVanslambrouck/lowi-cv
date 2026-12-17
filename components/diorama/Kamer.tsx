@@ -14,7 +14,7 @@ import styles from "./Diorama.module.css";
  */
 export function Regio({ vaag = false, children }: { vaag?: boolean; children: ReactNode }) {
   return (
-    <div className={styles.regio} style={{ "--vaag": vaag ? 1 : 0 } as Stijl}>
+    <div className={styles.regio} data-vaag={vaag} style={{ "--vaag": vaag ? 1 : 0 } as Stijl}>
       {children}
     </div>
   );
