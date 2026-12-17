@@ -5,6 +5,8 @@
 
 .podium {
   --u: 0.25cqw;
+  /* overdag: wat uit focus is, zakt weg tot 7% (review 17/12) */
+  --vaag-sterkte: 0.93;
   --d-wand-boven: #b9d5d3;
   --d-wand-onder: #f0e6cd;
   --d-ster: rgb(29 63 78 / 0);
@@ -45,7 +47,7 @@
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .podium {
     --dim-sterkte: 0.92;
-    --vaag-sterkte: 0.62;
+    --vaag-sterkte: 0.93;
     --d-wand-boven: #b9d5d3;
     --d-wand-onder: #f0e6cd;
     --d-ster: rgb(29 63 78 / 0);

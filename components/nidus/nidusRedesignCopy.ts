@@ -7,7 +7,13 @@ export const nidusRedesignCopy = {
   pageNav: { nl: "Op deze pagina", en: "On this page" },
   interface: { nl: "Interface", en: "Interface" },
   decisions: { nl: "Beslissingen", en: "Decisions" },
-  comingSoon: { nl: "Binnenkort", en: "Coming soon" },
+  slotEyebrow: { nl: "Volgende stap", en: "Next step" },
+  slotTitel: { nl: "En in jouw organisatie?", en: "And in your organisation?" },
+  slotTekst: {
+    nl: "Benieuwd hoe zo'n aanpak er in jouw organisatie uitziet? Stuur me een mail.",
+    en: "Curious what an approach like this would look like in your organisation? Send me an email.",
+  },
+  slotMail: { nl: "Mail me", en: "Email me" },
   introNote: {
     nl: "eerst de keuzes, dan de schermen",
     en: "the choices first, then the screens",
@@ -33,7 +39,7 @@ export const NIDUS_LAYER_EYEBROW: Bilingual = {
 // Markeringen: letterlijke passages uit de bestaande copy. Staat een passage
 // niet (meer) in de tekst, dan blijft die tekst gewoon ongemarkeerd.
 export const NIDUS_HIGHLIGHTS = {
-  introSubtitle: { nl: "Het zenuwcentrum", en: "The nerve centre" },
+  introSubtitle: { nl: "zenuwstelsel van ons huis", en: "nervous system of our home" },
   principle: {
     nl: "nidus-mobile roept nooit rechtstreeks Supabase aan",
     en: "nidus-mobile never calls Supabase directly",

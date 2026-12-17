@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode, type RefObject } from "react";
 import HighlightPhrase from "@/components/sketch/HighlightPhrase";
 import { SketchScope } from "@/components/sketch/SketchScope";
 import { NIDUS_HIGHLIGHTS, NIDUS_LAYER_EYEBROW, nidusRedesignCopy as copy } from "@/components/nidus/nidusRedesignCopy";
@@ -55,17 +55,51 @@ const STOPS: { laag: Laag; titel: Bilingual; zin: Bilingual }[] = [
 const TEKST = {
   tourKop: { nl: "Loop door het huis", en: "Walk through the house" },
   tourZin: {
-    nl: "Elke verdieping is een laag van de architectuur. Scroll, en de camera neemt je mee van het nest naar de kelder.",
-    en: "Each floor is a layer of the architecture. Scroll, and the camera takes you from the nest down to the cellar.",
+    nl: "Elke verdieping is een laag van de architectuur. Scroll, en de camera neemt je mee van het nest naar het tuinhuis.",
+    en: "Each floor is a layer of the architecture. Scroll, and the camera takes you from the nest to the garden shed.",
   },
   principes: { nl: "Huisregels", en: "House rules" },
   principesZin: { nl: "Drie regels houden het huis overeind.", en: "Three rules keep the house standing." },
+  brugEyebrow: { nl: "Verder", en: "Next" },
+  brugKop: { nl: "Van het huis naar het scherm", en: "From the house to the screen" },
+  brugZin: {
+    nl: "Zo zit Nidus in elkaar. Hieronder zie je hoe het eruitziet voor wie het gebruikt, en welke keuzes erachter zitten.",
+    en: "That is how Nidus fits together. Below you can see what it looks like for the people who use it, and which choices sit behind it.",
+  },
 } satisfies Record<string, Bilingual>;
 
-// "Nidus — case study" → "Nidus" groot, "— case study" klein erachter.
+// "Nidus: case study" → "Nidus" groot, "case study" klein erboven.
 function splitTitle(title: string): [string, string | null] {
-  const index = title.indexOf(" — ");
-  return index === -1 ? [title, null] : [title.slice(0, index), title.slice(index + 1)];
+  const index = title.indexOf(": ");
+  return index === -1 ? [title, null] : [title.slice(0, index), title.slice(index + 2)];
+}
+
+// Mobiel: elk kaartje plakt op de hoogste plek waar het nog volledig in beeld
+// past, maar nooit hoger dan 38 % van het scherm. Zo blijft het object van de
+// halte zichtbaar boven het kaartje zolang je leest (review 17/12). De CSS
+// (Scene.module.css, .plakKaarten) doet enkel iets op mobiel.
+const HEADER = 76;
+function usePlakHoogte(containerRef: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const kaarten = [...container.querySelectorAll<HTMLElement>("[data-phase] > *")];
+    function zet() {
+      const vh = window.innerHeight;
+      for (const kaart of kaarten) {
+        const top = Math.max(HEADER + 8, Math.min(0.38 * vh, vh - kaart.offsetHeight - 0.03 * vh));
+        kaart.style.setProperty("--plak-top", `${Math.round(top)}px`);
+      }
+    }
+    zet();
+    window.addEventListener("resize", zet);
+    const resize = new ResizeObserver(zet);
+    kaarten.forEach((kaart) => resize.observe(kaart));
+    return () => {
+      window.removeEventListener("resize", zet);
+      resize.disconnect();
+    };
+  }, [containerRef]);
 }
 
 function Kaart({ fase, id, sectie, className, children }: {
@@ -91,6 +125,7 @@ const BOOG = { positie: [0, 1, 2], zoom: 5, perEenheid: 0.0024, max: 0.45 } as c
 export default function NidusHuisScene({ content, status }: NidusHuisSceneProps) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
+  usePlakHoogte(containerRef);
   const { actieveFase } = useScrollVoortgang(containerRef);
   const stand = (actieveFase ?? "overzicht") as HuisStand;
   const rigRef = useRef<HTMLDivElement>(null);
@@ -100,12 +135,18 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
       const c = CAMERA[fase as HuisStand] ?? CAMERA.overzicht;
       // Mobiel: een paar graden meer draaien, anders staat het linkerdakvlak
       // bijna op de kant en tekent het als een haarlijn.
-      return window.matchMedia("(max-width: 760px)").matches ? [c[0], c[1], c[2], c[3], c[4] + 10, c[5]] : c;
+      // En minder diep inzoomen: de strook is klein, het onderwerp moet er
+      // met wat context in passen (review 17/12).
+      // Het overzicht (hero en brug) nog wat verder, zodat het hele huis met
+      // nest boven het lange introkaartje past.
+      const zoom = fase === "overzicht" ? 0.64 : 0.78;
+      return window.matchMedia("(max-width: 760px)").matches ? [c[0], c[1], c[2], c[3], c[4] + 10, c[5] * zoom] : c;
     },
     schrijf: (camera) => {
       if (rigRef.current) rigRef.current.style.transform = rigTransform(camera);
     },
     beweging,
+    kaartAnker: true,
     boog: BOOG,
   });
   const [introRef] = useSectionTracking<HTMLDivElement>("nidus-intro");
@@ -116,19 +157,19 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
 
   return (
     <section ref={containerRef} className={styles.scene} aria-labelledby="nidus-titel">
-      <div className={styles.podiumPlek}>
+      <div className={`${styles.podiumPlek} ${styles.podiumHoog}`}>
         <Poppenhuis stand={stand} rigRef={rigRef} />
       </div>
 
-      <div className={styles.kaarten}>
+      <div className={`${styles.kaarten} ${styles.plakKaarten}`}>
         <div ref={introRef} className={styles.stop} data-phase="overzicht">
           <header id="nidus-intro" data-section-id="nidus-intro" className={`${styles.kaart} ${styles.intro}`}>
             <SketchScope state={sketchState}>
-              {/* "— case study" staat als eyebrow boven "Nidus" (flex-volgorde),
+              {/* "case study" staat als eyebrow boven "Nidus" (flex-volgorde),
                   maar blijft deel van de h1 */}
               <h1 id="nidus-titel" className={`${styles.titel} ${styles.titelMetEyebrow}`}>
-                <span>{titleMain}</span>
-                {titleRest ? <span className={styles.titelRest}>{titleRest.replace(/^—\s*/, "")}</span> : null}
+                <span>{titleMain}</span>{" "}
+                {titleRest ? <span className={styles.titelRest}>{titleRest}</span> : null}
               </h1>
               <p className={styles.ondertitel}>
                 <HighlightPhrase text={t(content.intro.subtitle)} phrase={t(NIDUS_HIGHLIGHTS.introSubtitle)} delay={2} />
@@ -139,7 +180,6 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
                 <a href="#nidus-architectuur">{t(titels.architecture)}</a>
                 <a href="#nidus-screenshots">{t(copy.interface)}</a>
                 <a href="#nidus-decision-log">{t(copy.decisions)}</a>
-                <a href="#nidus-code">{t(titels.code)}</a>
               </nav>
             </SketchScope>
           </header>
@@ -185,6 +225,18 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
               <li key={principe.nl}>{t(principe)}</li>
             ))}
           </ol>
+        </Kaart>
+
+        {/* brug: de camera zoomt terug uit naar het hele huis, daarna schuift
+            de scène weg en volgt de interface (review 17/12: geen abrupte breuk) */}
+        <Kaart fase="overzicht">
+          <p className={styles.eyebrow}>{t(TEKST.brugEyebrow)}</p>
+          <h2 className={styles.kop}>{t(TEKST.brugKop)}</h2>
+          <p className={styles.tekst}>{t(TEKST.brugZin)}</p>
+          <nav className={styles.pageNav} aria-label={t(TEKST.brugKop)}>
+            <a href="#nidus-screenshots">{t(copy.interface)}</a>
+            <a href="#nidus-decision-log">{t(copy.decisions)}</a>
+          </nav>
         </Kaart>
       </div>
     </section>

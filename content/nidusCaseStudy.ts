@@ -6,8 +6,8 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
   // daarna wat de case study toont. 140-160 tekens (content/metaCopy.test.ts).
   meta: {
     title: {
-      nl: "Nidus — case study",
-      en: "Nidus — case study",
+      nl: "Nidus: case study",
+      en: "Nidus: case study",
     },
     description: {
       nl: "Nidus: een zelfgebouwd AI-platform voor het huishouden. Case study met architectuur, decision log en screenshots van web, mobiel, API en Raspberry Pi-workers.",
@@ -16,16 +16,16 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
   },
   intro: {
     title: {
-      nl: "Nidus — case study",
-      en: "Nidus — case study",
+      nl: "Nidus: case study",
+      en: "Nidus: case study",
     },
     subtitle: {
-      nl: "Het zenuwcentrum van het LOWI-platform",
-      en: "The nerve centre of the LOWI platform",
+      nl: "Het digitale zenuwstelsel van ons huis",
+      en: "The digital nervous system of our home",
     },
     pitch: {
-      nl: "Deze pagina wordt een diepere blik op Nidus: architectuur, beslissingen en code. Inhoud volgt binnenkort.",
-      en: "This page will become a deeper look at Nidus: architecture, decisions and code. Content is coming soon.",
+      nl: "Nidus is het systeem dat ons gezin elke dag gebruikt: energie, budget, gezondheid en planning op één plek, met Jarvis als AI-laag erbovenop. Ik bouwde het zelf, van de architectuur tot de app. Hieronder zie je hoe het in elkaar zit, hoe het eruitziet en welke keuzes ik maakte.",
+      en: "Nidus is the system our family uses every day: energy, budget, health and planning in one place, with Jarvis as an AI layer on top. I built it myself, from the architecture to the app. Below you can see how it fits together, what it looks like and which choices I made.",
     },
   },
 
@@ -122,8 +122,8 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
 
   principles: [
     {
-      nl: "nidus-mobile roept nooit rechtstreeks Supabase aan — alles loopt via nidus-api.",
-      en: "nidus-mobile never calls Supabase directly — everything goes through nidus-api.",
+      nl: "nidus-mobile roept nooit rechtstreeks Supabase aan. Alles loopt via nidus-api.",
+      en: "nidus-mobile never calls Supabase directly. Everything goes through nidus-api.",
     },
     {
       nl: "Elke tabel heeft created_at/updated_at en RLS staat altijd aan.",
@@ -143,8 +143,12 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
         en: "Knowing when to stop: VLamax without blood lactate",
       },
       description: {
-        nl: "Voor VLamax bestaat geen gepubliceerde formule op basis van enkel vermogen of snelheid — bevestigd door twee onafhankelijke literatuuronderzoeken. In plaats van te blijven zoeken naar een preciezere aanpak, koos ik voor een pragmatische proxy (piekvermogen over 3 seconden × een constante, foutmarge ~21%) en markeerde die expliciet als 'indicatief' in de interface. Soms is de juiste technische beslissing niet het probleem oplossen, maar toegeven dat het met de beschikbare data niet preciezer kan — en dat eerlijk communiceren naar de gebruiker.",
-        en: "No published formula exists for VLamax based on power or speed alone — confirmed by two independent literature reviews. Rather than continuing to chase a more precise approach, I used a pragmatic proxy (peak 3-second power × a constant, ~21% error margin) and explicitly labelled it 'indicative' in the interface. Sometimes the right technical decision isn't solving the problem, but admitting the available data won't support more precision — and communicating that honestly to the user.",
+        nl: "Voor VLamax bestaat geen gepubliceerde formule op basis van enkel vermogen of snelheid, bevestigd door twee onafhankelijke literatuuronderzoeken. In plaats van te blijven zoeken naar een preciezere aanpak, koos ik voor een pragmatische proxy (piekvermogen over 3 seconden × een constante, foutmarge ~21%) en markeerde die expliciet als 'indicatief' in de interface. Soms is de juiste technische beslissing niet het probleem oplossen, maar toegeven dat het met de beschikbare data niet preciezer kan, en dat eerlijk communiceren naar de gebruiker.",
+        en: "No published formula exists for VLamax based on power or speed alone, confirmed by two independent literature reviews. Rather than continuing to chase a more precise approach, I used a pragmatic proxy (peak 3-second power × a constant, ~21% error margin) and explicitly labelled it 'indicative' in the interface. Sometimes the right technical decision isn't solving the problem, but admitting the available data won't support more precision, and communicating that honestly to the user.",
+      },
+      les: {
+        nl: "eerlijk zijn over onzekerheid is beter dan een cijfer dat preciezer lijkt dan het is. Dat geldt voor elk AI-systeem dat beslissingen ondersteunt.",
+        en: "Being honest about uncertainty beats a number that looks more precise than it is. That holds for every AI system that supports decisions.",
       },
     },
     {
@@ -157,6 +161,10 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
         nl: "De eerste versie van het VO2max-model rekende een constante terug uit vijf testresultaten, met een foutmarge van meer dan 20%. Door over te stappen op een gepubliceerde, snelheidsgebaseerde formule (Ji et al., 2021) en enkel de individuele constante te kalibreren, daalde die foutmarge naar 4,71%. Les: een gevalideerde formulevorm met één gekalibreerde parameter is betrouwbaarder dan een volledig zelf teruggerekend model.",
         en: "The first version of the VO2max model reverse-engineered a constant from five test results, with an error margin over 20%. Switching to a published, speed-based formula (Ji et al., 2021) and calibrating only the individual constant brought that down to 4.71%. Lesson: a validated formula shape with one calibrated parameter beats a fully self-derived model.",
       },
+      les: {
+        nl: "bouw voort op wat bewezen werkt en stem het af op je eigen data, in plaats van alles zelf uit te vinden.",
+        en: "Build on what is proven and tune it to your own data, instead of inventing everything yourself.",
+      },
     },
     {
       date: "2026-07-08",
@@ -165,8 +173,12 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
         en: "Custom SVG instead of forcing a chart library",
       },
       description: {
-        nl: "Trainingsblokken moesten sleepbaar zijn op seconde-niveau, met vermogen- en hartslagcurves eronder. De bestaande grafiekbibliotheek (Recharts) wordt elders in de app gebruikt, maar is niet gebouwd voor precieze pointer-interactie. In plaats van die bibliotheek te forceren, koos ik voor een gerichte custom SVG-component met eigen pointer-events — minder herbruikbaar, maar robuust voor exact dit probleem.",
-        en: "Training blocks needed to be draggable at second-level precision, with power and heart-rate curves underneath. The existing chart library (Recharts) is used elsewhere in the app but isn't built for precise pointer interaction. Rather than forcing that library, I built a focused custom SVG component with its own pointer events — less reusable, but robust for exactly this problem.",
+        nl: "Trainingsblokken moesten sleepbaar zijn op seconde-niveau, met vermogen- en hartslagcurves eronder. De bestaande grafiekbibliotheek (Recharts) wordt elders in de app gebruikt, maar is niet gebouwd voor precieze pointer-interactie. In plaats van die bibliotheek te forceren, koos ik voor een gerichte custom SVG-component met eigen pointer-events: minder herbruikbaar, maar robuust voor exact dit probleem.",
+        en: "Training blocks needed to be draggable at second-level precision, with power and heart-rate curves underneath. The existing chart library (Recharts) is used elsewhere in the app but isn't built for precise pointer interaction. Rather than forcing that library, I built a focused custom SVG component with its own pointer events: less reusable, but robust for exactly this problem.",
+      },
+      les: {
+        nl: "een standaardtool is de goede start, tot hij het echte probleem in de weg staat. Dan bouw je gericht, niet groots.",
+        en: "A standard tool is the right start, until it gets in the way of the real problem. Then you build something focused, not something big.",
       },
     },
     {
@@ -176,8 +188,12 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
         en: "Power curve as JSONB, not a separate table",
       },
       description: {
-        nl: "Wanneer iemand een trainingsblokgrens verschuift, moeten vermogen- en hartslaggemiddeldes lokaal herberekend worden zonder het ML-model opnieuw aan te roepen — dat vereist dat de volledige curve beschikbaar blijft. In plaats van een aparte tabel met duizenden rijen per sessie, koos ik voor een JSONB-kolom op de sessietabel zelf: de data hoort logisch bij die ene sessie en wordt nooit los bevraagd.",
-        en: "When someone drags a training-block boundary, power and heart-rate averages need local recalculation without re-calling the ML model — which means the full curve has to stay available. Instead of a separate table with thousands of rows per session, I stored it as a JSONB column on the session table itself: the data logically belongs to that one session and is never queried on its own.",
+        nl: "Wanneer iemand een trainingsblokgrens verschuift, moeten vermogen- en hartslaggemiddeldes lokaal herberekend worden zonder het ML-model opnieuw aan te roepen. Dat vereist dat de volledige curve beschikbaar blijft. In plaats van een aparte tabel met duizenden rijen per sessie, koos ik voor een JSONB-kolom op de sessietabel zelf: de data hoort logisch bij die ene sessie en wordt nooit los bevraagd.",
+        en: "When someone drags a training-block boundary, power and heart-rate averages need local recalculation without re-calling the ML model, which means the full curve has to stay available. Instead of a separate table with thousands of rows per session, I stored it as a JSONB column on the session table itself: the data logically belongs to that one session and is never queried on its own.",
+      },
+      les: {
+        nl: "bewaar data daar waar ze gebruikt wordt. Een eenvoudiger datamodel is goedkoper om te onderhouden.",
+        en: "Keep data where it is used. A simpler data model is cheaper to maintain.",
       },
     },
     {
@@ -189,6 +205,10 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
       description: {
         nl: "Voor de AI-assistent op deze portfolio moest ik kiezen: gespreksgeschiedenis serverside opslaan zoals de assistent in Nidus zelf doet, of clientside bijhouden en meesturen bij elke vraag. Voor een kort, anoniem portfoliobezoek weegt het voordeel van serverside opslag niet op tegen de kost: een nieuwe databasetabel, een retentiebeleid, en extra privacy-oppervlak voor onbekende bezoekers. Dezelfde technologie, een bewust andere architectuurkeuze voor een andere context.",
         en: "For this portfolio's AI assistant I had to choose: store conversation history server-side like the assistant in Nidus itself does, or keep it client-side and resend it with every question. For a short, anonymous portfolio visit, the benefit of server-side storage doesn't outweigh the cost: a new database table, a retention policy, and extra privacy surface for unknown visitors. Same technology, a deliberately different architecture for a different context.",
+      },
+      les: {
+        nl: "dezelfde technologie vraagt in een andere context een andere keuze. Minder bewaren is soms de beste privacykeuze.",
+        en: "The same technology needs a different choice in a different context. Storing less is sometimes the best privacy choice.",
       },
     },
   ],
@@ -267,8 +287,8 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
       en: "AFTERNOON INSIGHT",
     },
     aiInsight: {
-      nl: "Je week verliep rustig — geen opvallende pieken in energie of budget. Het weekend belooft mooi weer, ideaal om de tuinreminders af te werken.",
-      en: "Your week was calm — no notable spikes in energy or budget. The weekend looks sunny, a good moment to tackle the garden reminders.",
+      nl: "Je week verliep rustig, geen opvallende pieken in energie of budget. Het weekend belooft mooi weer, ideaal om de tuinreminders af te werken.",
+      en: "Your week was calm, with no notable spikes in energy or budget. The weekend looks sunny, a good moment to tackle the garden reminders.",
     },
     weekrapportLabel: {
       nl: "WEEKRAPPORT",
@@ -361,8 +381,8 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
       },
     },
     tip: {
-      nl: "Je injecteert 1.280 W — goed moment voor de wasmachine of vaatwasser!",
-      en: "You're feeding 1,280 W into the grid — a good moment for the washing machine or dishwasher!",
+      nl: "Je injecteert 1.280 W: goed moment voor de wasmachine of vaatwasser!",
+      en: "You're feeding 1,280 W into the grid: a good moment for the washing machine or dishwasher!",
     },
     stats: [
       {
@@ -501,16 +521,16 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
   ],
 
   mockupNote: {
-    nl: "Dit is een nagebouwde reconstructie van de echte interface met verzonnen data — geen live screenshot, om privacyredenen (het draait écht op gezinsdata).",
-    en: "This is a rebuilt reconstruction of the real interface with fictional data — not a live screenshot, for privacy reasons (it runs on real household data).",
+    nl: "Dit is een nagebouwde reconstructie van de echte interface met verzonnen data, geen live screenshot, om privacyredenen (het draait écht op gezinsdata).",
+    en: "This is a rebuilt reconstruction of the real interface with fictional data, not a live screenshot, for privacy reasons (it runs on real household data).",
   },
 
   codeSnippets: [],
 
   sectionTitles: {
     architecture: { nl: "Architectuur", en: "Architecture" },
-    decisionLog: { nl: "Decision Log", en: "Decision Log" },
-    screenshots: { nl: "Screenshots", en: "Screenshots" },
+    decisionLog: { nl: "Beslissingen", en: "Decision log" },
+    screenshots: { nl: "Interface", en: "Interface" },
     code: { nl: "Code", en: "Code" },
   },
 
