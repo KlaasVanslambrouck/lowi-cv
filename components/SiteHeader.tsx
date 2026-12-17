@@ -1,7 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import BewegingKnop from "@/components/diorama/BewegingKnop";
@@ -62,6 +63,19 @@ export default function SiteHeader({
 
   const closeMenu = useCallback(() => setMenuOpen(false), []);
 
+  // Het beeldmerk op de home zelf: terug naar boven in plaats van niets.
+  const naarBoven = useCallback(
+    (event: MouseEvent<HTMLAnchorElement>) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const zonderSlash = (pad: string) => pad.replace(/\/+$/, "") || "/";
+      if (zonderSlash(window.location.pathname) !== zonderSlash(localizedPath("/", language))) return;
+      event.preventDefault();
+      const rustig = document.documentElement.dataset.beweging === "uit";
+      window.scrollTo({ top: 0, behavior: rustig ? "auto" : "smooth" });
+    },
+    [language],
+  );
+
   useEffect(() => {
     if (!menuOpen) return;
 
@@ -95,19 +109,21 @@ export default function SiteHeader({
         {t(copy.skip)}
       </a>
       <header id="top" className={styles.header}>
-        <Link className={styles.brand} href={localizedPath("/", language)}>
-          <svg
-            className={styles.brandMark}
-            viewBox="0 0 38 38"
-            aria-hidden="true"
-            focusable="false"
-          >
-            <path d="M19 3 C 29 3, 35 10, 35 19 C 35 29, 28 35, 19 35 C 9 35, 3 28, 3 19 C 3 10, 10 4, 20 3" />
-            <path
-              className={styles.brandMarkLetter}
-              d="M12 11 L12 27 M12 19 L22 11 M16 16 L23 27"
+        <Link className={styles.brand} href={localizedPath("/", language)} onClick={naarBoven}>
+          {/* Beeldmerk: Klaas in wol, zijn merkbeeld. De cirkel is het vak,
+              het hoofd steekt erboven uit. Decoratief: de naam ernaast is de
+              linktekst. */}
+          <span className={styles.brandMark}>
+            <Image
+              className={styles.brandMarkBeeld}
+              src="/portret/klaas-wol.webp"
+              width={480}
+              height={559}
+              sizes="46px"
+              alt=""
+              preload
             />
-          </svg>
+          </span>
           <span className={styles.brandName}>{placeholderContent.hero.name}</span>
         </Link>
 

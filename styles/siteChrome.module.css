@@ -45,18 +45,23 @@
 }
 
 .brandMark {
-  width: 38px;
-  height: 38px;
+  position: relative;
+  width: 46px;
+  height: 46px;
   flex-shrink: 0;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  /* wat lager: het hoofd steekt boven de cirkel uit en mag de bovenrand
+     van de header niet raken */
+  translate: 0 3px;
 }
 
-.brandMarkLetter {
-  stroke: var(--accent);
+/* het wollen hoofd steekt boven de cirkel uit (het vak is de cirkel) */
+.brandMarkBeeld {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 1px 2px rgb(10 30 40 / 0.18));
 }
 
 .brandName {
