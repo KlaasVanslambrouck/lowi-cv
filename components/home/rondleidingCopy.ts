@@ -87,6 +87,14 @@ export const rondleiding = {
     en: "I practise that habit in LOWI, my lab next to my work. There I explore questions about AI, biology and technology, and build until something works.",
   },
   lowiLink: { nl: "Stap binnen in het lab", en: "Step into the lab" },
+  // een project dat nu in het lab loopt (de maquette in de serre)
+  labNuEyebrow: { nl: "Nu in het lab", en: "Now in the lab" },
+  oudenaardeNaam: { nl: "Oudenaarde 1550", en: "Oudenaarde 1550" },
+  oudenaardeTagline: {
+    nl: "Een 3D-wereld van Oudenaarde in de tijd van Karel V, om te voet door te wandelen. Gebouwd met AI, oude kaarten en archeologie.",
+    en: "A 3D world of Oudenaarde in the time of Charles V, to explore on foot. Built with AI, old maps and archaeology.",
+  },
+  oudenaardeLink: { nl: "Bekijk Oudenaarde 1550", en: "Explore Oudenaarde 1550" },
 
   // stop 5: het pad (loopbaan)
   cvEyebrow: { nl: "CV", en: "CV" },

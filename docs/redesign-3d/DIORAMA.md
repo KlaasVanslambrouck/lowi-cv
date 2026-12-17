@@ -241,6 +241,7 @@ Een projectpagina van LOWI over de wandelbare 3D-wereld van Oudenaarde rond 1550
 - **Beelden:** 13 WebP-bestanden in `public/lowi/oudenaarde-1550/` (kiekjes zonder labels of HUD, niets in of naar Heurne; GIS-beelden afgeknipt ten noorden van y 174000), plus `opengraph-image.jpg` per taal.
 - **/lowi:** derde projectkaart (`placeholderContent.lowi.projects`) met een link, en een derde pijl uit de cel. Klik-ID `lowi_cel_cta_oudenaarde`.
 - **Review:** onafhankelijke reviewer ronde 1 = 8/10, ronde 2 = 9/10 op alles. Gefixt na ronde 1: feiten (Einepoort, gracht van Eine, ophoging), `.breed` in `LogPost.module.css` volgt nu `--breed` (overlapte de inhoudstafel), Ename met het veer in beeld, kortere intro op mobiel, Engels, proxy-matcher.
+- **Home (op vraag van Klaas):** op halte 4 ("Hoe ik werk", de serre van LOWI) staat een kleine papieren maquette van de ommuurde stad naast de cel (`Maquette()` in `components/home/dorp/Dorp.tsx`), en in het kaartje een blokje "Nu in het lab · Oudenaarde 1550" met een link (klik-ID `oudenaarde_cta_home`; de zin valt weg onder 760 px). Bewust niet op halte 3: dat is het bewijs voor klanten en zit al vol.
 - **Jarvis:** chunk `project-lowi-oudenaarde-1550`, bewust zonder de generieke projecttrefwoorden ("gebouwd", "systeem"): anders verdringt hij Nidus bij "welke systemen heeft hij gebouwd?" (`lib/ai/answers.test.ts`).
 
 ## Gewijzigde bestanden

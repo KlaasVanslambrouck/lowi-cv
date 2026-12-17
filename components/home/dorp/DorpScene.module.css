@@ -204,3 +204,11 @@
     margin: calc(-22px - 48px) 0 -4px -4px;
   }
 }
+
+/* Halte 4: het blokje "Nu in het lab" blijft op mobiel kort (enkel naam en
+   link), zodat het kaartje de serre niet helemaal bedekt. */
+@media (max-width: 760px) {
+  .nietMobiel {
+    display: none;
+  }
+}

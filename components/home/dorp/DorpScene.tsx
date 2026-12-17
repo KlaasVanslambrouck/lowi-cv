@@ -156,6 +156,15 @@ export default function DorpScene({ content }: DorpSceneProps) {
             <CtaLink href={content.lowi.celPath} interactionId="lowi_cta_duo" variant="link" arrow>
               {t(copy.lowiLink)}
             </CtaLink>
+            {/* klein en ondergeschikt: wat er nu in het lab loopt (de maquette in de serre) */}
+            <div className={styles.bewijs}>
+              <p className={scene.eyebrow}>{t(copy.labNuEyebrow)}</p>
+              <h3 className={styles.bewijsNaam}>{t(copy.oudenaardeNaam)}</h3>
+              <p className={`${scene.tekst} ${styles.nietMobiel}`}>{t(copy.oudenaardeTagline)}</p>
+              <CtaLink href="/lowi/oudenaarde-1550" interactionId="oudenaarde_cta_home" variant="link" arrow>
+                {t(copy.oudenaardeLink)}
+              </CtaLink>
+            </div>
           </section>
         </div>
 
