@@ -1,0 +1,68 @@
+# Diorama-pagina's: wijzigingslog en keuzes
+
+Branch `feat/diorama-paginas`. Deze branch is gemaakt van `feat/3d-redesign`, met `main` erin gemerged. Hij staat in een aparte worktree (`~/Repo/lowi-cv-diorama`), zodat het kerstspel in `~/Repo/lowi-cv` ongestoord verder kan. Stand: 2026-12-17.
+
+## Vraag
+
+Het concept van het papieren kerst-diorama (`components/kerst/Diorama.tsx`) doortrekken naar de andere pagina's, met de informatie van elke pagina op of in het diorama. Het celconcept van LOWI moet overeind blijven.
+
+## Keuzes van Klaas (17/12)
+
+1. **Scène = pagina.** Het diorama vult het scherm en de pagina wordt de scène. Scrollen laat de camera door het diorama reizen. De inhoud staat op papieren kaartjes in de scène, en alle tekst blijft gewone HTML.
+2. **De papieren 3D-cel op LOWI.** Het concept blijft hetzelfde: één cel, zeven blikken, en scrollen opent de cel. De cel zelf is nu een gelaagde papercut in 3D. Er zijn geen bordjes en er is geen tweede cel.
+
+Een eerste poging werd afgewezen: een klein diorama naast de bestaande hero, met bordjes als links. Die was "niet wow", en de cel stond er raar in. Die code is verwijderd.
+
+## Per pagina
+
+| Pagina | Scène | Wat de camera doet | Inhoud |
+|---|---|---|---|
+| Home `/`, `/en` | **Papieren dorp** (`components/home/dorp/`): je atelier, de glazen LOWI-serre met de papieren cel, het mini-poppenhuis van Nidus, de ITP-studio en het loopbaanpad (2010 mengtafel → 2012 podium → 2021 analyse → 2026 nu) | Overzicht → Nidus → LOWI → atelier → pad | De kaartjes zijn de hero, Nidus, LOWI, "Wie ik ben" en "Ervaring". Daarna volgt de rest van de pagina ongewijzigd: LOWI-sectie, opleiding, skills, projecten en contact. |
+| LOWI `/lowi`, `/en/lowi` | **Papieren cel** (`components/lowi-cel/PapierCel.tsx`): elk deel is een vel papier op een eigen hoogte, met schaduw | Bij het laden ligt de tekening plat en vouwt ze open. Per hoofdstuk vliegt en kantelt de camera naar het organel, dat omhoog komt. Labels zijn speldjes met vlaggetjes. | De hoofdstuktekst staat op papieren kaartjes boven de cel. De cel is de grote sticky kolom en loopt ingezoomd onder de tekst door. |
+| Nidus `/nidus`, `/en/nidus` | **Opengewerkt poppenhuis** (`components/nidus/huis/`): het nest op de nok = AI, de zolder = client, de eerste verdieping = API (één deur), het gelijkvloers = data, het tuinhuis = edge (Pi) | Overzicht → nest → zolder → API → data → tuinhuis → huisregels | De intro en de architectuursectie worden één scène met kaartjes per laag: componenten, tech, hosting, rol en principes. Daarna volgen de interface (mockups), de beslissingen en de code, ongewijzigd. |
+
+Linguix en de biotech-case zijn nog niet aangepast. Ze hebben een eigen layout, staan op noindex en zijn pitchmateriaal. Dat is een aparte keuze voor later.
+
+## Regels uit het UX-onderzoek
+
+Bronnen: NN/g, W3C/WAI en web.dev.
+
+- De naam, de rol en de CTA zijn gewone HTML, meteen leesbaar en vóór elke animatie (recruiters).
+- De scènes zijn decoratief (`aria-hidden`). Alle inhoud staat in de kaartjes, dus schermlezers, SEO en agents zien dezelfde tekst als vroeger.
+- Er is geen eindeloze beweging (WCAG 2.2.2). Scènes komen binnen en staan dan stil, en lichtjes knipperen een paar keer. De zweefbeweging van de cel heeft de bestaande pauzeknop.
+- Bij `prefers-reduced-motion` zijn er geen animaties of overgangen.
+- Op `.camera`, `.rig` en `.groep` staan geen `filter`, `opacity` of `overflow`, want dat maakt `preserve-3d` plat. Die eigenschappen staan enkel op de bladeren (SVG's).
+- Ankers en sectie-id's (analytics) blijven gelijk: `#about`, `#experience`, `#nidus-intro`, `#nidus-architectuur` en `#lowi-cel-*`.
+
+## Gewijzigde bestanden
+
+Nieuw:
+- `components/diorama/`: de bouwstenen (`Kamer.tsx`, `maat.ts`, `papier.tsx`, `Diorama.module.css`) en de gedeelde scène-layout (`Scene.module.css`).
+- `components/lowi-cel/PapierCel.tsx` en `.module.css`.
+- `components/nidus/huis/`: `Poppenhuis.tsx`, `NidusHuisScene.tsx` en hun CSS.
+- `components/home/dorp/`: `Dorp.tsx`, `DorpScene.tsx` en hun CSS.
+
+Aangepast:
+- `components/lowi-cel/LowiCelPagina.tsx` en `.module.css`: gebruiken nu `PapierCel`, met kaartjes en een grotere celkolom.
+- `components/lowi-cel/celFasen.ts`: `CAMERA`, `LABEL_ANKERS` en `LabelAnker` worden nu geëxporteerd. Dat is enkel een export; het gedrag blijft hetzelfde.
+- `components/routes/NidusRoute.tsx`: `NidusHuisScene` vervangt de intro en de architectuursectie.
+- `components/HomePage.tsx`: `DorpScene` vervangt de hero, het duo, "Wie ik ben" en "Ervaring".
+
+Niet aangeraakt: `components/kerst/*` (live, QR-kaart), het kerstspel, `NidusMockups`.
+
+Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `home/SystemSketch.tsx` (met de X-ray-labels in de hero), `nidus/NidusIntro.tsx`, `nidus/NidusArchitecture.tsx` en `NidusArchitectureLegend`, en `lowi-cel/CelTekening.tsx`. `CelTekening.module.css` wordt nog gebruikt voor het kader.
+
+## Testen
+
+- Lokaal: `npx next dev -p 3300` in de worktree. Screenshots met Playwright, desktop (1440×900) en mobiel (390×844), licht en donker, NL en EN.
+- `npm run typecheck` en `eslint` zijn schoon op de gewijzigde mappen.
+- `vitest`: 509 groen. Er zijn 2 timeouts in `lib/kerstspel/runner/banen.test.ts` (de 5 s-limiet werd overschreden terwijl de dev-server draaide). Die staan los van deze branch.
+
+## Open
+
+- Testen op de telefoon met een productiebuild (`npm run build && npx next start -p 3200 -H 0.0.0.0`), vooral in Safari, dat CSS-3D anders rendert.
+- Prestaties meten: aantal lagen en geheugen op mobiel.
+- De ongebruikte componenten hierboven opruimen zodra de richting vastligt.
+- X-ray: de hero-schets met X-ray-labels is weg. Moet de blauwdrukmodus de scènes zelf gaan tonen?
+- Linguix en biotech: een eigen diorama of niet?
+- `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting voor de pagina's.
