@@ -1,13 +1,10 @@
 "use client";
 
 import { placeholderContent } from "@/content/placeholderContent";
-import { experienceFor } from "@/lib/experience";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useXray } from "@/hooks/useXray";
 import ContactFooter from "@/components/ContactFooter";
 import CtaLink from "@/components/CtaLink";
-import ExperienceTimeline from "@/components/ExperienceTimeline";
-import Hero from "@/components/Hero";
 import JarvisExplainPanel from "@/components/JarvisExplainPanel";
 import LowiSection from "@/components/LowiSection";
 import NidusCta from "@/components/NidusCta";
@@ -17,12 +14,11 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import SketchSection from "@/components/SketchSection";
 import Skills from "@/components/Skills";
+import DorpScene from "@/components/home/dorp/DorpScene";
 import EducationLanguages from "@/components/home/EducationLanguages";
-import HomeDuo from "@/components/home/HomeDuo";
 import XrayStackStrip from "@/components/home/XrayStackStrip";
-import { HOME_HIGHLIGHTS, homeRedesignCopy as copy } from "@/components/home/homeRedesignCopy";
+import { homeRedesignCopy as copy } from "@/components/home/homeRedesignCopy";
 import JarvisAsk from "@/components/jarvis/JarvisAsk";
-import HighlightPhrase from "@/components/sketch/HighlightPhrase";
 import MarginNote from "@/components/sketch/MarginNote";
 import { JarvisExplainProvider } from "@/context/JarvisExplainContext";
 import { SessionInsightProvider } from "@/context/SessionInsightContext";
@@ -76,48 +72,11 @@ export default function HomePage({ nidusLayerTree }: HomePageProps) {
             <XrayStackStrip />
 
             <main className={styles.main}>
-              <Hero content={content.hero} nidusCtaLabel={NIDUS_CTA_LABELS.hero} />
-              <HomeDuo lowi={content.lowi} labels={content.uiLabels} />
-
-              <SketchSection
-                id="about"
-                eyebrow={numbered("01")}
-                title={content.aboutMe.heading}
-                layout="split"
-              >
-                <div className={styles.aboutBody}>
-                  <p className={styles.aboutText}>
-                    <HighlightPhrase
-                      text={t(content.aboutMe.body)}
-                      phrase={t(HOME_HIGHLIGHTS.about)}
-                      delay={2}
-                    />
-                  </p>
-                  <NidusCta interactionId="nidus_cta_about" variant="link" arrow>
-                    {t(NIDUS_CTA_LABELS.about)}
-                  </NidusCta>
-                </div>
-              </SketchSection>
-
-              <SketchSection
-                id="experience"
-                eyebrow={numbered("02", content.sectionTitles.experience)}
-                title={copy.experienceHeading}
-                layout="split"
-                aside={
-                  <>
-                    <p className={styles.experienceRoute}>{t(copy.experienceRoute)}</p>
-                    <MarginNote as="p" rotate={-3} delay={2}>
-                      {t(copy.experienceNote)}
-                    </MarginNote>
-                  </>
-                }
-              >
-                <ExperienceTimeline
-                  entries={experienceFor()}
-                  explainButtonLabel={content.uiLabels.jarvisExplainButton}
-                />
-              </SketchSection>
+              {/* feat/diorama-paginas: hero, duo, wie ik ben en ervaring als één scène */}
+              <DorpScene
+                content={content}
+                ctaLabels={{ hero: NIDUS_CTA_LABELS.hero, about: NIDUS_CTA_LABELS.about }}
+              />
 
               <SketchSection
                 id="lowi"

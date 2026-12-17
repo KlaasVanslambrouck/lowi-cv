@@ -1,0 +1,101 @@
+/* Aanvullingen op components/diorama/Scene.module.css voor de homepage. */
+
+.hero {
+  width: min(100%, 560px);
+}
+
+.rollen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.doel {
+  color: var(--ink2);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* "Vanslambrouck" moet in het kaartje passen */
+.naam {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 4.6vw, 4.4rem);
+  line-height: 0.96;
+  letter-spacing: -0.5px;
+}
+
+.stelling {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 0.8vw + 0.9rem, 1.45rem);
+  line-height: 1.45;
+}
+
+.acties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.tekstLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.tekstLink:hover {
+  color: var(--accent);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  letter-spacing: 0.1rem;
+  text-transform: uppercase;
+}
+
+.route {
+  color: var(--accent);
+  font-family: var(--font-note);
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+/* de tijdlijn is lang: het kaartje mag breder en hoeft niet te centreren */
+.lang {
+  align-items: flex-start;
+}
+
+.ervaring {
+  width: min(100%, 560px);
+}
+
+@media (max-width: 760px) {
+  .naam {
+    font-size: clamp(1.9rem, 9.4vw, 3rem);
+  }
+}
