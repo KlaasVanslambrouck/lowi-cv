@@ -68,7 +68,7 @@ export default function HomePage({ nidusLayerTree }: HomePageProps) {
       <SessionInsightProvider>
         <JarvisExplainProvider explanations={content.jarvisExplanations}>
           <PortfolioDesign className={styles.page} allowXray>
-            <SiteHeader labels={content.uiLabels} showXray />
+            <SiteHeader labels={content.uiLabels} showXray showBeweging />
             <XrayStackStrip />
 
             <main className={styles.main}>

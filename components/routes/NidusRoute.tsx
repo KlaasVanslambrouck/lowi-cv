@@ -48,7 +48,7 @@ export default function NidusRoute({ language }: NidusRouteProps) {
         <ThemeProvider>
           <SessionInsightProvider>
             <PortfolioDesign className={styles.page}>
-              <SiteHeader labels={placeholderContent.uiLabels} current="nidus" />
+              <SiteHeader labels={placeholderContent.uiLabels} current="nidus" showBeweging />
 
               <main>
                 {/* feat/diorama-paginas: intro + architectuur als één scène */}

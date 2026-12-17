@@ -140,6 +140,105 @@
   display: none;
 }
 
+/* Compacte icoonknoppen (X-ray, Beweging) met een tooltip uit data-tip.
+   De tooltip is enkel visueel; de naam staat in aria-label. */
+.iconKnop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.iconKnop svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+}
+
+.iconKnop[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.iconKnop:hover {
+  color: var(--accent);
+}
+
+/* Beweging staat standaard aan: geen gevulde knop, enkel het icoon. */
+.iconKnopZacht.iconKnopZacht[aria-pressed="true"] {
+  background: transparent;
+  color: var(--ink);
+}
+
+.iconKnopZacht.iconKnopZacht[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.iconKnop[aria-pressed="true"]:hover {
+  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.iconKnop:focus-visible,
+.tekstKnop:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.iconKnop::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.iconKnop:hover::after,
+.iconKnop:focus-visible::after {
+  opacity: 1;
+}
+
+.tekstKnop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.tekstKnop svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
 /* Normaal/X-ray klein rechts onder de header (alleen home). */
 .xrayBar {
   display: flex;

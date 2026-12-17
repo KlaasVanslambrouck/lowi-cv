@@ -5,6 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import LanguageToggle from "@/components/LanguageToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import XrayToggle from "@/components/XrayToggle";
+import BewegingKnop from "@/components/diorama/BewegingKnop";
 import type { ToggleClasses } from "@/components/toggleClasses";
 import { placeholderContent } from "@/content/placeholderContent";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -20,6 +21,8 @@ interface SiteHeaderProps {
   current?: SiteNavItem;
   // X-ray bestaat alleen op de homepage.
   showXray?: boolean;
+  /** knop "Beweging" voor pagina's met een papieren scène (feat/diorama-paginas) */
+  showBeweging?: boolean;
 }
 
 // TODO concept-copy: headernavigatie "Werk · LOWI · Nidus · Contact" en de
@@ -52,6 +55,7 @@ export default function SiteHeader({
   labels,
   current,
   showXray = false,
+  showBeweging = false,
 }: SiteHeaderProps) {
   const { language, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -113,6 +117,8 @@ export default function SiteHeader({
         <div className={styles.controls}>
           <LanguageToggle classes={TOGGLE_CLASSES} />
           <ThemeToggle labels={labels} classes={TOGGLE_CLASSES} />
+          {showXray ? <XrayToggle labels={labels} compact className={styles.iconKnop} /> : null}
+          {showBeweging ? <BewegingKnop className={`${styles.iconKnop} ${styles.iconKnopZacht}`} /> : null}
         </div>
 
         <button
@@ -135,15 +141,10 @@ export default function SiteHeader({
           <LanguageToggle classes={TOGGLE_CLASSES} />
           <ThemeToggle labels={labels} classes={TOGGLE_CLASSES} />
           {showXray ? <XrayToggle labels={labels} classes={TOGGLE_CLASSES} /> : null}
+          {showBeweging ? <BewegingKnop className={styles.tekstKnop} variant="tekst" /> : null}
         </div>
       </div>
 
-      {/* Normaal/X-ray klein rechts onder de header (desktop); op mobiel in het menu. */}
-      {showXray ? (
-        <div className={styles.xrayBar}>
-          <XrayToggle labels={labels} classes={TOGGLE_CLASSES} />
-        </div>
-      ) : null}
     </>
   );
 }
