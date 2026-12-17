@@ -43,7 +43,8 @@ function Figuur({ beeld, language, breed = false }: { beeld: LogBeeld; language:
   );
 }
 
-function Blok({ blok, language }: { blok: LogBlok; language: Language }) {
+/** Eén blok uit een log-sectie. Ook gebruikt door de projectpagina van Oudenaarde 1550. */
+export function Blok({ blok, language }: { blok: LogBlok; language: Language }) {
   if (blok.soort === "alinea") return <p className={styles.alinea}>{blok.tekst[language]}</p>;
   if (blok.soort === "beeld") {
     return (
