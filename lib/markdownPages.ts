@@ -4,7 +4,7 @@ import {
   lowiCelMeta,
   lowiCelSlot,
 } from "@/content/lowiCellContent";
-import { logPost, type LogSlug } from "@/content/logPosts";
+import { logPost, type LogBeeld, type LogBlok, type LogSlug } from "@/content/logPosts";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { placeholderContent } from "@/content/placeholderContent";
 import { ROLE_PHASE, aboutBodyFor, roleTagline } from "@/content/role";
@@ -300,20 +300,40 @@ export function lowiMarkdown(language: Language): string {
 // Een log-post (content/logPosts.ts): dezelfde tekst als de HTML-pagina.
 export function logPostMarkdown(slug: LogSlug, language: Language): string {
   const post = logPost(slug);
-  const body = post.secties.flatMap((sectie) => [
-    `## ${sectie.kop[language]}`,
-    "",
-    ...sectie.blokken.flatMap((blok) =>
-      blok.soort === "alinea"
-        ? [blok.tekst[language], ""]
-        : [
-            ...blok.items.map((item, index) =>
-              blok.genummerd ? `${index + 1}. ${item[language]}` : `- ${item[language]}`,
-            ),
-            "",
-          ],
-    ),
-  ]);
+  const beeld = (b: LogBeeld) => `![${b.alt[language]}](${absoluteUrl(b.src)})`;
+  const blokMarkdown = (blok: LogBlok): string[] => {
+    switch (blok.soort) {
+      case "alinea":
+        return [blok.tekst[language], ""];
+      case "lijst":
+        return [
+          ...blok.items.map((item, index) => (blok.genummerd ? `${index + 1}. ${item[language]}` : `- ${item[language]}`)),
+          "",
+        ];
+      case "beeld":
+        return [beeld(blok.beeld), ...(blok.beeld.bijschrift ? ["", `*${blok.beeld.bijschrift[language]}*`] : []), ""];
+      case "beelden":
+        return [...blok.beelden.map(beeld), ...(blok.bijschrift ? ["", `*${blok.bijschrift[language]}*`] : []), ""];
+      case "citaat":
+        return [`> ${blok.tekst[language]}`, ">", `> ${blok.bron[language]}`, ""];
+      case "cijfers":
+        return [...blok.items.map((item) => `- **${item.waarde[language]}**: ${item.label[language]}`), ""];
+    }
+  };
+  // De kaartjes van de scène bovenaan, als een korte rondleiding.
+  const rondleiding = post.rondleiding
+    ? [
+        `## ${language === "nl" ? "In het kort" : "In short"}`,
+        "",
+        ...post.rondleiding.haltes.flatMap((halte) => [`### ${halte.kop[language]}`, "", halte.tekst[language], ""]),
+        post.rondleiding.brug.tekst[language],
+        "",
+      ]
+    : [];
+  const body = [
+    ...rondleiding,
+    ...post.secties.flatMap((sectie) => [`## ${sectie.kop[language]}`, "", ...sectie.blokken.flatMap(blokMarkdown)]),
+  ];
 
   const lines = [
     `# ${post.titel[language]}`,
@@ -341,6 +361,8 @@ export function markdownFor(slug: MarkdownPageSlug, language: Language): string 
       return logPostMarkdown("tweede-corrector", language);
     case "log-agents-in-het-lab":
       return logPostMarkdown("agents-in-het-lab", language);
+    case "log-een-kerst-in-wol":
+      return logPostMarkdown("een-kerst-in-wol", language);
   }
 }
 

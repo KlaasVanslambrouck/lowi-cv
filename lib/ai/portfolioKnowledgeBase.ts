@@ -9,6 +9,7 @@
 // NOOIT analytics-, sessie- of admin-data aan toevoegen zonder eerst een echt
 // sensitivity-filter in de retrieval-laag te bouwen.
 
+import { KERSTCASE } from "@/content/kerstcase";
 import { placeholderContent } from "@/content/placeholderContent";
 import { experienceFor } from "@/lib/experience";
 import type { Bilingual } from "@/types/content";
@@ -421,6 +422,50 @@ function buildSystemChunks(): KnowledgeChunk[] {
   return chunks;
 }
 
+// De kerstcase uit de log (content/kerstcase.ts): een persoonlijk project dat
+// Klaas uitgebreid vertelt. De samenvatting, de lead en de vier haltes van de
+// scène; dezelfde publieke tekst als op /log/een-kerst-in-wol.
+function buildLogChunks(): KnowledgeChunk[] {
+  const post = KERSTCASE;
+  const haltes = post.rondleiding?.haltes ?? [];
+  const samen = (language: "nl" | "en") =>
+    [post.samenvatting[language], post.lead[language], ...haltes.map((halte) => `${halte.kop[language]}: ${halte.tekst[language]}`)].join(" ");
+  return [
+    {
+      id: "project-log-een-kerst-in-wol",
+      sourceType: "project",
+      sourceId: "log-een-kerst-in-wol",
+      title: {
+        nl: `Kerstproject 2026: ${post.titel.nl}`,
+        en: `Christmas project 2026: ${post.titel.en}`,
+      },
+      content: { nl: samen("nl"), en: samen("en") },
+      keywords: uniqueKeywords(SOURCE_TYPE_KEYWORDS.project, [
+        "kerst",
+        "christmas",
+        "kerstkaart",
+        "christmas card",
+        "kerstfilm",
+        "kerstproject",
+        "film",
+        "spel",
+        "game",
+        "wolleke",
+        "knuffels",
+        "three.js",
+        "blender",
+        "higgsfield",
+        "claude code",
+        "haiku",
+        "persoonlijk project",
+        "personal project",
+      ]),
+      tags: ["project", "log", "kerstproject"],
+      sensitivity: "public",
+    },
+  ];
+}
+
 function buildKnowledgeBase(): KnowledgeChunk[] {
   return [
     ...buildExperienceChunks(),
@@ -429,6 +474,7 @@ function buildKnowledgeBase(): KnowledgeChunk[] {
     ...buildEducationChunks(),
     ...buildArchitectureChunks(),
     ...buildSystemChunks(),
+    ...buildLogChunks(),
   ];
 }
 
