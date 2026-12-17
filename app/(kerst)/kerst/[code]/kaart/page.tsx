@@ -33,8 +33,8 @@ export default function KaartPage() {
       voorkant={{ webp: beeld("voorkant.webp"), terugval: beeld("voorkant.jpg") }}
       wand={{ webp: beeld("wand.webp"), terugval: beeld("wand.jpg") }}
       vloer={{ webp: beeld("vloer.webp"), terugval: beeld("vloer.jpg") }}
-      gezin={{ webp: beeld("gezin.webp"), terugval: beeld("gezin.png") }}
-      boom={{ webp: beeld("boom.webp"), terugval: beeld("boom.png") }}
+      gezin={{ webp: beeld("gezin.webp") }}
+      boom={{ webp: beeld("boom.webp") }}
     />
   );
 }

@@ -20,8 +20,8 @@ import styles from "./DigitaleKaart.module.css";
 
 interface Beeld {
   webp: string;
-  /** jpg, of png voor de knipfiguren (doorzichtige rand). */
-  terugval: string;
+  /** jpg voor browsers zonder webp; de knipfiguren (doorzichtige rand) bestaan enkel als webp. */
+  terugval?: string;
 }
 
 interface DigitaleKaartProps {
@@ -49,8 +49,8 @@ const BESCHRIJVING_OPEN =
 function Foto({ beeld, className }: { beeld: Beeld; className?: string }) {
   return (
     <picture>
-      <source srcSet={beeld.webp} type="image/webp" />
-      <img src={beeld.terugval} alt="" className={className} loading="eager" decoding="async" draggable={false} />
+      {beeld.terugval ? <source srcSet={beeld.webp} type="image/webp" /> : null}
+      <img src={beeld.terugval ?? beeld.webp} alt="" className={className} loading="eager" decoding="async" draggable={false} />
     </picture>
   );
 }
@@ -58,7 +58,7 @@ function Foto({ beeld, className }: { beeld: Beeld; className?: string }) {
 // Een knipfiguur op zijn trapje: voor het beeld, achter wit papier in dezelfde vorm (masker uit de
 // doorzichtige rand), zodat je tijdens het openvouwen geen gespiegeld beeld ziet.
 function Knipfiguur({ beeld, className }: { beeld: Beeld; className: string }) {
-  const vorm = `url("${beeld.terugval}")`;
+  const vorm = `url("${beeld.webp}")`;
   return (
     <div className={`${styles.figuur} ${className}`}>
       <div className={styles.figuurVoor}>
