@@ -315,7 +315,7 @@ export default function Dorp({ stand, jaren }: { stand: DorpStand; jaren: { meng
           <Uitknip x={-58} z={84} w={32} h={35} vertraging={1120} tik="pad"><Analysebord /></Uitknip>
           <RuimteTekst x={-168} z={150} y={34} kleur={PALET.oranjerood} grootte={13}>{jaren.mengtafel}</RuimteTekst>
           <RuimteTekst x={-126} z={104} y={44} kleur={PALET.oranjerood} grootte={13}>{jaren.podium}</RuimteTekst>
-          <RuimteTekst x={-58} z={84} y={44} kleur={PALET.oranjerood} grootte={13}>{jaren.analyse}</RuimteTekst>
+          <RuimteTekst x={-66} z={84} y={46} kleur={PALET.oranjerood} grootte={13}>{jaren.analyse}</RuimteTekst>
           <RuimteTekst x={30} z={44} y={48} kleur={PALET.oranjerood} grootte={13}>{jaren.nu}</RuimteTekst>
 
           {/* contact en bomen */}

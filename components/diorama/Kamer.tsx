@@ -3,19 +3,8 @@ import { r2, u, type Stijl } from "./maat";
 import styles from "./Diorama.module.css";
 
 // Ruimtelijke bouwstenen van een papieren diorama. Allemaal servervriendelijk
-// (geen hooks); ze worden binnen <Buhne> gezet. Coördinaten in u:
+// (geen hooks); ze worden in een preserve-3d-rig gezet (Poppenhuis, Dorp). Coördinaten in u:
 // x naar rechts, z naar de kijker (negatief = achteraan), hoogte omhoog.
-
-/** De camera en de draaibare wereld. Kinderen staan in wereldcoördinaten. */
-export function Wereld({ children }: { children: ReactNode }) {
-  return (
-    <div className={styles.camera}>
-      <div className={styles.draai}>
-        <div className={styles.wereld}>{children}</div>
-      </div>
-    </div>
-  );
-}
 
 /** Ronde vloer met papierdikte (drie schijven). */
 export function Vloer({ r, dikte = 14, children }: { r: number; dikte?: number; children?: ReactNode }) {
@@ -102,7 +91,7 @@ export function Uitknip({
   /** hoogte boven de vloer (bv. op een tafel) */
   y?: number;
   vertraging?: number;
-  /** naam voor tikken en oplichten; gelijk aan de plek van het bordje */
+  /** naam voor tikken (data-tik) */
   tik?: string;
   beweging?: "hup" | "wiebel";
   schaduw?: boolean;
@@ -173,69 +162,6 @@ export function OpDeVloer({
 /** Warme lichtvlek op de vloer (enkel 's nachts zichtbaar). */
 export function Gloed({ x, z, w, d }: { x: number; z: number; w: number; d: number }) {
   return <OpDeVloer x={x} z={z} w={w} d={d} className={styles.gloed} />;
-}
-
-/**
- * Een bordje op een stokje: een echte link in de ruimte. Staat op (x, z) en
- * steekt `hoogte` boven de vloer uit (of boven y). Draait tegen de kamer in,
- * zodat de tekst leesbaar blijft. Niet in de tabvolgorde: de plattegrond
- * onder de kamer is de toegankelijke weg (zie Buhne).
- */
-export function Bordje({
-  x,
-  z,
-  y = 0,
-  hoogte,
-  href,
-  plek,
-  nr,
-  sub,
-  tab,
-  scheef = -2,
-  vertraging = 0,
-  children,
-}: {
-  x: number;
-  z: number;
-  y?: number;
-  /** lengte van het stokje in u */
-  hoogte: number;
-  href: string;
-  /** zelfde naam als het uitknipsel (tik) dat moet oplichten */
-  plek: string;
-  nr?: string;
-  sub?: string;
-  /** kleur van het tabje en de pijl */
-  tab?: string;
-  scheef?: number;
-  vertraging?: number;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={styles.bordje}
-      data-bordje={plek}
-      data-plek={plek}
-      style={{ transform: `translate3d(${u(x)}, ${u(-y)}, ${u(z + 0.5)})` }}
-    >
-      <div className={styles.bordjeDraai}>
-        <div className={styles.bordjeOp} style={{ "--op": `${vertraging}ms` } as Stijl}>
-          <a
-            className={styles.bordjeLink}
-            href={href}
-            tabIndex={-1}
-            draggable={false}
-            style={{ "--scheef": `${scheef}deg`, ...(tab ? { "--tab": tab } : {}) } as Stijl}
-          >
-            {nr ? <span className={styles.bordjeNr}>{nr}</span> : null}
-            <span>{children}</span>
-            {sub ? <span className={styles.bordjeSub}>{sub}</span> : null}
-          </a>
-          <span className={styles.stok} style={{ "--stok": u(hoogte) } as Stijl} />
-        </div>
-      </div>
-    </div>
-  );
 }
 
 /** Handgeschreven tekst in de ruimte (niet aanklikbaar), bv. een jaartal. */
