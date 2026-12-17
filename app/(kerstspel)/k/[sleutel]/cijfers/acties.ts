@@ -1,8 +1,11 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { maakLimiet } from "@/lib/kerstspel/scores";
+import { wensOpslag } from "@/lib/kerstspel/wensOpslag";
+import { leesWensId } from "@/lib/kerstspel/wensen";
 import {
   CIJFERS_COOKIE,
   CIJFERS_LEVENSDUUR_S,
@@ -10,6 +13,7 @@ import {
   cijfersEnv,
   cijfersGeheim,
   clientIp,
+  heeftCijferToegang,
   klaptMetEnv,
   maakToken,
   sleutelKlopt,
@@ -40,4 +44,26 @@ export async function meldAf(sleutel: string): Promise<void> {
   if (!sleutelKlopt(sleutel)) return;
   (await cookies()).delete({ name: CIJFERS_COOKIE, path: `/k/${sleutel}/cijfers` });
   redirect(`/k/${sleutel}/cijfers`);
+}
+
+/**
+ * Toont of verbergt een kerstwens op de muur. Enkel met het cookie van de cijferpagina: een
+ * server action is ook zonder de pagina aan te roepen, dus de toegang wordt hier opnieuw nagekeken.
+ */
+async function zetWens(sleutel: string, status: "getoond" | "verborgen", formData: FormData): Promise<void> {
+  if (!sleutelKlopt(sleutel) || !cijfersEnv()) return;
+  if (!heeftCijferToegang((await cookies()).get(CIJFERS_COOKIE)?.value)) return;
+  const id = leesWensId(formData.get("id"));
+  const opslag = wensOpslag();
+  if (!id || !opslag) return;
+  await opslag.zetStatus(id, status);
+  revalidatePath(`/k/${sleutel}/cijfers`);
+}
+
+export async function toonWens(sleutel: string, formData: FormData): Promise<void> {
+  await zetWens(sleutel, "getoond", formData);
+}
+
+export async function verbergWens(sleutel: string, formData: FormData): Promise<void> {
+  await zetWens(sleutel, "verborgen", formData);
 }
