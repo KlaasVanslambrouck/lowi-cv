@@ -16,7 +16,6 @@ import { useSectionTracking } from "@/hooks/useSectionTracking";
 import { useSketchReveal, type SketchState } from "@/hooks/useSketchReveal";
 import { localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
-import CelTekening from "./CelTekening";
 import PapierCel from "./PapierCel";
 import { HOOFDSTUK_FASE, isCelFase, type CelFase } from "./celFasen";
 import sketch from "@/components/sketch/sketch.module.css";
@@ -115,7 +114,7 @@ function Projecten({ projects }: { projects: Project[] }) {
         <h2 id="lowi-slot-titel" className={styles.projectenTitel}>{t(lowiCelSlot.titel)}</h2>
         <p className={styles.projectenTekst}>{t(lowiCelSlot.tekst)}</p>
         <div className={styles.kleineCel}>
-          <CelTekening fase="deling3" bijschrift={ANNOTATIE} toonLabels={false} toonKader={false} stil />
+          <PapierCel fase="deling3" bijschrift={ANNOTATIE} toonLabels={false} toonKader={false} stil />
         </div>
       </div>
       <div className={styles.projectenKaarten}>

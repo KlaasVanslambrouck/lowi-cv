@@ -414,6 +414,21 @@
   from { opacity: 0; transform: scale(0.2); }
 }
 
+/* kleine cel (mobiel): kleinere vlaggetjes */
+.compact .vlag,
+.compact.primair .vlag,
+.compact .primair .vlag {
+  padding: 3px 7px 3px 9px;
+  font-size: 11px;
+}
+
+.compact .kopje {
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rig,
   .vel,

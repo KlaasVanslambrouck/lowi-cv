@@ -165,7 +165,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   const membraanVorm = o.membraanInsnoering ? T.MEMBRAAN_INSNOERING : o.membraanOvaal ? T.MEMBRAAN_OVAAL : T.MEMBRAAN;
   const membraanRand = o.membraanInsnoering || o.membraanOvaal ? membraanVorm : T.MEMBRAAN_LIJN;
 
-  const rootClassName = [celStyles.cel, styles.papierCel, open ? styles.open : null, gepauzeerd || stil ? styles.stil : null, kleinBeeld ? celStyles.klein : null, className]
+  const rootClassName = [celStyles.cel, styles.papierCel, breedte < 420 ? styles.compact : null, open ? styles.open : null, gepauzeerd || stil ? styles.stil : null, kleinBeeld ? celStyles.klein : null, className]
     .filter(Boolean)
     .join(" ");
 
