@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { OpDeVloer, Regio, RuimteTekst, Uitknip, Vloer } from "@/components/diorama/Kamer";
+import { OpDeVloer, Regio, Uitknip, Vloer } from "@/components/diorama/Kamer";
 import { r2, u } from "@/components/diorama/maat";
 import { INKT, PALET } from "@/components/diorama/papier";
 import * as C from "@/components/lowi-cel/celVormen";
@@ -17,7 +17,7 @@ export type DorpStand = "overzicht" | "nidus" | "lowi" | "atelier" | "pad";
 
 // [focus x, focus hoogte, focus z, rotateX, rotateY, zoom]
 export const CAMERA: Record<DorpStand, readonly [number, number, number, number, number, number]> = {
-  overzicht: [34, 14, -24, -24, 8, 0.7],
+  overzicht: [-10, 14, -24, -24, 8, 0.7],
   nidus: [104, 40, -72, -12, -24, 2.1],
   lowi: [-104, 34, -70, -16, 22, 2.35],
   atelier: [2, 26, 30, -14, 10, 2.5],
@@ -265,14 +265,9 @@ function Boom({ kleur }: { kleur: string }) {
   );
 }
 
-export default function Dorp({ stand, jaren, rigRef }: {
-  stand: DorpStand;
-  jaren: { mengtafel: string; podium: string; analyse: string; nu: string };
-  rigRef?: RefObject<HTMLDivElement | null>;
-}) {
+export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: RefObject<HTMLDivElement | null> }) {
   // Eén plek tegelijk scherp: de rest gaat uit focus (behalve in het overzicht).
   const vaag = (plek: DorpStand) => stand !== "overzicht" && stand !== plek;
-  const jaar = { kleur: INKT, grootte: 9 };
 
   return (
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
@@ -304,18 +299,12 @@ export default function Dorp({ stand, jaren, rigRef }: {
             <Uitknip x={-46} z={40} w={18} h={20}><Boeken /></Uitknip>
           </Regio>
 
-          {/* het loopbaanpad: mengtafel → podium → analyse → atelier.
-              De jaartallen staan er enkel bij de stop "Ervaring". */}
+          {/* het loopbaanpad: mengtafel → podium → analyse → atelier
+              (de jaartallen staan in het kaartje, niet in de scène) */}
           <Regio vaag={vaag("pad")}>
             <Uitknip x={-168} z={150} w={36} h={25} tik="pad"><Mengtafel /></Uitknip>
             <Uitknip x={-126} z={104} w={38} h={35} tik="pad"><Podium /></Uitknip>
             <Uitknip x={-58} z={84} w={32} h={35} tik="pad"><Analysebord /></Uitknip>
-          </Regio>
-          <Regio vaag={stand !== "pad"}>
-            <RuimteTekst x={-168} z={150} y={32} {...jaar}>{jaren.mengtafel}</RuimteTekst>
-            <RuimteTekst x={-126} z={104} y={42} {...jaar}>{jaren.podium}</RuimteTekst>
-            <RuimteTekst x={-58} z={84} y={42} {...jaar}>{jaren.analyse}</RuimteTekst>
-            <RuimteTekst x={30} z={44} y={46} {...jaar}>{jaren.nu}</RuimteTekst>
           </Regio>
 
           {/* contact en bomen: decor, enkel scherp in het overzicht */}

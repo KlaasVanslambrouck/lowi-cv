@@ -182,7 +182,8 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
 
   const kleinBeeld = breedte < 360;
   const stand = t(celStandTekst[isDeling(fase) ? "deling" : fase]);
-  const ankers = toonLabels && open ? LABEL_ANKERS[fase] : [];
+  // Kleine cel (mobiel): enkel het hoofdlabel, anders wordt het te druk.
+  const ankers = toonLabels && open ? LABEL_ANKERS[fase].filter((anker) => anker.primair || breedte >= 420) : [];
 
   // Hoogte van het bovenste vel bij een anker: daar prikt het speldje in.
   const topVoor = (): number => {
@@ -349,11 +350,14 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
 
       {toonKader ? (
         <>
-          <div className={celStyles.kop} aria-hidden="true">
-            <span className={celStyles.stand}>{stand}</span>
-            {isDeling(fase) ? <span className={celStyles.stempel}>{t(celTekst.vereenvoudigd)}</span> : null}
-          </div>
-          <p className={celStyles.bijschrift}>{t(bijschrift)}</p>
+          {/* geen handgeschreven standlabel meer: de hoofdstukbalk en het
+              kaartje tonen de stand al (rust) */}
+          {isDeling(fase) ? (
+            <div className={celStyles.kop} aria-hidden="true">
+              <span className={celStyles.stempel}>{t(celTekst.vereenvoudigd)}</span>
+            </div>
+          ) : null}
+          {fase === "overzicht" ? <p className={celStyles.bijschrift}>{t(bijschrift)}</p> : null}
         </>
       ) : null}
     </div>

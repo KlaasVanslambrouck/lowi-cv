@@ -81,6 +81,7 @@
 /* de tijdlijn is lang: het kaartje mag breder en hoeft niet te centreren */
 .lang {
   align-items: flex-start;
+  padding-top: 14vh;
 }
 
 .ervaring {

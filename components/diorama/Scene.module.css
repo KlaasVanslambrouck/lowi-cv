@@ -58,6 +58,20 @@
   }
 }
 
+/* In het donker: een zachtere, bredere overgang (geen zichtbare rand op het
+   eiland). */
+:global(html[data-cv-theme="dark"]) .podiumPlek::after,
+:global(html:not([data-cv-theme])) .podiumPlek::after {
+  background: radial-gradient(
+    ellipse 600px 130% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
+    var(--paper) 0%,
+    color-mix(in srgb, var(--paper) 85%, transparent) 36%,
+    color-mix(in srgb, var(--paper) 45%, transparent) 56%,
+    color-mix(in srgb, var(--paper) 15%, transparent) 68%,
+    transparent 80%
+  );
+}
+
 /* Rust achter de kaartjes: het papier van de pagina loopt zacht over de
    linkerkant van de scène, zodat tekst nooit op een drukke tekening ligt. */
 .podiumPlek::after {
@@ -66,19 +80,20 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
+  background: radial-gradient(
+    ellipse 560px 120% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
     var(--paper) 0%,
-    color-mix(in srgb, var(--paper) 88%, transparent) calc(max(96px, (100% - 1248px) / 2) + 400px),
-    transparent calc(max(96px, (100% - 1248px) / 2) + 640px)
+    var(--paper) 44%,
+    color-mix(in srgb, var(--paper) 65%, transparent) 60%,
+    transparent 74%
   );
 }
 
 /* het huis staat rechts van de kaartjes */
 .podiumPlek > :first-child {
   position: absolute;
-  inset: 0 0 0 30%;
-  width: 70%;
+  inset: 0 0 0 34%;
+  width: 66%;
 }
 
 .kaarten {
@@ -138,9 +153,14 @@
   letter-spacing: -1px;
 }
 
+.titelMetEyebrow {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
 .titelRest {
   display: block;
-  margin-top: 10px;
+  margin-bottom: 14px;
   color: var(--teal);
   font-family: var(--font-body);
   font-weight: 700;
@@ -160,6 +180,12 @@
   color: var(--ink2);
   font-size: 1.0625rem;
   line-height: 1.55;
+}
+
+.status {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.875rem;
 }
 
 .chip {
@@ -285,7 +311,14 @@
     width: 164%;
   }
 
-  .podiumPlek::after {
+  /* geen maan of sterren op mobiel: ze botsen met het onderwerp */
+  .podiumPlek::before {
+    display: none;
+  }
+
+  .podiumPlek::after,
+  :global(html[data-cv-theme="dark"]) .podiumPlek::after,
+  :global(html:not([data-cv-theme])) .podiumPlek::after {
     background: linear-gradient(0deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 70%, transparent) 30%, transparent 55%);
   }
 

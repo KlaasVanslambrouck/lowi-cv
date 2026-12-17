@@ -30,8 +30,11 @@
   --d-wand-boven: #0b2230;
   --d-wand-onder: #24505e;
   --d-ster: #fff3cf;
-  --d-vloer: #c9d3b4;
-  --d-vloer-rand: #a9b98f;
+  /* 's nachts: uit focus sterker vervagen (lijnen blijven anders zichtbaar) */
+  --vaag-sterkte: 0.86;
+  /* 's nachts een gedempt eiland: minder contrast met de lucht */
+  --d-vloer: #8fa088;
+  --d-vloer-rand: #7b8d72;
   --d-vloer-zij: #5f7d52;
   --d-vloer-onder: #3d5636;
   --d-schaduw: rgb(5 20 28 / 0.4);
@@ -43,6 +46,7 @@
 
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .podium {
+    --vaag-sterkte: 0.62;
     --d-wand-boven: #b9d5d3;
     --d-wand-onder: #f0e6cd;
     --d-ster: rgb(29 63 78 / 0);
@@ -68,7 +72,7 @@
 .rig {
   position: absolute;
   left: 50%;
-  top: var(--rig-top, 58%);
+  top: var(--rig-top, 52%);
   width: 0;
   height: 0;
   transform-style: preserve-3d;
@@ -95,7 +99,7 @@
 
 /* vlakken (muren, vloeren, glas): blad in de ruimte, gaat mee uit focus */
 .vlak {
-  opacity: calc(1 - var(--vaag, 0) * 0.62);
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
   transition: opacity 600ms ease;
 }
 

@@ -2,7 +2,6 @@
 
 import { useRef, type ReactNode } from "react";
 import HighlightPhrase from "@/components/sketch/HighlightPhrase";
-import MarginNote from "@/components/sketch/MarginNote";
 import { SketchScope } from "@/components/sketch/SketchScope";
 import { NIDUS_HIGHLIGHTS, NIDUS_LAYER_EYEBROW, nidusRedesignCopy as copy } from "@/components/nidus/nidusRedesignCopy";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -120,24 +119,23 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
         <div ref={introRef} className={styles.stop} data-phase="overzicht">
           <header id="nidus-intro" data-section-id="nidus-intro" className={`${styles.kaart} ${styles.intro}`}>
             <SketchScope state={sketchState}>
-              <h1 id="nidus-titel" className={styles.titel}>
-                {titleMain}
-                {titleRest ? <span className={styles.titelRest}> {titleRest}</span> : null}
+              {/* "— case study" staat als eyebrow boven "Nidus" (flex-volgorde),
+                  maar blijft deel van de h1 */}
+              <h1 id="nidus-titel" className={`${styles.titel} ${styles.titelMetEyebrow}`}>
+                <span>{titleMain}</span>
+                {titleRest ? <span className={styles.titelRest}>{titleRest.replace(/^—\s*/, "")}</span> : null}
               </h1>
               <p className={styles.ondertitel}>
                 <HighlightPhrase text={t(content.intro.subtitle)} phrase={t(NIDUS_HIGHLIGHTS.introSubtitle)} delay={2} />
               </p>
               <p className={styles.pitch}>{t(content.intro.pitch)}</p>
-              {status ? <p className={styles.chip}>{t(status)}</p> : null}
+              {status ? <p className={styles.status}>{t(status)}</p> : null}
               <nav className={styles.pageNav} aria-label={t(copy.pageNav)}>
                 <a href="#nidus-architectuur">{t(titels.architecture)}</a>
                 <a href="#nidus-screenshots">{t(copy.interface)}</a>
                 <a href="#nidus-decision-log">{t(copy.decisions)}</a>
                 <a href="#nidus-code">{t(titels.code)}</a>
               </nav>
-              <MarginNote as="p" rotate={-2} delay={3}>
-                {t(copy.introNote)}
-              </MarginNote>
             </SketchScope>
           </header>
         </div>

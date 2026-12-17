@@ -105,9 +105,9 @@ function Achtermuur({ dim }: { dim: Record<Laag, boolean> }) {
         <text x="8" y={yVan(V) - 6} fontSize="10" fill={PALET.teal} style={hand}>api</text>
         <text x="8" y={H - 6} fontSize="10" fill={PALET.teal} style={hand}>data</text>
         {/* gedimde verdiepingen */}
-        <rect className={styles.dim} style={{ opacity: dim.client ? 0.6 : 0 }} x="0" y="0" width={W} height={yVan(2 * V)} />
-        <rect className={styles.dim} style={{ opacity: dim.api ? 0.6 : 0 }} x="0" y={yVan(2 * V)} width={W} height={V} />
-        <rect className={styles.dim} style={{ opacity: dim.data ? 0.6 : 0 }} x="0" y={yVan(V)} width={W} height={V} />
+        <rect className={styles.dim} style={{ opacity: dim.client ? 0.82 : 0 }} x="0" y="0" width={W} height={yVan(2 * V)} />
+        <rect className={styles.dim} style={{ opacity: dim.api ? 0.82 : 0 }} x="0" y={yVan(2 * V)} width={W} height={V} />
+        <rect className={styles.dim} style={{ opacity: dim.data ? 0.82 : 0 }} x="0" y={yVan(V)} width={W} height={V} />
       </g>
       <path d={`M0 ${yVan(GOOT)} L${W / 2} 0 L${W} ${yVan(GOOT)} V${H} H0 Z`} fill="none" {...lijn} strokeWidth="1.6" />
     </svg>

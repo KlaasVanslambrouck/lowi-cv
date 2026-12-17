@@ -121,6 +121,12 @@
   text-decoration: none;
 }
 
+/* rustiger: enkel het actieve nummer krijgt een vorm (doelgrootte blijft 44 px) */
+.hoofdstukKnoppen a:not([aria-current="step"]) {
+  border-color: transparent;
+  color: var(--mute);
+}
+
 .hoofdstukKnoppen a[aria-current="step"] {
   background-color: var(--ink);
   color: var(--paper);
@@ -272,12 +278,46 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  margin: 0 -28px;
+  margin: 0;
   padding: 28px 28px 32px;
   border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
   border-radius: 4px;
   background-color: var(--card);
   box-shadow: 0 10px 30px rgb(10 30 40 / 0.08);
+}
+
+/* Het intro als kaartje: kleinere titel, de stelling in Karla (rustiger). */
+.introKaartje {
+  gap: 16px;
+}
+
+.introKaartje .titel {
+  font-size: clamp(3.5rem, 6vw, 6rem);
+}
+
+.introKaartje .lead {
+  max-width: 24ch;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: clamp(1.4rem, 1vw + 1rem, 1.75rem);
+  line-height: 1.3;
+}
+
+.introKaartje .introLinks {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin-top: 4px;
+}
+
+.kaartje .tweeKop {
+  margin-bottom: 6px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12rem;
+  text-transform: uppercase;
 }
 
 /* Op het kaartje: één leesbare kolom in plaats van twee smalle, en een

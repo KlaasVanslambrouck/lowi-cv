@@ -36,7 +36,7 @@
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--d-schaduw), transparent);
   pointer-events: none;
-  opacity: calc(1 - var(--vaag, 0) * 0.7);
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.7));
   transition: opacity 600ms ease;
 }
 
@@ -96,7 +96,7 @@
   height: 100%;
   transform-origin: 50% 100%;
   pointer-events: auto;
-  opacity: calc(1 - var(--vaag, 0) * 0.62);
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
   transition: opacity 600ms ease;
 }
 

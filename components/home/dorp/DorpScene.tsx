@@ -36,7 +36,6 @@ interface DorpSceneProps {
 const TEKST = {
   nidusPlek: { nl: "Rechts achteraan", en: "Back right" },
   lowiPlek: { nl: "Links achteraan", en: "Back left" },
-  nu: { nl: "nu", en: "now" },
 } satisfies Record<string, Bilingual>;
 
 // "01" en "02 · Ervaring", zoals de sectienummers op de rest van de pagina.
@@ -76,7 +75,7 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
   return (
     <section ref={containerRef} className={scene.scene} aria-labelledby="hero-naam">
       <div className={scene.podiumPlek}>
-        <Dorp stand={stand} rigRef={rigRef} jaren={{ mengtafel: "2010", podium: "2012", analyse: "2021", nu: `2026 · ${t(TEKST.nu)}` }} />
+        <Dorp stand={stand} rigRef={rigRef} />
       </div>
 
       <div className={scene.kaarten}>

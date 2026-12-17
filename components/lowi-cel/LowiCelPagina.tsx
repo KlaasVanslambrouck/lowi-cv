@@ -6,7 +6,6 @@ import { lowiCelHoofdstukken, lowiCelIntro, lowiCelSectieId, lowiCelSlot } from 
 import { delingStappen, hoofdstukKort, kernzinMarkering, lowiPaginaTekst } from "@/content/lowiCelTekst";
 import CtaLink from "@/components/CtaLink";
 import HighlightPhrase from "@/components/sketch/HighlightPhrase";
-import MarginNote from "@/components/sketch/MarginNote";
 import { SketchScope } from "@/components/sketch/SketchScope";
 import { sketchClassName } from "@/components/sketch/sketchClasses";
 import Underline from "@/components/sketch/Underline";
@@ -187,20 +186,22 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
       <div className={styles.tekstKolom}>
         <header ref={introRef} className={styles.intro} data-phase="overzicht">
           <SketchScope state={introState}>
-            <p className={styles.eyebrow}>{t({ nl: 'Een persoonlijk lab van Klaas Vanslambrouck', en: 'A personal lab by Klaas Vanslambrouck' })}</p>
-            <h1 className={styles.titel}>{t(lowiCelIntro.titel)}</h1>
-            <p className={styles.ondertitel}>{t(lowiCelIntro.ondertitel)}</p>
-            <p className={styles.lead}>
-              {t({ nl: 'Ik ', en: 'I ' })}
-              <Underline delay={2}>{t({ nl: 'onderzoek', en: 'explore' })}</Underline>
-              {t({ nl: ' hoe dingen werken. En bouw om te ontdekken wat ermee kan.', en: ' how things work. And build to find out what they can do.' })}
-            </p>
-            <p className={styles.introTekst}>{t({ nl: 'AI, biologie, systemen en verhalen komen hier samen.', en: 'AI, biology, systems and stories meet here.' })}</p>
-            <div className={styles.introLinks}>
-              <a className={styles.scrollHint} href="#lowi-cel-grens">{t(lowiCelIntro.scrollHint)} <span aria-hidden="true">↓</span></a>
-              <a className={styles.tekstLink} href="#lowi-projecten">{t({ nl: 'Direct naar de projecten', en: 'Skip to the projects' })}</a>
+            {/* zelfde papieren kaartje als op home en Nidus (feat/diorama-paginas) */}
+            <div className={`${styles.kaartje} ${styles.introKaartje}`}>
+              <p className={styles.eyebrow}>{t({ nl: 'Een persoonlijk lab van Klaas Vanslambrouck', en: 'A personal lab by Klaas Vanslambrouck' })}</p>
+              <h1 className={styles.titel}>{t(lowiCelIntro.titel)}</h1>
+              <p className={styles.ondertitel}>{t(lowiCelIntro.ondertitel)}</p>
+              <p className={styles.lead}>
+                {t({ nl: 'Ik ', en: 'I ' })}
+                <Underline delay={2}>{t({ nl: 'onderzoek', en: 'explore' })}</Underline>
+                {t({ nl: ' hoe dingen werken. En bouw om te ontdekken wat ermee kan.', en: ' how things work. And build to find out what they can do.' })}
+              </p>
+              <p className={styles.introTekst}>{t({ nl: 'AI, biologie, systemen en verhalen komen hier samen.', en: 'AI, biology, systems and stories meet here.' })}</p>
+              <div className={styles.introLinks}>
+                <a className={styles.tekstLink} href="#lowi-cel-grens">{t(lowiCelIntro.scrollHint)} <span aria-hidden="true">↓</span></a>
+                <a className={styles.tekstLink} href="#lowi-projecten">{t({ nl: 'Direct naar de projecten', en: 'Skip to the projects' })}</a>
+              </div>
             </div>
-            <MarginNote as="p" rotate={-3} delay={3}>{t(lowiPaginaTekst.introNotitie)}</MarginNote>
           </SketchScope>
         </header>
 
