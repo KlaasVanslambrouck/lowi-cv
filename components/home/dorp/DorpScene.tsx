@@ -132,6 +132,13 @@ export default function DorpScene({ content }: DorpSceneProps) {
                 </CtaLink>
               </div>
             ) : null}
+            <div className={styles.bewijs}>
+              <h3 className={styles.bewijsNaam}>{t(copy.kerstNaam)}</h3>
+              <p className={scene.tekst}>{t(copy.kerstTagline)}</p>
+              <CtaLink href="/log/een-kerst-in-wol" interactionId="kerst_case_cta" variant="link" arrow>
+                {t(copy.kerstLink)}
+              </CtaLink>
+            </div>
             <LogLinks kop={copy.logKop} />
           </section>
         </div>
