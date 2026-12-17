@@ -177,4 +177,10 @@
   .naam {
     font-size: clamp(1.9rem, 9.4vw, 3rem);
   }
+
+  /* het werkkaartje (Nidus, kerstcase, log) moet onder de header passen:
+     op een gsm enkel de titels van de proefcases */
+  .logZin {
+    display: none;
+  }
 }

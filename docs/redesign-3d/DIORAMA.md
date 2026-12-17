@@ -190,6 +190,47 @@ Verbeterpunten die niet onder 9 duwen:
 - op LOWI desktop hebben de hoofdstuknummers geen zichtbare labels;
 - de contacthalte in donker heeft drie scherpe objecten.
 
+## Ronde 5: de kerstcase (17/12, branch `feat/kerstcase`)
+
+Vraag van Klaas: een heel uitgebreide case over het kerstproject, in de log. Zijn keuzes:
+- **Zichtbaarheid:** publiek en geïndexeerd, dus ook in de sitemap, llms.txt en Jarvis. Nooit de kerst-URL, de code, namen van gezinsleden of echte cijfers.
+- **Beelden:** de Klaas-figuur, Wolleke en de knuffels, het spel en werkbeelden. Geen gezinsleden en niets uit de film.
+- **Vorm:** een scrollpagina in de log met een diorama, niet druk. Tekst en uitleg primeren.
+- **Stem en invalshoek:** in de stem van Klaas, over het verhaal én de werkwijze.
+
+**Gebouwd:**
+- **Pagina:** `/log/een-kerst-in-wol` (EN `/en/log/een-kerst-in-wol`). De slug bevat bewust geen `/kerst`, want de tests in `lib/kerst.test.ts` en `app/sitemap.test.ts` bewaken dat de verborgen kerstpagina nergens opduikt.
+- **Scène:** `components/log/kerst/Kerstkamer.tsx`, een papieren woonkamer met het raam met sneeuw, de platenkast met vijf sokken, de zetel met Maurice en Marcel, de salontafel met de kaart, het statief en de kerstboom. De haltes zijn kaart → film → spel → sokken → slot. In het slot slaapt Wolleke in de vijfde sok. `KerstkamerScene.tsx` volgt het patroon van Nidus: sticky podium, kaartjes en `useScrollCamera`.
+- **Inhoudsmodel:** `content/logPosts.ts` kreeg de blokken `beeld`, `beelden`, `citaat` en `cijfers`, plus een optionele `rondleiding`. De tekst staat in `content/kerstcase.ts`, de beelden in `public/log/een-kerst-in-wol/` (12 WebP-bestanden).
+- **Bedrading:** `LogPostRoute` toont de scène als een post een rondleiding heeft (en dan ook de knop "Beweging"). Verder:
+  - de Markdown-versie, met beelden en een rondleiding onder "In het kort";
+  - de sitemap en `MARKDOWN_ROUTES`;
+  - een Jarvis-chunk (`project-log-een-kerst-in-wol`);
+  - de CTA `kerst_case_cta`;
+  - een blok op de home onder "Wat ik maakte". Op mobiel tonen de proefcases daar enkel hun titel.
+- **Feitenbron:** een feitenblad uit de 27 sessienotities van het kerstproject (scratchpad, niet in de repo).
+
+**Review:**
+- **Ronde 1:** 8/10. Axe gaf 0 fouten, en de harde regels waren in orde. Werkpunten:
+  - de knop "Beweging" ontbrak;
+  - de klantwaarde kwam te laat;
+  - de galerij werkte niet op mobiel;
+  - het anker viel onder de header;
+  - de cijfers stonden niet op één lijn;
+  - de camera bij de film zat niet goed;
+  - het slotbeeld mist de afloop;
+  - de copy had nog werk nodig.
+- **Ronde 2:** desktop 9, toegankelijkheid 9,5, axe 0 fouten (NL en EN, licht en donker, desktop en mobiel). Daarna nog drie punten opgelost:
+  - de lessen stonden er drie keer, dus de dubbele alinea is weg;
+  - de zoom op mobiel in het overzicht is nu 0.8, zodat er geen lege band meer is;
+  - de kersttagline op de home is korter, zodat het kaartje weer lucht heeft onder de header.
+
+  Daarmee haalt de pagina volgens de reviewer een 9.
+
+**Beslist door Klaas (na de review):**
+- De blockout van de echte living mag blijven.
+- De zin over de publieke repo is vager gemaakt. De sectie heet nu "Privé, ook als de code openbaar is", en noemt niet meer dat de kerstsite in dezelfde repo zit.
+
 ## Gewijzigde bestanden
 
 Nieuw:
@@ -216,7 +257,7 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 
 ## Open
 
-- **Volgende sessie: een uitgebreide case over het kerstproject** (Obsidian/geheugen: kerstcase-portfolio). Beelden enkel waar Klaas op staat, of figuren die geen familie zijn (zoals Wolleke).
+- **Kerstcase:** gebouwd op `feat/kerstcase` (ronde 5) en ter review in een PR naar main. Klaas merget zelf.
 - Testen op de telefoon met een productiebuild (`npm run build && ./node_modules/.bin/next start -p 3200 -H 0.0.0.0`), vooral in Safari.
 - Prestaties meten: aantal lagen en geheugen op mobiel.
 - Ongebruikte componenten opruimen. Na deze ronde zijn onder meer niet meer in gebruik: `Hero`, `HomeDuo`, `SystemSketch`, `XrayStackStrip`, `LowiSection`, `ProjectCard`, `ContactFooter`, `ExperienceTimeline`, `Skills`, `EducationLanguages`, `NidusIntro`, `NidusArchitecture`, `NidusPlaceholder` (verwijderd), `CelTekening`, `ControlStack`/`XrayToggle` en de X-ray-context. Ook `three` en `@react-three/*` hingen enkel nog aan het verwijderde biotechlabo.

@@ -208,6 +208,13 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     localized: true,
   },
   {
+    path: "/log/een-kerst-in-wol",
+    changeFrequency: "yearly",
+    priority: 0.7,
+    lastModified: "2026-12-17",
+    localized: true,
+  },
+  {
     // PDF op het eigen domein (rewrite naar nidus-api in next.config.ts).
     // lastModified handmatig: het bestand wordt bij elke aanvraag gegenereerd.
     path: "/cv.pdf",

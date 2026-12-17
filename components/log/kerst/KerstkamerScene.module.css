@@ -1,0 +1,30 @@
+/* Aanvullingen op components/diorama/Scene.module.css voor de kerstcase. */
+
+/* de titel is een zin, geen naam: iets kleiner dan op Nidus */
+.titel {
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  line-height: 1.08;
+}
+
+.verder {
+  display: inline-block;
+  margin-top: 0.9rem;
+  color: var(--teal);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.verder:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* De maan van de nachtlucht (Scene.module.css) hoort bij het overzicht; bij
+   een ingezoomde halte piept hij anders achter de wand uit. */
+.podium:not([data-stand="overzicht"]):not([data-stand="slot"])::before {
+  opacity: 0 !important;
+}
+
+.podium::before {
+  transition: opacity 500ms ease;
+}

@@ -66,6 +66,12 @@ export const rondleiding = {
     en: "The digital nervous system of our home: energy, budget, health and planning in one place. I built it myself and we use it every day.",
   },
   nidusLink: { nl: "Bekijk hoe Nidus in elkaar zit", en: "See how Nidus is built" },
+  kerstNaam: { nl: "Een kerst in wol en papier", en: "A Christmas in wool and paper" },
+  kerstTagline: {
+    nl: "Een kaart, een film, een 3D-spel en een AI die het einde schrijft.",
+    en: "A card, a film, a 3D game and an AI that writes the ending.",
+  },
+  kerstLink: { nl: "Lees hoe het gemaakt is", en: "Read how it was made" },
   logKop: { nl: "Uit mijn log", en: "From my log" },
 
   // stop 4: de serre (LOWI)

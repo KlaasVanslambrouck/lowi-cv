@@ -56,6 +56,7 @@ const INTERACTION_IDS = [
   "lowi_cel_cta_nidus",
   "lowi_cta_celpagina",
   "lowi_cta_duo",
+  "kerst_case_cta",
 ] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -69,7 +70,8 @@ export type CtaInteractionId =
   | "nidus_cta_duo"
   | "lowi_cel_cta_nidus"
   | "lowi_cta_celpagina"
-  | "lowi_cta_duo";
+  | "lowi_cta_duo"
+  | "kerst_case_cta";
 type SectionEventData = {
   sectionId: string;
 };
@@ -274,7 +276,8 @@ function validateInteractionEventData(
     case "nidus_cta_duo":
     case "lowi_cel_cta_nidus":
     case "lowi_cta_celpagina":
-    case "lowi_cta_duo": {
+    case "lowi_cta_duo":
+    case "kerst_case_cta": {
       return hasOnlyKeys(eventData, ["interactionId"])
         ? { interactionId }
         : null;
