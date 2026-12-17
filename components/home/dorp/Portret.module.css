@@ -1,0 +1,25 @@
+/* De echte foto (Portret.tsx), half over de bovenrand van het eerste
+   kaartje, als een vastgeprikt papieren medaillon. */
+
+.portret {
+  --maat: 188px;
+  flex: none;
+  align-self: flex-start;
+  width: var(--maat);
+  height: var(--maat);
+  /* half boven het kaartje: padding-top van het kaartje (28px) + halve maat */
+  margin: calc(-28px - var(--maat) * 0.5) 0 -4px -6px;
+  filter: drop-shadow(0 4px 7px rgb(10 30 40 / 0.16));
+}
+
+:global(html[data-cv-theme="dark"]) .portret {
+  filter: drop-shadow(0 5px 10px rgb(0 0 0 / 0.35));
+}
+
+@media (max-width: 760px) {
+  .portret {
+    --maat: 128px;
+    /* het kaartje heeft hier 22px padding-top */
+    margin: calc(-22px - var(--maat) * 0.5) 0 -4px -4px;
+  }
+}

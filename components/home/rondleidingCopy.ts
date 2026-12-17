@@ -7,6 +7,7 @@ import type { Bilingual } from "@/types/content";
 
 export const rondleiding = {
   // stop 1: overzicht
+  fotoVan: { nl: "Foto van", en: "Photo of" },
   stelling: {
     nl: "Ik help organisaties van AI-ambitie naar iets dat echt werkt.",
     en: "I help organisations go from AI ambition to something that actually works.",
