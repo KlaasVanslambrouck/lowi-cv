@@ -34,6 +34,25 @@ Bronnen: NN/g, W3C/WAI en web.dev.
 - Op `.camera`, `.rig` en `.groep` staan geen `filter`, `opacity` of `overflow`, want dat maakt `preserve-3d` plat. Die eigenschappen staan enkel op de bladeren (SVG's).
 - Ankers en sectie-id's (analytics) blijven gelijk: `#about`, `#experience`, `#nidus-intro`, `#nidus-architectuur` en `#lowi-cel-*`.
 
+## Ronde 2: vloeiend en toegankelijk (17/12)
+
+Feedback van Klaas: "niet vloeiend, het hakt van de ene naar de andere plaats. Denk ook aan accessibility."
+
+- **Camera volgt de scroll** (`hooks/useScrollCamera.ts`). Elk `[data-phase]`-element is een halte. De camera staat op de halte als dat kaartje in het midden staat, en glijdt daartussen mee (smoothstep, met een rustzone rond elke halte), met lichte inertie. Bij grote verplaatsingen zoomt hij onderweg uit in een boog. Er is geen scroll-hijacking en geen React-render per frame.
+- **Beweging aan/uit** (`hooks/useBeweging.ts`, `components/diorama/BewegingKnop.tsx`):
+  - Een zichtbare knop "Beweging" met `aria-pressed`. De keuze wordt onthouden en geldt op alle pagina's.
+  - Zonder eigen keuze volgt de knop `prefers-reduced-motion`.
+  - Met beweging uit springt de camera naar de dichtstbijzijnde halte, en er zijn geen intro-, pop- of knipperanimaties.
+  - Op LOWI doet de bestaande knop "Beweging pauzeren" hetzelfde.
+- **Controle:**
+  - axe (WCAG 2.2 AA) op `/`, `/lowi`, `/nidus` en `/en`, licht en donker: 0 schendingen in de scènes.
+  - Wat axe wel vindt, bestond al:
+    - `statusChipMuted` (home, LOWI-sectie): contrast;
+    - `statusAccent` (LOWI-projecten): contrast;
+    - `NidusMockups`: contrast, `aria-required-children` en een scrollbaar vlak zonder focus. Dat component mag niet aangeraakt worden.
+  - Tabvolgorde: header → bewegingsknop → kaartjes in leesvolgorde, met overal zichtbare focus.
+  - De pauzeknop van de cel staat nu rechtsboven, zodat de vaste Jarvis-knop hem niet bedekt (2.4.11).
+
 ## Gewijzigde bestanden
 
 Nieuw:
@@ -56,7 +75,7 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 
 - Lokaal: `npx next dev -p 3300` in de worktree. Screenshots met Playwright, desktop (1440×900) en mobiel (390×844), licht en donker, NL en EN.
 - `npm run typecheck` en `eslint` zijn schoon op de gewijzigde mappen.
-- `vitest`: 509 groen. Er zijn 2 timeouts in `lib/kerstspel/runner/banen.test.ts` (de 5 s-limiet werd overschreden terwijl de dev-server draaide). Die staan los van deze branch.
+- `vitest`: 511 groen, 2 overgeslagen. De twee kerstspel-timeouts uit de eerste ronde (`banen.test.ts`) slagen nu: ze zijn wankel onder load.
 
 ## Open
 
@@ -64,5 +83,6 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 - Prestaties meten: aantal lagen en geheugen op mobiel.
 - De ongebruikte componenten hierboven opruimen zodra de richting vastligt.
 - X-ray: de hero-schets met X-ray-labels is weg. Moet de blauwdrukmodus de scènes zelf gaan tonen?
+- De bestaande contrastproblemen (statuslabels, `NidusMockups`) oplossen, los van deze branch.
 - Linguix en biotech: een eigen diorama of niet?
 - `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting voor de pagina's.
