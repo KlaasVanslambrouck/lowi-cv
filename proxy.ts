@@ -21,13 +21,18 @@ const NIET_GEVONDEN = "/kerst";
 // gaat niets naar de request-logging van de portfolio.
 // Linkvoorbeelden (WhatsApp, Slack, iMessage …) zien enkel de lege voorbeeldpagina en het
 // voorbeeldkaartje, nooit de kerstpagina, de kaart, de film of het spel zelf.
+// Het voorbeeldkaartje zelf krijgt iedereen die de URL kent, los van de user-agent: apps halen het
+// beeld vaak op met een kale of eigen UA (WhatsApp op de Mac toonde anders geen beeld). De URL
+// bevat de geheime code, en wie de pagina niet mag zien, krijgt die URL nooit.
 function kerstproject(request: NextRequest, event: NextFetchEvent) {
   const userAgent = request.headers.get("user-agent");
   const { pathname } = request.nextUrl;
+  const leest = request.method === "GET" || request.method === "HEAD";
+  if (leest && linkvoorbeeldDoel(pathname) === "beeld") return NextResponse.next();
   if (!isMens(userAgent)) {
-    const doel = isLinkvoorbeeld(userAgent) && (request.method === "GET" || request.method === "HEAD") ? linkvoorbeeldDoel(pathname) : null;
-    if (doel === "pagina") return NextResponse.rewrite(new URL(`${kerstPath()}/${VOORBEELD_SEGMENT}`, request.url));
-    if (doel === "beeld") return NextResponse.next();
+    if (leest && isLinkvoorbeeld(userAgent) && linkvoorbeeldDoel(pathname) === "pagina") {
+      return NextResponse.rewrite(new URL(`${kerstPath()}/${VOORBEELD_SEGMENT}`, request.url));
+    }
     return NextResponse.rewrite(new URL(NIET_GEVONDEN, request.url));
   }
   if (request.method === "GET" && !isPrefetch(request.headers)) {

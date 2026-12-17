@@ -32,7 +32,12 @@ export default async function Image({
   const kaart = await haalKaartBeeld(VOORBEELD);
   if (kaart) {
     return new Response(kaart as BodyInit, {
-      headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=3600" },
+      headers: {
+        "Content-Type": "image/jpeg",
+        // Sommige voorbeeldmakers geven op zonder lengte (anders stuurt Vercel het in stukken).
+        "Content-Length": String(kaart.byteLength),
+        "Cache-Control": "private, max-age=3600",
+      },
     });
   }
 
