@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   FormEvent,
   useCallback,
@@ -38,8 +39,8 @@ const copy = {
     en: "Ask Jarvis",
   },
   panelStatus: {
-    nl: "antwoordt uit mijn site",
-    en: "answers from my site",
+    nl: "mijn digitale assistent, antwoordt uit mijn site",
+    en: "my digital assistant, answers from my site",
   },
   starterLabel: {
     nl: "Startvragen",
@@ -182,13 +183,18 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
     let vorige = window.scrollY;
     // Mobiel: start verborgen, zodat de knop niet over het eerste kaartje
     // ligt; hij verschijnt bij omhoog scrollen of onderaan de pagina.
-    if (window.matchMedia?.("(max-width: 767px)").matches) rootRef.current?.classList.add(styles.verstopt);
+    // Home: ook op desktop verstopt zolang het eerste kaartje (met Klaas'
+    // foto) in beeld is; anders staan er vier Klaasen tegelijk in beeld
+    // (logo, foto, standee, Jarvis). Met focus of open paneel blijft hij.
+    const home = Boolean(document.querySelector("[data-portret-hero]"));
+    if (home || window.matchMedia?.("(max-width: 767px)").matches) rootRef.current?.classList.add(styles.verstopt);
     function opScroll() {
       const root = rootRef.current;
       if (!root) return;
       const y = window.scrollY;
       const onderaan = window.innerHeight + y >= document.documentElement.scrollHeight - 80;
-      if (y - vorige > 6 && y > 160 && !onderaan) root.classList.add(styles.verstopt);
+      if (home && y < window.innerHeight * 0.5) root.classList.add(styles.verstopt);
+      else if (y - vorige > 6 && y > 160 && !onderaan) root.classList.add(styles.verstopt);
       else if (vorige - y > 6 || onderaan) root.classList.remove(styles.verstopt);
       vorige = y;
     }
@@ -349,7 +355,10 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
         onClick={handleOpenPanel}
         aria-expanded={isOpen}
       >
-        <span className={styles.openButtonDot} aria-hidden="true" />
+        {/* de digitale Klaas: zijn wollen merkbeeld (de echte staat op foto) */}
+        <span className={styles.openButtonAvatar} aria-hidden="true">
+          <Image src="/portret/klaas-wol.webp" width={480} height={559} sizes="40px" alt="" />
+        </span>
         {t(copy.openButton)}
       </button>
 
@@ -363,7 +372,10 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
           />
           <aside className={styles.panel} role="dialog" aria-labelledby={titleId}>
             <div className={styles.panelHeader}>
-              <div>
+              <span className={styles.panelAvatar} aria-hidden="true">
+                <Image src="/portret/klaas-wol.webp" width={480} height={559} sizes="48px" alt="" />
+              </span>
+              <div className={styles.panelKop}>
                 <p className={styles.panelStatus}>{t(copy.panelStatus)}</p>
                 <h2 id={titleId} className={styles.panelTitle}>
                   {t(copy.panelTitle)}

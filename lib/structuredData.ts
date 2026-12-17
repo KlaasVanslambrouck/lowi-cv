@@ -24,8 +24,9 @@ import type { Language } from "@/types/content";
 
 // Rol en werkgever komen uit content/role.ts (schemaRole): dat volgt ROLE_PHASE.
 
-// Leeg = geen `image` in het schema. Later: "/klaas-vanslambrouck.jpg".
-export const PERSON_IMAGE_PATH = "";
+// Leeg = geen `image` in het schema. De echte foto (800×1200, zonder EXIF),
+// dezelfde als op de achterkant van het portret op de home.
+export const PERSON_IMAGE_PATH = "/klaas-vanslambrouck.jpg";
 
 // Lege strings worden weggefilterd uit `sameAs`.
 export const SOCIAL_PROFILES = {

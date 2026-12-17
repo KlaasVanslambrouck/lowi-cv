@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRef } from "react";
 import CtaLink from "@/components/CtaLink";
 import HighlightPhrase from "@/components/sketch/HighlightPhrase";
@@ -18,6 +19,7 @@ import { useScrollCamera } from "@/hooks/useScrollCamera";
 import Dorp, { CAMERA, rigTransform, type DorpStand } from "./Dorp";
 import LogLinks from "./LogLinks";
 import Loopbaan from "./Loopbaan";
+import Portret from "./Portret";
 import styles from "./DorpScene.module.css";
 
 // De homepage als rondleiding door het papieren dorp (bouwronde "de
@@ -72,6 +74,7 @@ export default function DorpScene({ content }: DorpSceneProps) {
         {/* 1 · overzicht: wie, wat en de eerste stap, meteen leesbaar */}
         <div ref={heroRef} className={scene.stop} data-phase="overzicht" data-section-id="hero">
           <header className={`${scene.kaart} ${scene.intro} ${styles.hero}`}>
+            <Portret alt={`${t(copy.fotoVan)} ${hero.name}`} />
             <SketchScope state={heroState}>
               <p className={scene.eyebrow}>{t(hero.targetRole)}</p>
               <h1 id="hero-naam" className={styles.naam}>
@@ -164,6 +167,15 @@ export default function DorpScene({ content }: DorpSceneProps) {
         {/* 6 · de brievenbus: contact */}
         <div ref={contactRef} className={scene.stop} data-phase="post">
           <section id="contact" data-section-id="contact" className={scene.kaart} aria-labelledby="contact-titel">
+            {/* de echte foto, ook aan het einde: wie je mailt, zie je */}
+            <Image
+              className={styles.contactFoto}
+              src="/portret/klaas-foto.webp"
+              width={480}
+              height={480}
+              sizes="(max-width: 760px) 96px, 120px"
+              alt={`${t(copy.fotoVan)} ${hero.name}`}
+            />
             <p className={scene.eyebrow}>{t(copy.contactEyebrow)}</p>
             <h2 id="contact-titel" className={scene.kop}>{t(copy.contactKop)}</h2>
             <p className={scene.tekst}>{t(copy.contactTekst)}</p>

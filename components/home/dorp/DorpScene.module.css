@@ -139,6 +139,20 @@
   line-height: 1.5;
 }
 
+/* halte 6: de echte foto, vastgeprikt op de bovenrand zoals op de hero */
+.contactFoto {
+  flex: none;
+  align-self: flex-start;
+  width: 120px;
+  height: 120px;
+  margin: calc(-28px - 60px) 0 -4px -6px;
+  filter: drop-shadow(0 4px 7px rgb(10 30 40 / 0.16));
+}
+
+:global(html[data-cv-theme="dark"]) .contactFoto {
+  filter: drop-shadow(0 5px 10px rgb(0 0 0 / 0.35));
+}
+
 /* halte 6: het adres is de knop */
 .mail {
   align-self: flex-start;
@@ -182,5 +196,11 @@
      op een gsm enkel de titels van de proefcases */
   .logZin {
     display: none;
+  }
+
+  .contactFoto {
+    width: 96px;
+    height: 96px;
+    margin: calc(-22px - 48px) 0 -4px -4px;
   }
 }
