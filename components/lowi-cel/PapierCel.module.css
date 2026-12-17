@@ -129,6 +129,14 @@
   stroke-linejoin: round;
 }
 
+/* In de stand "membraan" ligt het membraanvel bovenop: enkel de rand is
+   echt teal, de binnenkant een doorschijnend vlies over het cytoplasma.
+   Zo is de grens het onderwerp zonder een volle teal vlek (review 17/12). */
+.papierCel[data-fase="membraan"] .membraanBuiten {
+  fill: rgb(47 127 138 / 0.16);
+  stroke-width: 10;
+}
+
 .cytosol {
   stroke: #9cc8cf;
   stroke-width: 4;

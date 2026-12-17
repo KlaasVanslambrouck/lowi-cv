@@ -103,7 +103,7 @@ export default function CelTekening({
       style={{ "--cel-wobbel": `url(#${id("wob")})` } as CSSProperties}
       data-fase={fase}
     >
-      <svg className={styles.svg} viewBox="0 0 800 800" role="img" aria-label={`${t(bijschrift)} — ${stand}`}>
+      <svg className={styles.svg} viewBox="0 0 800 800" role="img" aria-label={`${t(bijschrift)}: ${stand}`}>
         <defs>
           <pattern id={id("arcering")} patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(38)">
             <path className={styles.arceringLijn} d="M0 0 L0 7" />

@@ -210,7 +210,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   return (
     <div ref={ref} className={rootClassName} data-fase={fase}>
       <div className={styles.licht} aria-hidden="true" />
-      <div className={styles.ruimte} role="img" aria-label={`${t(bijschrift)} — ${stand}`}>
+      <div className={styles.ruimte} role="img" aria-label={`${t(bijschrift)}: ${stand}`}>
         <div className={styles.kijk}>
           <div ref={rigRef} className={styles.rig} style={rig}>
             {/* slagschaduw van de hele cel op de ondergrond */}

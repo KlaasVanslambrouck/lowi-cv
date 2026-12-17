@@ -109,7 +109,7 @@ function Projecten({ projects }: { projects: Project[] }) {
   return <section ref={ref} id="lowi-projecten" className={styles.projecten} aria-labelledby="lowi-slot-titel" tabIndex={-1}>
     <SketchScope state={sketchState}>
       <div className={styles.projectenKop}>
-        <p className={styles.eyebrow}>{t({ nl: 'Eén lab. Verschillende richtingen.', en: 'One lab. Different directions.' })}</p>
+        <p className={styles.eyebrow}>{t({ nl: 'Één lab. Verschillende richtingen.', en: 'One lab. Different directions.' })}</p>
         <h2 id="lowi-slot-titel" className={styles.projectenTitel}>{t(lowiCelSlot.titel)}</h2>
         <p className={styles.projectenTekst}>{t(lowiCelSlot.tekst)}</p>
         <div className={styles.kleineCel}>
@@ -120,11 +120,12 @@ function Projecten({ projects }: { projects: Project[] }) {
         {/* van de gedeelde cel naar de twee richtingen */}
         <svg className={sketchClassName(styles.projectenPijlen, sketchState)} viewBox="0 0 120 420" aria-hidden="true" focusable="false">
           <g style={{ "--sk-stroke": "var(--teal)" } as CSSProperties}>
-            <path className={`${sketch.line} ${sketch.delay1}`} d="M4 250 C 40 250, 50 90, 110 70" />
+            {/* begint in de kolomgoot, niet over de tekst */}
+            <path className={`${sketch.line} ${sketch.delay1}`} d="M54 250 C 78 250, 76 90, 110 70" />
             <path className={`${sketch.line} ${sketch.delay2}`} d="M98 60 L112 70 L98 82" />
           </g>
           <g style={{ "--sk-stroke": "var(--accent)" } as CSSProperties}>
-            <path className={`${sketch.line} ${sketch.delay2}`} d="M4 250 C 40 250, 50 380, 110 390" />
+            <path className={`${sketch.line} ${sketch.delay2}`} d="M54 250 C 78 250, 76 380, 110 390" />
             <path className={`${sketch.line} ${sketch.delay3}`} d="M98 380 L112 390 L99 402" />
           </g>
         </svg>
@@ -135,7 +136,7 @@ function Projecten({ projects }: { projects: Project[] }) {
             <h3 className={styles.kaartTitel}>{project.name}</h3>
             <p className={styles.kaartTagline}>{t(project.tagline)}</p>
             {i === 0 ? <CtaLink href={lowiCelSlot.ctaHref} interactionId="lowi_cel_cta_nidus" variant="primary">
-              {t(lowiCelSlot.ctaLabel)} <span aria-hidden="true">↗</span>
+              {t(lowiCelSlot.ctaLabel)} <span aria-hidden="true">→</span>
             </CtaLink> : null}
           </article>;
         })}
@@ -147,7 +148,11 @@ function Projecten({ projects }: { projects: Project[] }) {
 
 function MeerWerk() {
   const { language, t } = useLanguage();
-  return <Link className={styles.tekstLink} href={localizedPath('/#projects', language)}>{t({ nl: 'Meer werk bekijken', en: 'Explore more work' })} <span aria-hidden="true">→</span></Link>;
+  // geen doodlopend einde: ook hier een weg naar contact (review 17/12)
+  return <div className={styles.meerWerk}>
+    <Link className={styles.tekstLink} href={localizedPath('/#werk', language)}>{t({ nl: 'Meer werk bekijken', en: 'Explore more work' })} <span aria-hidden="true">→</span></Link>
+    <Link className={styles.tekstLink} href={localizedPath('/#contact', language)}>{t({ nl: 'Contact opnemen', en: 'Get in touch' })} <span aria-hidden="true">→</span></Link>
+  </div>;
 }
 
 // LOWI-pagina (docs/redesign/artboards/Lowi.dc.html): tekst links, één sticky

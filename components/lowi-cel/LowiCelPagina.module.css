@@ -352,7 +352,8 @@
 }
 
 .nummer {
-  color: var(--accent);
+  /* een tikje naar de inkt: 4,5:1 op het kaartje (review 17/12) */
+  color: color-mix(in srgb, var(--accent) 84%, var(--ink));
   font-weight: 700;
   font-size: 0.8125rem;
   letter-spacing: 0.1625rem;
@@ -423,7 +424,8 @@
 }
 
 .tweeKopLowi {
-  color: var(--accent);
+  /* een tikje naar de inkt: 4,5:1 op het kaartje (review 17/12) */
+  color: color-mix(in srgb, var(--accent) 84%, var(--ink));
 }
 
 .tweeTekst {
@@ -593,14 +595,23 @@
   flex-direction: column;
   gap: 12px;
   padding: 34px;
-  border: 2px solid var(--ink);
-  border-radius: 10px;
+  /* zelfde licht papieren kaartje als de scènes: geen harde gekleurde
+     schaduw meer (review 17/12); de kleur zit enkel nog in de rand links */
+  border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  border-left: 4px solid var(--teal);
+  border-radius: 4px;
   background-color: var(--card);
-  box-shadow: 8px 8px 0 var(--teal);
+  box-shadow: 0 10px 30px rgb(10 30 40 / 0.08);
 }
 
 .kaartAccent {
-  box-shadow: 8px 8px 0 var(--accent);
+  border-left-color: var(--accent);
+}
+
+.meerWerk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
 }
 
 .status {
@@ -618,7 +629,8 @@
 
 .statusAccent {
   border-color: var(--accent);
-  color: var(--accent);
+  /* donkerder dan het accent: 4,5:1 op het kaartje */
+  color: color-mix(in srgb, var(--accent) 78%, var(--ink));
 }
 
 /* overschrijft de h3-regel uit app/globals.css */
@@ -707,11 +719,13 @@
     display: none;
   }
 
-  /* ruimte boven elk kaartje: daar blijft de cel zichtbaar */
+  /* ruimte boven elk kaartje: daar blijft de cel zichtbaar. Het
+     introkaartje staat even hoog als de hoofdstukken, zodat de boodschap
+     in het eerste scherm staat (UX-onderzoek 17/12). */
   .intro {
     min-height: calc(100svh - 76px);
     justify-content: flex-start;
-    padding: 50svh 0 6svh;
+    padding: 30svh 0 6svh;
   }
 
   .hoofdstuk,
@@ -754,11 +768,6 @@
 
   .kaart {
     padding: 24px;
-    box-shadow: 6px 6px 0 var(--teal);
-  }
-
-  .kaartAccent {
-    box-shadow: 6px 6px 0 var(--accent);
   }
 }
 

@@ -32,7 +32,7 @@ export default function LowiRoute({ language }: LowiRouteProps) {
           <SessionInsightProvider>
             <PortfolioDesign>
               <SiteHeader labels={placeholderContent.uiLabels} current="lowi" showBeweging />
-              <main>
+              <main id="inhoud" tabIndex={-1}>
                 <LowiCelPagina
                   projects={placeholderContent.lowi.projects.map(({ name, status, tagline }) => ({ name, status, tagline }))}
                 />
