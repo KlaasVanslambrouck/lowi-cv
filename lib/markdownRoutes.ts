@@ -12,6 +12,7 @@ export type MarkdownPageSlug =
   | "home"
   | "nidus"
   | "lowi"
+  | "lowi-oudenaarde-1550"
   | "log-tweede-corrector"
   | "log-agents-in-het-lab"
   | "log-een-kerst-in-wol";
@@ -33,6 +34,8 @@ export const MARKDOWN_ROUTES: readonly MarkdownRoute[] = [
   { path: "/en/nidus", basePath: "/nidus", language: "en", slug: "nidus" },
   { path: "/lowi", basePath: "/lowi", language: "nl", slug: "lowi" },
   { path: "/en/lowi", basePath: "/lowi", language: "en", slug: "lowi" },
+  { path: "/lowi/oudenaarde-1550", basePath: "/lowi/oudenaarde-1550", language: "nl", slug: "lowi-oudenaarde-1550" },
+  { path: "/en/lowi/oudenaarde-1550", basePath: "/lowi/oudenaarde-1550", language: "en", slug: "lowi-oudenaarde-1550" },
   { path: "/log/tweede-corrector", basePath: "/log/tweede-corrector", language: "nl", slug: "log-tweede-corrector" },
   { path: "/en/log/tweede-corrector", basePath: "/log/tweede-corrector", language: "en", slug: "log-tweede-corrector" },
   { path: "/log/agents-in-het-lab", basePath: "/log/agents-in-het-lab", language: "nl", slug: "log-agents-in-het-lab" },

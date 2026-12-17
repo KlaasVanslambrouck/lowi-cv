@@ -34,7 +34,7 @@ export default function LowiRoute({ language }: LowiRouteProps) {
               <SiteHeader labels={placeholderContent.uiLabels} current="lowi" showBeweging />
               <main id="inhoud" tabIndex={-1}>
                 <LowiCelPagina
-                  projects={placeholderContent.lowi.projects.map(({ name, status, tagline }) => ({ name, status, tagline }))}
+                  projects={placeholderContent.lowi.projects.map(({ name, status, tagline, caseStudyPath, caseStudyLinkLabel }) => ({ name, status, tagline, caseStudyPath, caseStudyLinkLabel }))}
                 />
               </main>
               <SiteFooter current="lowi" />

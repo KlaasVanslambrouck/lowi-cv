@@ -349,6 +349,20 @@ export const placeholderContent: PortfolioContent = {
         status: { nl: "In ontwikkeling", en: "In development" },
         jarvisExplanationId: "lowi-project",
       },
+      {
+        name: "Oudenaarde 1550",
+        tagline: {
+          nl: "Een wandelbare 3D-wereld van Oudenaarde in de tijd van Karel V",
+          en: "A walkable 3D world of Oudenaarde in the time of Charles V",
+        },
+        description: {
+          nl: "Oudenaarde 1550 is een 3D-wereld van Oudenaarde, Pamele, Ename en Eine zoals ze er rond 1550 uitzagen, om te voet door te wandelen in de browser. Het terrein komt uit het hoogtemodel van Vlaanderen, de Schelde ligt weer in haar oude bedding, en de muur, de poorten, de straten, de monumenten en bijna duizend huizen en hoeves staan waar de oude kaarten, het erfgoedinventaris en de archeologie ze zetten; wat geen bron heeft, staat er als hypothese. Klaas bouwt de wereld met Claude Code als werkpartner, onder één regel: bronnen boven gevoel. Elk object heeft een begin- en eindjaar, een bron en een zekerheid.",
+          en: "Oudenaarde 1550 is a 3D world of Oudenaarde, Pamele, Ename and Eine as they looked around 1550, to explore on foot in the browser. The terrain comes from the elevation model of Flanders, the Scheldt is back in its old bed, and the wall, gates, streets, monuments and nearly a thousand houses and farms stand where the old maps, the heritage inventory and the archaeology put them; whatever has no source is marked as a hypothesis. Klaas builds the world with Claude Code as a working partner, under one rule: sources over feeling. Every object has a start and end year, a source and a certainty.",
+        },
+        status: { nl: "Werk in uitvoering", en: "Work in progress" },
+        caseStudyPath: "/lowi/oudenaarde-1550",
+        caseStudyLinkLabel: { nl: "Ontdek Oudenaarde 1550", en: "Explore Oudenaarde 1550" },
+      },
     ],
   },
 
