@@ -8,13 +8,15 @@
 
 /* ===== Header ===== */
 
+/* Drie kolommen: de navigatie staat altijd in het midden, ook als er
+   rechts een knop meer of minder is (X-ray enkel op home). */
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   height: 76px;
   padding: 0 56px;
@@ -28,12 +30,6 @@
 .header button:focus-visible,
 .menuPanel a:focus-visible,
 .menuPanel button:focus-visible,
-.xrayBar button:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
 .brand {
   display: flex;
   align-items: center;
@@ -98,6 +94,7 @@
 .controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -106,7 +103,7 @@
   display: inline-flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1.5px solid var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 999px;
   color: var(--ink);
   text-decoration: none;
@@ -131,9 +128,17 @@
   color: var(--accent);
 }
 
+/* Actieve optie: inkt met een accentlijn, niet gevuld (rustiger kop). */
 .segOptionActive {
-  background-color: var(--ink);
-  color: var(--paper);
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.segOption:not(.segOptionActive) {
+  color: color-mix(in srgb, var(--ink) 60%, transparent);
 }
 
 .segDivider {
@@ -149,7 +154,7 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border: 1.5px solid var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 999px;
   background: transparent;
   color: var(--ink);
@@ -239,15 +244,9 @@
   stroke: currentColor;
 }
 
-/* Normaal/X-ray klein rechts onder de header (alleen home). */
-.xrayBar {
-  display: flex;
-  justify-content: flex-end;
-  padding: 12px 56px 0;
-  font-family: var(--font-body);
-}
-
 .menuButton {
+  grid-column: 3;
+  justify-self: end;
   display: none;
   align-items: center;
   min-height: 44px;
@@ -331,9 +330,6 @@
     padding: 0 48px;
   }
 
-  .xrayBar {
-    padding-inline: 48px;
-  }
 
   .footer {
     padding-inline: 48px;
@@ -344,8 +340,7 @@
    elkaar; daaronder gaat de navigatie achter de menuknop. */
 @media (max-width: 1023px) {
   .nav,
-  .controls,
-  .xrayBar {
+  .controls {
     display: none;
   }
 
