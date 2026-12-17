@@ -53,6 +53,41 @@ Feedback van Klaas: "niet vloeiend, het hakt van de ene naar de andere plaats. D
   - Tabvolgorde: header → bewegingsknop → kaartjes in leesvolgorde, met overal zichtbare focus.
   - De pauzeknop van de cel staat nu rechtsboven, zodat de vaste Jarvis-knop hem niet bedekt (2.4.11).
 
+## Ronde 3: rust (17/12)
+
+Feedback van Klaas: "alles is nu heel druk", met daarna de opdracht "doe alle zes, stop niet tot het rustig is, mik op minstens 9/10". Werkwijze: telkens bouwen, screenshots nemen (desktop en mobiel, licht en donker, mobiel op DPR 3) en een onafhankelijke reviewer laten scoren. Na vijf rondes stond alles op 9/10.
+
+| Pagina | Desktop licht | Desktop donker | Mobiel licht | Mobiel donker |
+|---|---|---|---|---|
+| Home | 9 | 9 | 9 | 9 |
+| Nidus | 9 | 9 | 9 | 9 |
+| LOWI | 9 | 9 | 9 | 9 |
+
+De eerste beoordeling lag op 4,5 tot 7.
+
+Wat de rust bracht:
+- **Eén plek tegelijk scherp** (`Regio` in `components/diorama/Kamer.tsx`).
+  - Overdag vervaagt de rest naar het papier. 's Nachts gaat het licht uit: de rest verdwijnt volledig (`visibility`).
+  - Opacity alleen werd in Chrome binnen de 3D-ruimte niet volledig toegepast.
+  - Bij Nidus verdwijnen de kamers buiten focus.
+- **Kalme achtergrond:**
+  - een naadloze lucht, zonder wand, wolken of zon; 's nachts enkel een maan en een paar sterren;
+  - een papier-scrim achter de kaartjes (overdag), lichte kaartjes zonder blur, en 's nachts een gedempt eiland.
+- **Minder op de kaartjes:**
+  - één display-kop per kaartje en minder handschrift;
+  - de hero met enkel rol, naam, stelling en CTA;
+  - op LOWI één leesbare kolom en geen standlabel in de scène.
+- **Interface:**
+  - X-ray en Beweging zijn icoonknoppen in de header geworden;
+  - lichtere schakelaars, met de nav altijd in het midden;
+  - de Jarvis-knop verbergt zich tijdens het lezen (op mobiel een rond icoon).
+- **Beweging:** geen pop-ups per object, geen knipperen, zweven, parallax of wapperen. De scène komt als geheel binnen.
+- **Mobiel:** hetzelfde systeem op elke pagina: de scène bovenaan, de kaartjes schuiven erover (ook LOWI).
+- **Scherpte:** de papierlagen van de cel worden op 2× getekend, zodat ze ingezoomd scherp blijven.
+- **Donker:** de fluo-markering is een lage band (op x-hoogte las ze als een doorhaling).
+
+Gedeelde onderdelen die in deze ronde ook veranderden: `components/sketch/sketch.module.css` (markering in het donker), `styles/siteChrome.module.css` en `SiteHeader.tsx`/`XrayToggle.tsx` (header), en `components/jarvis/JarvisAsk.*` (zwevende knop).
+
 ## Gewijzigde bestanden
 
 Nieuw:
@@ -84,5 +119,7 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 - De ongebruikte componenten hierboven opruimen zodra de richting vastligt.
 - X-ray: de hero-schets met X-ray-labels is weg. Moet de blauwdrukmodus de scènes zelf gaan tonen?
 - De bestaande contrastproblemen (statuslabels, `NidusMockups`) oplossen, los van deze branch.
+- De Nidus-tekst "Inhoud volgt binnenkort" is volgens de reviewer het zwakste element voor recruiters. Dat is een inhoudelijke keuze van Klaas.
+- Eventueel 's nachts een lichte radiale verloop op het eiland, voor diepte.
 - Linguix en biotech: een eigen diorama of niet?
 - `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting voor de pagina's.
