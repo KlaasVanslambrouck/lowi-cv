@@ -316,3 +316,12 @@
     animation: none;
   }
 }
+
+/* "kijk nu!" is een knop (de film opent in een dialoog), maar ziet eruit als "speel nu!". */
+.knop {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
