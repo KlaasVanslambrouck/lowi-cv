@@ -13,7 +13,7 @@ import {
 } from "./telling";
 
 const SPEL = "0b7a3a5e-8c1f-4d2b-9e6a-1f2d3c4b5a69";
-const melding = (w: Partial<Melding> = {}): Melding => ({ spel: SPEL, soort: "start", gehaald: 0, niveau: 0, bijnaam: null, punten: null, ...w });
+const melding = (w: Partial<Melding> = {}): Melding => ({ spel: SPEL, soort: "start", gehaald: 0, niveau: 0, bijnaam: null, punten: null, tellers: null, ...w });
 
 describe("brusselsDag", () => {
   it("telt de dag in Brussel, niet in UTC", () => {
@@ -51,6 +51,17 @@ describe("leesMelding", () => {
     expect(leesMelding({ spel: SPEL, soort: "einde", gehaald: 4, niveau: 0 })).toBeNull();
   });
 
+  it("leest de tellers enkel bij een einde, en laat ongeldige tellers weg", () => {
+    const tellers = { ballen: 31, goud: 2, harten: 3, bonken: 5 };
+    expect(leesMelding({ spel: SPEL, soort: "einde", gehaald: 4, niveau: 1, punten: 99, tellers })?.tellers).toEqual(tellers);
+    expect(leesMelding({ spel: SPEL, soort: "etappe", gehaald: 1, niveau: 1, tellers })?.tellers).toBeNull();
+    expect(leesMelding({ spel: SPEL, soort: "einde", gehaald: 4, niveau: 1, punten: 99, tellers: { ...tellers, goud: -1 } })).toMatchObject({
+      punten: 99,
+      tellers: null,
+    });
+    expect(leesMelding({ spel: SPEL, soort: "einde", gehaald: 4, niveau: 1, punten: 99, tellers: "veel" })?.tellers).toBeNull();
+  });
+
   it("maakt van een ongeldige bijnaam een anoniem potje", () => {
     expect(leesMelding({ spel: SPEL, soort: "start", gehaald: 0, niveau: 0, bijnaam: "<script>" })?.bijnaam).toBeNull();
     expect(leesMelding({ spel: SPEL, soort: "start", gehaald: 0, niveau: 0, bijnaam: "" })?.bijnaam).toBeNull();
@@ -85,9 +96,49 @@ describe("pasToe", () => {
     expect(p).toMatchObject({ bijnaam: "Rudy", gestart: nu, etappe: 4, oei: 2, uitgespeeld: "2026-12-24T18:05:00.000Z", punten: 512 });
   });
 
+  it("zet de tellers bij het einde en houdt ze bij een latere melding", () => {
+    const tellers = { ballen: 10, goud: 1, harten: 2, bonken: 4 };
+    let p = pasToe(undefined, melding(), "d", "t", nu);
+    expect(p).toMatchObject({ tellers: null, verhaal: null });
+    p = pasToe(p, melding({ soort: "einde", gehaald: 4, punten: 50, tellers }), "d", "t", nu);
+    expect(p.tellers).toEqual(tellers);
+    expect(pasToe(p, melding({ soort: "oei", gehaald: 4 }), "d", "t", nu).tellers).toEqual(tellers);
+  });
+
   it("gaat nooit terug in etappes en houdt de bijnaam als een latere melding er geen heeft", () => {
     const p = pasToe(undefined, melding({ soort: "etappe", gehaald: 3, bijnaam: "Oma" }), "d", "t", nu);
     expect(pasToe(p, melding({ soort: "etappe", gehaald: 1 }), "d", "t", nu)).toMatchObject({ etappe: 3, bijnaam: "Oma" });
+  });
+});
+
+describe("berekenCijfers: verhaaltjes", () => {
+  it("toont de verhaaltjes, nieuwste eerst, zonder de potjes zonder verhaaltje", () => {
+    const basis = { dag: "d", toestel: "t", niveau: 0, etappe: 4, oei: 0, tellers: null };
+    const c = berekenCijfers(
+      [],
+      [
+        { ...basis, id: "1", bijnaam: "Oma", gestart: "2026-12-24T18:00:00Z", uitgespeeld: "2026-12-24T18:05:00Z", punten: 10, verhaal: "Eerst." },
+        { ...basis, id: "2", bijnaam: null, gestart: "2026-12-24T19:00:00Z", uitgespeeld: "2026-12-24T19:05:00Z", punten: 20, verhaal: "Later." },
+        { ...basis, id: "3", bijnaam: "Rudy", gestart: "2026-12-24T20:00:00Z", uitgespeeld: null, punten: null, verhaal: null },
+      ],
+    );
+    expect(c.spel.verhalen).toEqual([
+      { naam: null, punten: 20, wanneer: "2026-12-24T19:05:00Z", tekst: "Later." },
+      { naam: "Oma", punten: 10, wanneer: "2026-12-24T18:05:00Z", tekst: "Eerst." },
+    ]);
+  });
+});
+
+describe("geheugenTelling: potje en verhaal", () => {
+  it("geeft een potje terug en bewaart het verhaaltje maar één keer", async () => {
+    const opslag = geheugenTelling();
+    expect(await opslag.potje(SPEL)).toBeNull();
+    await opslag.bewaarVerhaal(SPEL, "zonder potje");
+    expect(await opslag.potje(SPEL)).toBeNull();
+    await opslag.meld(melding({ soort: "einde", gehaald: 4, punten: 7 }), "d", "t");
+    await opslag.bewaarVerhaal(SPEL, "eerste");
+    await opslag.bewaarVerhaal(SPEL, "tweede");
+    expect(await opslag.potje(SPEL)).toMatchObject({ punten: 7, verhaal: "eerste" });
   });
 });
 
@@ -131,6 +182,8 @@ describe("berekenCijfers", () => {
     oei: 0,
     uitgespeeld: null,
     punten: null,
+    tellers: null,
+    verhaal: null,
     ...w,
   });
 

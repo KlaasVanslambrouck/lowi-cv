@@ -52,6 +52,8 @@ export default function Orbit({ className, children }: { className?: string; chi
     doel.classList.remove("getikt");
     void doel.offsetWidth; // animatie opnieuw starten
     doel.classList.add("getikt");
+    // Voor wie meeluistert: een tik op het huis opent de kerstfilm (Bioscoop).
+    window.dispatchEvent(new CustomEvent("kerst:tik", { detail: { naam: doel.dataset.tik, x, y } }));
   }
 
   return (

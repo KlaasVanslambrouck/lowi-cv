@@ -33,6 +33,16 @@ export function toestelHash(zout: string, kenmerkTekst: string): string {
 export type Soort = "start" | "etappe" | "oei" | "einde";
 const SOORTEN: readonly Soort[] = ["start", "etappe", "oei", "einde"];
 
+/** Wat het spel bij het einde extra meldt, voor het verhaaltje van Jarvis. */
+export interface Tellers {
+  ballen: number;
+  goud: number;
+  /** Hoeveel hartjes er overbleven op het einde (van 3). */
+  harten: number;
+  /** Alle bonken in het potje, ook die voor een "Oei!". */
+  bonken: number;
+}
+
 /** Wat het spel meldt. Eén potje = één willekeurige spel-ID, enkel in het geheugen van de browser. */
 export interface Melding {
   spel: string;
@@ -43,10 +53,24 @@ export interface Melding {
   bijnaam: string | null;
   /** Enkel bij "einde". */
   punten: number | null;
+  /** Enkel bij "einde", en enkel als ze kloppen. */
+  tellers: Tellers | null;
 }
 
 function geheel(x: unknown, min: number, max: number): number | null {
   return typeof x === "number" && Number.isInteger(x) && x >= min && x <= max ? x : null;
+}
+
+/** Leest de tellers uit de browser; null als er iets niet klopt (dan zonder tellers). */
+export function leesTellers(x: unknown): Tellers | null {
+  if (typeof x !== "object" || x === null) return null;
+  const t = x as Record<string, unknown>;
+  const ballen = geheel(t.ballen, 0, 99_999);
+  const goud = geheel(t.goud, 0, 99_999);
+  const harten = geheel(t.harten, 0, 99);
+  const bonken = geheel(t.bonken, 0, 99_999);
+  if (ballen === null || goud === null || harten === null || bonken === null) return null;
+  return { ballen, goud, harten, bonken };
 }
 
 /** Leest een melding uit de browser; null als er iets niet klopt. */
@@ -60,11 +84,13 @@ export function leesMelding(json: unknown): Melding | null {
   // Een ongeldige bijnaam maakt de melding niet ongeldig: dan telt het potje als anoniem.
   const naam = j.bijnaam === undefined || j.bijnaam === null || j.bijnaam === "" ? null : bijnaam(j.bijnaam);
   let punten: number | null = null;
+  let tellers: Tellers | null = null;
   if (soort === "einde") {
     punten = geheel(j.punten, 0, MAX_PUNTEN);
     if (punten === null) return null;
+    tellers = leesTellers(j.tellers);
   }
-  return { spel, soort, gehaald: soort === "einde" ? AANTAL_ETAPPES : gehaald, niveau, bijnaam: naam, punten };
+  return { spel, soort, gehaald: soort === "einde" ? AANTAL_ETAPPES : gehaald, niveau, bijnaam: naam, punten, tellers };
 }
 
 // --- de opgeslagen rijen ---
@@ -86,6 +112,9 @@ export interface PotjeRij {
   oei: number;
   uitgespeeld: string | null;
   punten: number | null;
+  tellers: Tellers | null;
+  /** Het eindverhaaltje van Jarvis, als dat er is. */
+  verhaal: string | null;
 }
 
 export interface TellingOpslag {
@@ -94,6 +123,10 @@ export interface TellingOpslag {
   telBezoek(dag: string, toestel: string): Promise<void>;
   meld(melding: Melding, dag: string, toestel: string): Promise<void>;
   lees(): Promise<{ bezoeken: BezoekRij[]; potjes: PotjeRij[] }>;
+  /** Eén potje, of null als het (nog) niet bestaat. */
+  potje(id: string): Promise<PotjeRij | null>;
+  /** Bewaart het verhaaltje, enkel als het potje er nog geen heeft. */
+  bewaarVerhaal(id: string, verhaal: string): Promise<void>;
 }
 
 /** Past een melding toe op een potje, zoals de SQL-functie kerstspel_meld. */
@@ -111,6 +144,8 @@ export function pasToe(vorig: PotjeRij | undefined, m: Melding, dag: string, toe
       oei,
       uitgespeeld: m.soort === "einde" ? nu : null,
       punten: m.soort === "einde" ? m.punten : null,
+      tellers: m.soort === "einde" ? m.tellers : null,
+      verhaal: null,
     };
   }
   return {
@@ -120,6 +155,7 @@ export function pasToe(vorig: PotjeRij | undefined, m: Melding, dag: string, toe
     oei: Math.min(vorig.oei + oei, 10_000),
     uitgespeeld: vorig.uitgespeeld ?? (m.soort === "einde" ? nu : null),
     punten: m.soort === "einde" ? m.punten : vorig.punten,
+    tellers: m.soort === "einde" ? m.tellers : vorig.tellers,
   };
 }
 
@@ -144,6 +180,13 @@ export function geheugenTelling(nu: () => Date = () => new Date()): TellingOpsla
     },
     async lees() {
       return { bezoeken: [...bezoeken.values()], potjes: [...potjes.values()] };
+    },
+    async potje(id) {
+      return potjes.get(id) ?? null;
+    },
+    async bewaarVerhaal(id, verhaal) {
+      const p = potjes.get(id);
+      if (p && p.verhaal === null) potjes.set(id, { ...p, verhaal });
     },
   };
 }
@@ -175,8 +218,12 @@ export interface Cijfers {
     spelers: { naam: string; potjes: number; uitgespeeld: number; beste: number | null; laatst: string }[];
     anoniem: { potjes: number; uitgespeeld: number; toestellen: number };
     perDag: { dag: string; potjes: number; uitgespeeld: number }[];
+    /** De verhaaltjes van Jarvis, nieuwste eerst (hoogstens MAX_VERHALEN). */
+    verhalen: { naam: string | null; punten: number | null; wanneer: string; tekst: string }[];
   };
 }
+
+const MAX_VERHALEN = 30;
 
 const nieuwsteEerst = <T extends { dag: string }>(a: T, b: T) => b.dag.localeCompare(a.dag);
 
@@ -240,6 +287,11 @@ export function berekenCijfers(bezoeken: readonly BezoekRij[], potjes: readonly 
       spelers: [...spelers.values()].sort((a, b) => b.potjes - a.potjes || b.laatst.localeCompare(a.laatst)),
       anoniem,
       perDag: [...potjesPerDag.values()].sort(nieuwsteEerst),
+      verhalen: potjes
+        .filter((p): p is PotjeRij & { verhaal: string } => !!p.verhaal)
+        .map((p) => ({ naam: p.bijnaam, punten: p.punten, wanneer: p.uitgespeeld ?? p.gestart, tekst: p.verhaal }))
+        .sort((a, b) => b.wanneer.localeCompare(a.wanneer))
+        .slice(0, MAX_VERHALEN),
     },
   };
 }

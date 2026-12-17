@@ -9,6 +9,8 @@ export interface SpelMelding {
   gehaald: number;
   niveau: number;
   punten?: number;
+  /** Enkel bij "einde": voor het verhaaltje van Jarvis. */
+  tellers?: { ballen: number; goud: number; harten: number; bonken: number };
 }
 
 /** Een UUID v4. crypto.randomUUID bestaat enkel op https; getRandomValues ook op http (lokaal over wifi). */
@@ -30,6 +32,31 @@ export function maakMelder(sleutel: string, bijnaam: () => string) {
       if (!verstuurd) void fetch(url, { method: "POST", body: tekst, keepalive: true }).catch(() => {});
     } catch {
       // Geen telling: niet erg.
+    }
+  };
+}
+
+/**
+ * Het eindverhaaltje van Jarvis, via de server van de kerstsite. Nooit een fout en nooit langer
+ * dan VERHAAL_TIMEOUT_MS: dan null, en de eindkaart blijft zoals ze is.
+ */
+export const VERHAAL_TIMEOUT_MS = 12_000;
+
+export function maakVerhaler(sleutel: string, haal: typeof fetch = (...a) => fetch(...a)) {
+  const url = `/k/${sleutel}/verhaal`;
+  return async (spel: string): Promise<string | null> => {
+    try {
+      const antwoord = await haal(url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ spel }),
+        signal: AbortSignal.timeout(VERHAAL_TIMEOUT_MS),
+      });
+      if (!antwoord.ok) return null;
+      const { verhaal } = (await antwoord.json()) as { verhaal?: unknown };
+      return typeof verhaal === "string" && verhaal.trim() ? verhaal.trim() : null;
+    } catch {
+      return null;
     }
   };
 }

@@ -113,8 +113,8 @@ const starterQuestions: Bilingual[] = [
     en: "What did Klaas build in Nidus?",
   },
   {
-    nl: "Is hij open voor nieuwe rollen?",
-    en: "Is he open to new roles?",
+    nl: "Hoe pakt Klaas een AI-traject aan?",
+    en: "How does Klaas approach an AI project?",
   },
   {
     nl: "Vat zijn ervaring samen.",
