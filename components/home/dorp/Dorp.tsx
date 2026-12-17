@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties, ReactNode, RefObject } from "react";
 import { OpDeVloer, Regio, Uitknip, Vloer } from "@/components/diorama/Kamer";
 import { r2, u } from "@/components/diorama/maat";
@@ -141,22 +142,32 @@ function Bureau() {
 }
 
 function Klaas() {
-  // eenvoudig papieren poppetje, geen portret
+  // Klaas in wol als papieren standee: zijn merkbeeld (het wollen medaillon,
+  // hoofd boven de rand) op een kartonnen voetje. Papier en wol samen.
   return (
-    <svg viewBox="0 0 30 64" style={svgVol}>
-      <rect x="9" y="40" width="5" height="22" fill="#2f3b55" />
-      <rect x="16" y="40" width="5" height="22" fill="#2f3b55" />
-      <rect x="7.5" y="60" width="7.5" height="4" rx="1.5" fill="#5a3a26" />
-      <rect x="15" y="60" width="7.5" height="4" rx="1.5" fill="#5a3a26" />
-      <path d="M5 26 Q5 20 11 19 H19 Q25 20 25 26 L26 44 H4 Z" fill={PALET.teal} {...lijn} strokeWidth="1.1" />
-      <circle cx="15" cy="11" r="8" fill="#f2cba8" {...lijn} strokeWidth="1" />
-      <path d="M7 10 Q7 2 15 2 Q23 2 23 10 Q20 6 15 6 Q10 6 7 10 Z" fill="#6b4a33" />
-      <circle cx="12" cy="11.5" r="1" fill={INKT} />
-      <circle cx="18" cy="11.5" r="1" fill={INKT} />
-      <path d="M12.5 14.5 Q15 16.5 17.5 14.5" fill="none" stroke="#7a3f33" strokeWidth="0.9" strokeLinecap="round" />
-      {/* potlood achter het oor */}
-      <path d="M21 4 L26 0" stroke={PALET.fluo} strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    <div style={{ position: "relative", width: "100%", height: "100%" }}>
+      <svg viewBox="0 0 24 40" style={{ ...svgVol, position: "absolute", inset: 0 }}>
+        {/* steun en voetje, karton */}
+        <path d="M12 22 V37" stroke="#b58a5c" strokeWidth="2.4" strokeLinecap="round" />
+        <path d="M5 38.4 H19" stroke="#8e6a45" strokeWidth="2.6" strokeLinecap="round" />
+      </svg>
+      <Image
+        src="/portret/klaas-wol.webp"
+        width={480}
+        height={559}
+        sizes="160px"
+        alt=""
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          width: "100%",
+          height: "auto",
+          // uitgeknipt uit karton: een witte snijrand, zoals de rest van het dorp
+          filter: "drop-shadow(0 0 1.2px #fbf6ec) drop-shadow(0 0 1.2px #fbf6ec) drop-shadow(0 0 1px #fbf6ec) drop-shadow(0 1px 1px rgb(10 30 40 / 0.25))",
+        }}
+      />
+    </div>
   );
 }
 
@@ -300,7 +311,7 @@ export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: Ref
           <Regio vaag={vaag("studio")}>
             <Uitknip x={6} z={-34} w={92} h={66} tik="studio"><Studio /></Uitknip>
             <Uitknip x={-4} z={34} w={70} h={39} tik="atelier"><Bureau /></Uitknip>
-            <Uitknip x={30} z={44} w={18} h={38} tik="klaas" beweging="hup"><Klaas /></Uitknip>
+            <Uitknip x={35} z={44} w={27} h={45} tik="klaas" beweging="hup"><Klaas /></Uitknip>
             <Uitknip x={-46} z={40} w={18} h={20}><Boeken /></Uitknip>
           </Regio>
 

@@ -78,13 +78,29 @@
   box-shadow: 0 8px 22px rgb(10 30 40 / 0.16);
 }
 
-.openButtonDot {
-  width: 10px;
-  height: 10px;
+/* Klaas in wol: de cirkel is het vak, het hoofd steekt erboven uit */
+.openButtonAvatar,
+.panelAvatar {
+  position: relative;
   flex-shrink: 0;
-  border-radius: 50%;
-  background-color: var(--accent, var(--cv-copper));
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, var(--cv-copper)) 18%, transparent);
+  width: 28px;
+  height: 28px;
+  margin-left: -8px;
+}
+
+.openButtonAvatar img,
+.panelAvatar img {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+}
+
+.panelAvatar {
+  width: 44px;
+  height: 44px;
+  margin: 6px 0 0;
 }
 
 /* ===== Paneel ===== */
@@ -134,6 +150,11 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+
+.panelKop {
+  flex: 1;
+  min-width: 0;
 }
 
 .panelStatus,
@@ -375,9 +396,19 @@
     letter-spacing: 0;
   }
 
-  .rootFloating .openButton .openButtonDot {
-    width: 14px;
-    height: 14px;
+  /* de knop is het wollen gezicht zelf: geen eigen rand of vulling, het
+     hoofd steekt boven de cirkel uit zoals in het logo */
+  .rootFloating .openButton {
+    border: none;
+    background: none;
+    box-shadow: none;
+  }
+
+  .rootFloating .openButton .openButtonAvatar {
+    width: 52px;
+    height: 52px;
+    margin: 0;
+    filter: drop-shadow(0 4px 8px rgb(10 30 40 / 0.22));
   }
 
   .rootFloating {
