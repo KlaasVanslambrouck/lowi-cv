@@ -24,8 +24,8 @@ describe("kerstKaartBeschikbaar (geen kapotte beelden)", () => {
 });
 
 describe("de kaartbeelden", () => {
-  it("kent enkel de vier beelden van de kaart", () => {
-    for (const naam of ["voorkant.webp", "voorkant.jpg", "binnen.webp", "binnen.jpg"]) expect(isKaartBeeld(naam), naam).toBe(true);
+  it("kent enkel de beelden van de kaart en de pop-up", () => {
+    for (const naam of ["voorkant.webp", "voorkant.jpg", "binnen.webp", "binnen.jpg", "wand.jpg", "vloer.webp", "gezin.png", "boom.webp"]) expect(isKaartBeeld(naam), naam).toBe(true);
     for (const naam of ["voorbeeld.jpg", "voorkant.png", "../voorkant.jpg", "wereld_v05.glb", "toString", "__proto__", ""]) {
       expect(isKaartBeeld(naam), naam).toBe(false);
     }

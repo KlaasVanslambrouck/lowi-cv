@@ -1,28 +1,51 @@
-/* De digitale kerstkaart: nachtblauw met de dichte kaart, crème als ze open is.
-   Kleuren uit het ontwerp (07_digitaal/Main.dc.html). Op een groter scherm blijft alles een
-   gecentreerde kolom van hoogstens 480 px. */
+/* De digitale kerstkaart, in de papieren taal van de kerstpagina (Aankondiging.module.css):
+   gekleurd tekenpapier met vezel, Fredoka (body, uit de kerstlayout) met Caveat als handschrift,
+   de fluo-markeerstift. Zoals de kerstpagina: de scène links en de tekst rechts op een breed
+   scherm, de scène boven en de tekst eronder op een gsm.
 
-/* Ook de achtergrond van de hele pagina (en het overscrollen op iOS) nachtblauw. */
-:global(html):has(.pagina),
-:global(body):has(.pagina) {
-  background: #14233f;
-}
+   De pop-up (maten in mm uit mockup_3d_v08, kaart 195 × 138 mm; 1 mm = var(--mm)):
+   - .kaart is de vloer (het onderste vel); de bovenrand is de vouw.
+   - .wand scharniert rond de vouw: dicht ligt hij op de vloer (rotateX -180°, de voorkant boven),
+     open staat hij rechtop (-90°).
+   - de figuren staan op hun trapje op 37 mm (gezin) en 24 mm (boom) van de vouw, en scharnieren
+     mee met de wand.
+   Geen filter, opacity of overflow op .kaart of .wand: dat maakt preserve-3d plat. */
 
 .pagina {
-  --nacht: #14233f;
-  --creme: #f6ede0;
-  --inkt: #2a211c;
-  --rood: #a63d2a;
-  --bruin: #5a4b40;
+  --fluo: 240 178 51;
+  --inkt: #2f2a38;
+  --geel: #f0b233;
+  --geel-donker: #b98419;
+  --b: min(calc(100vw - 32px), 420px);
+  --mm: calc(var(--b) / 195);
+  --duur: 1.4s;
+  --zacht: cubic-bezier(0.45, 0, 0.2, 1);
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: var(--nacht);
-  color: var(--inkt);
-  /* De letter (Fraunces) komt van de className van next/font op hetzelfde element. */
+  justify-content: center;
+  overflow-x: hidden;
+  color: #fbf6ec;
+  background:
+    radial-gradient(80% 55% at 50% 30%, #6f7fa8 0%, rgba(111, 127, 168, 0) 70%),
+    linear-gradient(180deg, #56658f 0%, #4b5882 100%);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+/* Papiervezel, zoals op de kerstpagina; enkel op de achtergrond, niet over de kaart. */
+.pagina::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .52 0 0 0 0 .5 0 0 0 -1.3 1.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
 }
 
 .pagina button,
@@ -30,274 +53,450 @@
   font-family: inherit;
 }
 
-@keyframes kaartIn {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.98);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.in {
-  animation: kaartIn 0.6s ease-out;
-}
-
-/* ---------- dicht ---------- */
-
-.dicht {
-  flex-grow: 1;
-  width: 100%;
-  max-width: 480px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 28px;
-  padding: 40px 20px;
-}
-
-.midden {
-  flex-grow: 1;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-}
-
-.post {
-  margin: 0;
-  font-size: 14px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #e9d9bf;
-}
-
-/* De kaart zelf: licht gekanteld, met diepte voor het openklappen. */
-.kaart {
-  position: relative;
-  width: min(100%, 350px);
-  aspect-ratio: 1560 / 1104;
-  transform: rotate(-2deg);
-  perspective: 1400px;
-  transition: transform 0.8s cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-
-.onder,
-.voorzijde,
-.achterzijde {
+.verborgen {
   position: absolute;
-  inset: 0;
-  border-radius: 6px;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
   overflow: hidden;
-}
-
-.onder {
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-  background: var(--creme);
-}
-
-.klep {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform-style: preserve-3d;
-  transition: transform 0.8s cubic-bezier(0.45, 0, 0.2, 1);
-}
-
-.voorzijde {
-  backface-visibility: hidden;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.15);
-}
-
-/* De achterkant van de voorkant: het papier aan de binnenzijde. */
-.achterzijde {
-  backface-visibility: hidden;
-  transform: rotateY(180deg);
-  background: linear-gradient(90deg, #e8dcc8, var(--creme) 40%);
-}
-
-.vlakBeeld {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Openklappen: de voorkant draait rond de vouw (links), de kaart komt recht. */
-.opent {
-  transform: rotate(0deg) scale(1.03);
-}
-
-.opent .klep {
-  transform: rotateY(-178deg);
-}
-
-.van {
-  margin: 0;
-  font-size: 22px;
-  line-height: 1.35;
-  text-align: center;
-  color: var(--creme);
-  font-style: italic;
-  font-weight: 700;
-  max-width: 22ch;
-}
-
-.openKnop {
-  font-size: 18px;
-  font-weight: 600;
-  background: #f2b544;
-  color: #2b1a05;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
   border: 0;
-  border-radius: 999px;
-  padding: 16px 28px;
-  min-height: 56px;
-  width: 100%;
-  cursor: pointer;
-  box-shadow: 0 0 28px rgba(242, 181, 68, 0.45);
-  transition: transform 160ms ease, box-shadow 160ms ease;
 }
 
-.openKnop:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 36px rgba(242, 181, 68, 0.6);
-}
+/* ---------- opbouw ---------- */
 
-/* ---------- open ---------- */
-
-.binnen {
-  flex-grow: 1;
+.opbouw {
   width: 100%;
-  max-width: 480px;
   display: flex;
   flex-direction: column;
-  background: var(--creme);
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px 32px;
+  text-align: center;
 }
 
-.binnenBeeld {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.tekst {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 28px 24px;
-}
-
-.tekst p {
-  margin: 0;
-  font-size: 18px;
-  line-height: 1.45;
+/* De tekst ligt altijd boven de scène, ook als je de kaart ronddraait. */
+.titel,
+.rest {
+  position: relative;
+  z-index: 1;
 }
 
 .titel {
   margin: 0;
-  font-size: 34px;
+  font-size: clamp(1.9rem, 8.6vw, 2.5rem);
   line-height: 1.1;
-  font-style: italic;
-  font-weight: 700;
-  color: var(--rood);
+  font-weight: 600;
+  text-wrap: balance;
+  color: #fffaf0;
+  text-shadow: 0 2px 0 rgba(30, 36, 70, 0.25);
 }
 
 .titel:focus {
   outline: none;
 }
 
-.tekst .namen {
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--bruin);
+/* De markeerstift van het schetsboek, zoals "iets mooois" op de kerstpagina. */
+.fluo {
+  color: var(--inkt);
+  text-shadow: none;
+  padding: 0 6px;
+  margin: 0 -2px;
+  white-space: nowrap;
+  border-radius: 0.4em 0.15em 0.5em 0.2em;
+  background-image: linear-gradient(
+    100deg,
+    rgb(var(--fluo) / 0) 0,
+    rgb(var(--fluo) / 0.95) 2.5%,
+    rgb(var(--fluo) / 0.82) 60%,
+    rgb(var(--fluo) / 0.92) 97%,
+    rgb(var(--fluo) / 0) 100%
+  );
+  background-repeat: no-repeat;
+  background-position: 0 62%;
+  background-size: 100% 92%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: veeg 650ms cubic-bezier(0.65, 0, 0.35, 1) 400ms both;
 }
 
-.vul {
-  flex-grow: 1;
-  min-height: 8px;
+@keyframes veeg {
+  from {
+    background-size: 0% 92%;
+  }
 }
 
-.verder {
+.rest {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.rest p {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: #eee7da;
+  text-wrap: pretty;
+}
+
+/* Handschrift, zoals de ondertekening op de kerstpagina. */
+.rest .van,
+.rest .namen {
+  font-family: var(--font-hand), cursive;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  color: #fff1d6;
+  transform: rotate(-2deg);
+}
+
+.rest .van {
+  max-width: 20ch;
+}
+
+/* De tekst wisselt: de oude gaat weg tijdens het openvouwen, de nieuwe komt op. */
+.weg {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.tekstIn {
+  animation: tekstIn 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes tekstIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Eén soort knop, zoals de kerstwensen: rond, op een dikke rand. Geel op het blauw. */
+.knop {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  font-size: 18px;
-  font-weight: 600;
-  text-decoration: none;
-  background: #1f5c3a;
-  color: #fff;
-  border-radius: 999px;
-  padding: 16px 24px;
+  width: 100%;
   min-height: 56px;
-  transition: background 160ms ease;
+  margin-top: 4px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--inkt);
+  background: var(--geel);
+  box-shadow: 0 4px 0 var(--geel-donker);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 
-.verder:hover {
-  background: #184a2e;
+.knop:hover {
+  transform: translateY(-1px);
+}
+
+.knop:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--geel-donker);
+}
+
+.knop:focus-visible,
+.dichtdoen:focus-visible {
+  outline: 2px solid #fff1d6;
+  outline-offset: 4px;
 }
 
 .dichtdoen {
-  align-self: center;
-  font-size: 15px;
-  background: transparent;
-  color: var(--bruin);
-  border: 0;
   min-height: 44px;
+  margin-top: -4px;
   padding: 0 12px;
+  border: 0;
+  font-size: 0.95rem;
+  color: #e9dfcd;
+  background: transparent;
   cursor: pointer;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
 }
 
-.openKnop:focus-visible,
-.verder:focus-visible,
-.dichtdoen:focus-visible {
-  outline: 3px solid #f2b544;
-  outline-offset: 3px;
+.dichtdoen:hover {
+  color: #fffaf0;
 }
 
-.dichtdoen:focus-visible {
-  outline-color: var(--rood);
+/* ---------- de pop-up ---------- */
+
+/* Het podium (Orbit): de vaste plek van de kaart, dicht en open even groot, zodat er niets
+   verspringt. Hoog genoeg voor de rechtopstaande wand. */
+.podium {
+  position: relative;
+  width: var(--b);
+  height: calc(var(--mm) * 212);
+  perspective: 2200px;
+  perspective-origin: 50% 35%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-/* ---------- groter scherm: een kaart in het midden ---------- */
+.kaart {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--mm) * 195);
+  height: calc(var(--mm) * 138);
+  margin: calc(var(--mm) * -69) 0 0 calc(var(--mm) * -97.5);
+  transform-style: preserve-3d;
+  cursor: pointer;
+  /* Dicht: plat, van bovenaf, licht gekanteld. Dezelfde functies als open, zodat het vloeiend gaat. */
+  transform: translateY(0) rotateX(0deg) rotateZ(-2deg);
+  transition: transform var(--duur) var(--zacht);
+}
 
-@media (min-width: 560px) {
-  .dicht {
+@media (hover: hover) {
+  .pagina:not(.isOpen) .kaart:hover {
+    transform: translateY(-4px) rotateX(6deg) rotateZ(-1deg);
+    transition-duration: 300ms;
+  }
+}
+
+/* Open: de kaart kantelt naar je toe (je kijkt schuin van voren) en zakt wat, zodat de wand in
+   het podium past. Daarna draait Orbit hem rond zijn midden, zoals een kaart op tafel. */
+.isOpen .kaart {
+  cursor: grab;
+  transform: translateY(calc(var(--mm) * 56)) rotateX(54deg) rotateZ(calc(var(--draai, 0deg) * 0.6));
+}
+
+.isOpen .podium:global(.sleept) .kaart {
+  cursor: grabbing;
+  transition: none;
+}
+
+.vloer {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: #efe6d6;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 18px 34px -12px rgba(20, 25, 55, 0.65);
+}
+
+/* De schaduw van de wand op de vloer, aan de vouw. */
+.vloer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, rgba(25, 15, 10, 0.4), rgba(25, 15, 10, 0) 30%);
+  transition: opacity var(--duur) var(--zacht);
+}
+
+.isOpen .vloer::after {
+  opacity: 1;
+}
+
+.vlak,
+.knip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  -webkit-user-drag: none;
+}
+
+.vlak {
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+/* Schaduwen van de figuren op de vloer, achter het trapje. */
+.schaduw {
+  position: absolute;
+  height: calc(var(--mm) * 12);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(20, 12, 8, 0.45), rgba(20, 12, 8, 0));
+  opacity: 0;
+  transition: opacity var(--duur) var(--zacht);
+}
+
+.isOpen .schaduw {
+  opacity: 1;
+}
+
+.schaduwGezin {
+  left: calc(var(--mm) * 8);
+  width: calc(var(--mm) * 58);
+  top: calc(var(--mm) * 27);
+}
+
+.schaduwBoom {
+  left: calc(var(--mm) * 138);
+  width: calc(var(--mm) * 52);
+  top: calc(var(--mm) * 15);
+}
+
+/* Een knipfiguur: onderrand op het trapje, scharniert mee met de wand. */
+.figuur {
+  position: absolute;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(2px) rotateX(-180deg);
+  transition: transform var(--duur) var(--zacht) 80ms;
+}
+
+.isOpen .figuur {
+  transform: translateZ(2px) rotateX(-90deg);
+}
+
+.gezin {
+  left: calc(var(--mm) * 4.86);
+  top: calc(var(--mm) * -61.3);
+  width: calc(var(--mm) * 63.28);
+  height: calc(var(--mm) * 98.3);
+}
+
+.boom {
+  left: calc(var(--mm) * 134.36);
+  top: calc(var(--mm) * -67.61);
+  width: calc(var(--mm) * 59.29);
+  height: calc(var(--mm) * 91.61);
+}
+
+.figuurVoor,
+.figuurAchter {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* De achterkant: wit papier in de vorm van de figuur. */
+.figuurAchter {
+  transform: rotateY(180deg);
+  background: linear-gradient(180deg, #f4eee3, #e3d9c8);
+  mask-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+  -webkit-mask-repeat: no-repeat;
+}
+
+.knip {
+  object-fit: contain;
+  filter: drop-shadow(0 1px 1px rgba(40, 25, 15, 0.35));
+}
+
+/* De achterwand: boven de vouw, scharniert rond zijn onderrand. */
+.wand {
+  position: absolute;
+  left: 0;
+  top: calc(var(--mm) * -138);
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  transform: translateZ(4px) rotateX(-180deg);
+  transition: transform var(--duur) var(--zacht);
+}
+
+.isOpen .wand {
+  transform: translateZ(4px) rotateX(-90deg);
+}
+
+.wandBinnen,
+.wandBuiten {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: #efe6d6;
+}
+
+/* De voorkant van de kaart is de buitenkant van de wand: dicht ligt hij boven. */
+.wandBuiten {
+  transform: rotateX(180deg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+/* ---------- breed scherm: scène links, tekst rechts (zoals de kerstpagina) ---------- */
+
+@media (min-width: 960px) and (min-height: 600px) {
+  .pagina {
+    --b: min(600px, 46vw, calc((100dvh - 64px) * 0.97));
+  }
+
+  .opbouw {
+    max-width: 1200px;
+    display: grid;
+    grid-template-columns: var(--b) minmax(0, 400px);
+    grid-template-rows: 1fr 1fr;
+    grid-template-areas:
+      "podium titel"
+      "podium rest";
     justify-content: center;
+    column-gap: 64px;
+    row-gap: 18px;
+    text-align: left;
   }
 
-  .midden {
-    flex-grow: 0;
+  .titel {
+    grid-area: titel;
+    align-self: end;
+    font-size: 3rem;
   }
 
-  .kaart {
-    width: 440px;
+  .podium {
+    grid-area: podium;
+    align-self: center;
   }
 
-  .binnen {
-    flex-grow: 0;
-    margin: 40px 0;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  .rest {
+    grid-area: rest;
+    align-self: start;
+    align-items: flex-start;
+  }
+
+  .rest p {
+    font-size: 1.15rem;
+  }
+
+  .rest .van,
+  .rest .namen {
+    font-size: 2rem;
+    transform-origin: left center;
+  }
+
+  .knop {
+    width: auto;
+    min-width: 260px;
+  }
+
+  .dichtdoen {
+    margin-left: -12px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .in {
+  .fluo,
+  .tekstIn {
     animation: none;
   }
 
   .kaart,
-  .klep,
-  .openKnop {
+  .figuur,
+  .wand,
+  .vloer::after,
+  .schaduw,
+  .weg,
+  .knop {
     transition: none;
   }
 }
