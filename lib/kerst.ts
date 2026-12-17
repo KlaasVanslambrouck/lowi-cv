@@ -29,6 +29,38 @@ export function kerstLogPath(pathname: string): string | null {
   return pathname.replace(/\/$/, "") === path ? path : null;
 }
 
+/** Het pad van de digitale kerstkaart (wat Klaas deelt), of null zonder geldige code. */
+export function kerstKaartPath(): string | null {
+  const path = kerstPath();
+  return path ? `${path}/kaart` : null;
+}
+
+/** Zoals kerstLogPath, maar voor de digitale kaart: enkel exact /kerst/<code>/kaart. */
+export function kerstKaartLogPath(pathname: string): string | null {
+  const path = kerstKaartPath();
+  if (!path) return null;
+  return pathname.replace(/\/$/, "") === path ? path : null;
+}
+
+/** Waar de linkvoorbeelden (WhatsApp, Slack …) voor de kerstpagina en de kaart terechtkomen. */
+export const VOORBEELD_SEGMENT = "voorbeeld";
+
+/**
+ * Wat een linkvoorbeeld (WhatsApp, Slack, iMessage …) op dit pad mag zien:
+ * - "pagina": de kerstpagina of de kaart. De proxy toont dan enkel de lege voorbeeldpagina,
+ *   met titel, beschrijving en og:image, zonder namen, film of spel.
+ * - "beeld": het voorbeeldkaartje zelf (opengraph-image).
+ * - null: niets (404), zoals voor elke andere bot.
+ */
+export function linkvoorbeeldDoel(pathname: string): "pagina" | "beeld" | null {
+  const path = kerstPath();
+  if (!path) return null;
+  const pad = pathname.replace(/\/$/, "");
+  if (pad === path || pad === `${path}/kaart`) return "pagina";
+  if (pad.startsWith(`${path}/opengraph-image`) && !pad.slice(path.length + 1).includes("/")) return "beeld";
+  return null;
+}
+
 /** Ondertekening onderaan de pagina; uit de env, zodat er geen namen in git staan. */
 export function kerstOndertekening(): string | null {
   const tekst = process.env.KERST_ONDERTEKENING?.trim();

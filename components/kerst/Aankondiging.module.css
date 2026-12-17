@@ -252,6 +252,33 @@
   from { clip-path: inset(-20% 104% -20% -4%); }
 }
 
+/* De digitale kaart (de link die gedeeld wordt): klein, in handschrift, na de ondertekening. */
+.naarKaart {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 0 10px;
+  font-family: var(--font-hand), cursive;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #fff1d6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  animation: prik 520ms cubic-bezier(0.2, 0.9, 0.25, 1.2) 3600ms both;
+  --kanteling: -1.5deg;
+}
+
+.naarKaart:hover {
+  color: #f6c453;
+}
+
+.naarKaart:focus-visible {
+  outline: 2px solid #f6c453;
+  outline-offset: 3px;
+}
+
 /* ---------- groter scherm: kamer links, tekst rechts ---------- */
 
 @media (min-width: 960px) and (min-height: 600px) {
@@ -312,7 +339,8 @@
   .kaart,
   .fluo,
   .blok,
-  .ondertekening {
+  .ondertekening,
+  .naarKaart {
     animation: none;
   }
 }

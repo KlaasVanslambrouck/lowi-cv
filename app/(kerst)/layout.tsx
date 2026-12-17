@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Fredoka } from "next/font/google";
+import { KAART_DEELTEKST } from "@/lib/kerstKaart";
 import { SITE_URL } from "@/lib/site";
 import "./kerst.css";
 
@@ -31,10 +32,16 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+// Wat WhatsApp, Slack en iMessage tonen bij de link naar de kerstpagina of de digitale kaart (via
+// de lege voorbeeldpagina, proxy.ts). Het beeld komt uit kerst/[code]/opengraph-image.tsx. Hier in
+// de layout en niet per pagina: een openGraph-object op een pagina vervangt dat van de layout en
+// laat zo ook het og:image vallen. Geen namen.
+const { titel, beschrijving } = KAART_DEELTEKST;
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Kerst 2026",
-  description: "Hier komt iets moois.",
+  title: titel,
+  description: beschrijving,
   // Ook als header (X-Robots-Tag in next.config.ts), voor wie de HTML niet leest.
   robots: {
     index: false,
@@ -49,11 +56,11 @@ export const metadata: Metadata = {
   // hreflang, niets van de portfolio-metadata.
   openGraph: {
     type: "website",
-    title: "Kerst 2026",
-    description: "Hier komt iets moois.",
+    title: titel,
+    description: beschrijving,
     locale: "nl_BE",
   },
-  twitter: { card: "summary_large_image", title: "Kerst 2026" },
+  twitter: { card: "summary_large_image", title: titel, description: beschrijving },
   // Geen telefoonnummers of adressen automatisch linken op iOS.
   formatDetection: { telephone: false, address: false, email: false },
 };

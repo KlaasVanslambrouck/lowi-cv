@@ -17,9 +17,11 @@ interface AankondigingProps {
   spel: string | null;
   /** Pad naar de film (/kerst/<code>/film), of null zolang de film hier niet ingesteld is. */
   film: string | null;
+  /** Pad naar de digitale kaart (/kerst/<code>/kaart), of null zolang die hier niet ingesteld is. */
+  kaart: string | null;
 }
 
-export default function Aankondiging({ ondertekening, spel, film }: AankondigingProps) {
+export default function Aankondiging({ ondertekening, spel, film, kaart }: AankondigingProps) {
   return (
     <main className={styles.scene}>
       <Dekblad />
@@ -84,6 +86,12 @@ export default function Aankondiging({ ondertekening, spel, film }: Aankondiging
 
           {ondertekening ? (
             <p className={styles.ondertekening}>{ondertekening}</p>
+          ) : null}
+
+          {kaart ? (
+            <a href={kaart} className={styles.naarKaart}>
+              <span aria-hidden="true">{"✉\u00a0"}</span>bekijk de kaart
+            </a>
           ) : null}
         </article>
       </div>

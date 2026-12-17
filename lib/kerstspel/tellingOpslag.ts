@@ -2,7 +2,8 @@ import "server-only";
 
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/server";
 import { lokaleMap } from "./lokaleAssets";
-import { type BezoekRij, type FilmRij, type FilmSoort, geheugenTelling, maakToestelVan, type PotjeRij, type TellingOpslag } from "./telling";
+import type { KaartSoort } from "@/lib/kerstKaart";
+import { type BezoekRij, type FilmRij, type FilmSoort, geheugenTelling, type KaartRij, maakToestelVan, type PotjeRij, type TellingOpslag } from "./telling";
 
 // Waar de telling staat:
 // - Supabase (kerst_bezoeken, kerstspel_potjes, kerst_filmkijkers, via de functies uit de
@@ -54,8 +55,12 @@ function supabaseTelling(): TellingOpslag {
       const { error } = await db.rpc("kerst_tel_film", { p_dag: dag, p_toestel: toestel, p_soort: soort });
       if (error) throw error;
     },
+    async telKaart(dag, toestel, soort) {
+      const { error } = await db.rpc("kerst_tel_kaart", { p_dag: dag, p_toestel: toestel, p_soort: soort });
+      if (error) throw error;
+    },
     async lees() {
-      const [bezoeken, potjes, film] = await Promise.all([
+      const [bezoeken, potjes, film, kaart] = await Promise.all([
         alles<BezoekRij>((van, tot) => db.from("kerst_bezoeken").select("dag, toestel, keren").order("dag").order("toestel").range(van, tot)),
         alles<PotjeRij>((van, tot) =>
           db
@@ -70,8 +75,12 @@ function supabaseTelling(): TellingOpslag {
         alles<FilmRij>((van, tot) =>
           db.from("kerst_filmkijkers").select("dag, toestel, gestart, uitgekeken").order("dag").order("toestel").range(van, tot),
         ).catch(() => []),
+        // Idem voor de migratie kerst_kaart.
+        alles<KaartRij>((van, tot) =>
+          db.from("kerst_kaartlezers").select("dag, toestel, bekeken, geopend").order("dag").order("toestel").range(van, tot),
+        ).catch(() => []),
       ]);
-      return { bezoeken, potjes, film };
+      return { bezoeken, potjes, film, kaart };
     },
     async potje(id) {
       const { data, error } = await db.from("kerstspel_potjes").select(POTJE_KOLOMMEN).eq("id", id).maybeSingle();
@@ -109,6 +118,18 @@ export async function telFilm(kenmerkTekst: string, soort: FilmSoort, nu: number
   try {
     const { dag, toestel } = await toestelVan(nu, kenmerkTekst);
     await opslag.telFilm(dag, toestel, soort);
+  } catch {
+    console.warn("Kerstteller niet beschikbaar");
+  }
+}
+
+/** Telt een bezoek aan de digitale kaart of een tik op "Open de kaart". Faalt stil. */
+export async function telKaart(kenmerkTekst: string, soort: KaartSoort, nu: number = Date.now()): Promise<void> {
+  const opslag = tellingOpslag();
+  if (!opslag) return;
+  try {
+    const { dag, toestel } = await toestelVan(nu, kenmerkTekst);
+    await opslag.telKaart(dag, toestel, soort);
   } catch {
     console.warn("Kerstteller niet beschikbaar");
   }
