@@ -29,7 +29,7 @@
 }
 
 /* het huis staat rechts van de kaartjes */
-.podiumPlek > * {
+.podiumPlek > :first-child {
   position: absolute;
   inset: 0 0 0 30%;
   width: 70%;
@@ -228,7 +228,7 @@
     padding-inline: 48px;
   }
 
-  .podiumPlek > * {
+  .podiumPlek > :first-child {
     inset: 0 0 0 22%;
     width: 78%;
   }
@@ -236,7 +236,7 @@
 
 /* Mobiel: het huis vult het scherm, de kaartjes schuiven er onderaan over. */
 @media (max-width: 760px) {
-  .podiumPlek > * {
+  .podiumPlek > :first-child {
     inset: 0;
     width: 100%;
   }
@@ -258,4 +258,53 @@
   .kaart {
     padding: 22px 20px 24px;
   }
+}
+
+/* ---------- knop: beweging aan/uit (BewegingKnop) ---------- */
+
+.bewegingKnop {
+  position: absolute;
+  top: 14px;
+  right: max(16px, calc((100% - 1248px) / 2));
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.bewegingKnop svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+.bewegingKnop:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.bewegingKnop:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.bewegingStand {
+  color: var(--accent);
+}
+
+.bewegingKnop:hover .bewegingStand {
+  color: inherit;
 }

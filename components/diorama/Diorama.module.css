@@ -166,6 +166,16 @@
 
 /* ---------- rustige weergave: eindstand ---------- */
 
+/* Beweging uit: de knop (hooks/useBeweging) of de systeeminstelling. */
+:global(html[data-beweging="uit"]) .recht,
+:global(html[data-beweging="uit"]) .licht {
+  animation: none !important;
+}
+
+:global(html[data-beweging="uit"]) .ruimtetekst {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .recht,
   .licht {
