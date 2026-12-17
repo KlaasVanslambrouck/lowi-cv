@@ -161,15 +161,14 @@ export function pageLanguageLinks(page: PageLocation): PageLanguageLinks {
 
 // Heeft dit NL-basispad een Engelse versie? Bron: PUBLIC_ROUTES.localized;
 // bedoeld voor de sitemap. De taalknop leest de vertaling per pagina uit
-// pageLanguageLinks. NL-only routes (/cases/*, /beheer/*) → false.
+// pageLanguageLinks. NL-only routes (/beheer/*) → false.
 export function isLocalizedPath(basePath: string): boolean {
   return PUBLIC_ROUTES.some(
     (route) => route.localized && route.path === basePath,
   );
 }
 
-// Publieke, indexeerbare routes. /cases/* staat bewust niet in deze lijst
-// (noindex); /beheer en /api zijn intern.
+// Publieke, indexeerbare routes. /beheer en /api zijn intern.
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   {
     path: "/",
@@ -190,6 +189,22 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     changeFrequency: "monthly",
     priority: 0.8,
     lastModified: "2026-09-16",
+    localized: true,
+  },
+  // De log (content/logPosts.ts). Paden uitgeschreven, zoals de rest van
+  // deze lijst; lib/localizedPages.test.ts houdt ze gelijk aan LOG_POSTS.
+  {
+    path: "/log/tweede-corrector",
+    changeFrequency: "yearly",
+    priority: 0.6,
+    lastModified: "2026-12-17",
+    localized: true,
+  },
+  {
+    path: "/log/agents-in-het-lab",
+    changeFrequency: "yearly",
+    priority: 0.6,
+    lastModified: "2026-12-17",
     localized: true,
   },
   {

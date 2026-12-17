@@ -33,7 +33,8 @@
   font-family: var(--cv-font-mono);
   font-size: 0.74rem;
   letter-spacing: 0.05em;
-  color: var(--cv-muted);
+  /* 4,5:1 bij deze kleine letter (review 17/12) */
+  color: var(--cv-text);
   transition:
     color 160ms ease,
     background-color 160ms ease;
@@ -45,7 +46,9 @@
 
 .deviceActive {
   color: var(--cv-bg);
-  background-color: var(--cv-copper);
+  /* een tikje naar de tekstkleur: in licht donkerder, in donker lichter,
+     zodat het label in beide thema's 4,5:1 haalt (review 17/12) */
+  background-color: color-mix(in srgb, var(--cv-copper) 86%, var(--cv-text));
 }
 
 .nidusFrame {
@@ -53,6 +56,10 @@
   --nidus-cream: #faf7f2;
   --nidus-sage: #5a7358;
   --nidus-amber: #c4820a;
+  /* tekstvarianten met 4,5:1 op crème (review 17/12) */
+  --nidus-amber-tekst: #8f5d07;
+  --nidus-sage-tekst: #465c44;
+  --nidus-terra-tekst: #9c4a2b;
   --nidus-terra: #b85c38;
   --nidus-parchment: #ddd5c8;
   --nidus-ink: #1c1914;
@@ -61,7 +68,7 @@
   --nidus-font-mono: var(--font-dm-mono), ui-monospace, monospace;
 
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--nidus-ink) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--nidus-ink) 72%, transparent);
   border-radius: 18px;
   color: var(--nidus-ink);
   background: var(--nidus-linen);
@@ -140,7 +147,7 @@
   font-size: 0.82rem;
   font-weight: 500;
   letter-spacing: 0.2em;
-  color: var(--nidus-terra);
+  color: var(--nidus-terra-tekst);
 }
 
 .sidebarBrand span {
@@ -174,7 +181,7 @@
   font-size: 0.78rem;
   line-height: 1.2;
   text-align: left;
-  color: color-mix(in srgb, var(--nidus-ink) 70%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .sidebarItem > span,
@@ -191,14 +198,39 @@
 
 .sidebarItemActive {
   border-left-color: var(--nidus-sage);
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
   background: color-mix(in srgb, var(--nidus-sage) 9%, transparent);
 }
 
 .sidebarItemDisabled {
-  opacity: 0.45;
+  cursor: default;
+  /* echt grijs: niet in de reconstructie (aria-disabled, geen contrasteis) */
+  color: color-mix(in srgb, var(--nidus-ink) 38%, transparent);
   cursor: not-allowed;
   user-select: none;
+}
+
+.sidebarUitleg {
+  margin-top: auto;
+  padding: 1rem 0.65rem 0;
+  border-top: 1px solid var(--nidus-parchment);
+  font-family: var(--nidus-font-sans);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+}
+
+/* donker thema: de mockup blijft licht (het is een echte app), maar gedempt,
+   zodat ze geen felle rechthoek in de nacht wordt (review 17/12) */
+:global(html[data-cv-theme="dark"]) .nidusFrame,
+:global(html:not([data-cv-theme])) .nidusFrame {
+  filter: brightness(0.86) saturate(0.92);
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .nidusFrame {
+    filter: none;
+  }
 }
 
 .sidebarFooter {
@@ -207,7 +239,7 @@
   border-top: 1px solid var(--nidus-parchment);
   font-family: var(--nidus-font-mono);
   font-size: 0.68rem;
-  color: color-mix(in srgb, var(--nidus-ink) 52%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .contentPane {
@@ -228,7 +260,7 @@
   font-size: 0.7rem;
   font-weight: 500;
   letter-spacing: 0.18em;
-  color: var(--nidus-terra);
+  color: var(--nidus-terra-tekst);
 }
 
 .screenTitle {
@@ -256,7 +288,7 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nidus-ink) 53%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .dashboardGreeting {
@@ -270,7 +302,7 @@
 .dashboardGreeting span {
   font-family: var(--nidus-font-serif);
   font-style: italic;
-  color: var(--nidus-terra);
+  color: var(--nidus-terra-tekst);
 }
 
 .aiInsightCard,
@@ -298,7 +330,7 @@
 }
 
 .aiInsightIcon {
-  color: var(--nidus-terra);
+  color: var(--nidus-terra-tekst);
 }
 
 .aiInsightText {
@@ -332,7 +364,7 @@
 
 .weekReportIcon {
   padding-top: 0.08rem;
-  color: var(--nidus-amber);
+  color: var(--nidus-amber-tekst);
 }
 
 .weekReportMain {
@@ -355,7 +387,7 @@
   font-family: var(--nidus-font-serif);
   font-size: 1.05rem;
   font-weight: 600;
-  color: var(--nidus-terra);
+  color: var(--nidus-terra-tekst);
 }
 
 .weekReportChange,
@@ -367,11 +399,11 @@
 }
 
 .weekReportChange {
-  color: color-mix(in srgb, var(--nidus-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .weekReportDetail {
-  color: var(--nidus-amber);
+  color: var(--nidus-amber-tekst);
 }
 
 .dashboardMiniGrid {
@@ -409,7 +441,7 @@
 .weatherTomorrow {
   font-family: var(--nidus-font-mono);
   font-size: 0.64rem;
-  color: color-mix(in srgb, var(--nidus-ink) 56%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .weatherTomorrow {
@@ -444,7 +476,7 @@
 .agendaList time {
   font-family: var(--nidus-font-mono);
   font-size: 0.64rem;
-  color: var(--nidus-terra);
+  color: var(--nidus-terra-tekst);
 }
 
 .healthCard {
@@ -489,7 +521,7 @@
 }
 
 .healthMetricHeading span {
-  color: color-mix(in srgb, var(--nidus-ink) 62%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .healthMetricHeading strong {
@@ -651,7 +683,7 @@
 
 .energyTip > span {
   font-size: 0.8rem;
-  color: var(--nidus-amber);
+  color: var(--nidus-amber-tekst);
 }
 
 .energyStats {
@@ -684,7 +716,7 @@
   flex: 0 0 auto;
   font-family: var(--nidus-font-mono);
   font-size: 0.58rem;
-  color: color-mix(in srgb, var(--nidus-ink) 56%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .energyMainGrid {
@@ -710,9 +742,7 @@
   padding: 1.1rem;
 }
 
-.energyCardHeader h4,
-.energyPeakHeading h4,
-.energyMeterCard h4 {
+.mockKop {
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -722,12 +752,12 @@
   color: var(--nidus-ink);
 }
 
-.energyCardHeader p {
+.energyCardHeader p:not(.mockKop) {
   margin-top: 0.2rem;
   font-family: var(--nidus-font-mono);
   font-size: 0.6rem;
   line-height: 1.45;
-  color: color-mix(in srgb, var(--nidus-ink) 50%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .energyChart {
@@ -744,12 +774,12 @@
 }
 
 .chartGrid line:nth-child(2) {
-  stroke: color-mix(in srgb, var(--nidus-ink) 32%, transparent);
+  stroke: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
   stroke-dasharray: 2 4;
 }
 
 .chartLabels text {
-  fill: color-mix(in srgb, var(--nidus-ink) 48%, transparent);
+  fill: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
   font-family: var(--nidus-font-mono);
   font-size: 10px;
 }
@@ -790,7 +820,7 @@
   min-width: 0;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--nidus-parchment);
-  color: color-mix(in srgb, var(--nidus-ink) 66%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
   background: var(--nidus-linen);
 }
 
@@ -825,7 +855,7 @@
   margin-top: 0.25rem;
   font-family: var(--nidus-font-mono);
   font-size: 0.6rem;
-  color: color-mix(in srgb, var(--nidus-ink) 50%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .energyPeakScale {
@@ -869,7 +899,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.55rem;
   letter-spacing: 0.08em;
-  color: color-mix(in srgb, var(--nidus-ink) 50%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .energyPeakValues strong {
@@ -909,7 +939,7 @@
 .energyMeterValue span {
   font-family: var(--nidus-font-mono);
   font-size: 0.65rem;
-  color: color-mix(in srgb, var(--nidus-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .widgetGrid {
@@ -944,7 +974,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nidus-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .widgetValue {
@@ -1139,7 +1169,7 @@
   border-radius: 12px;
   font-family: var(--nidus-font-mono);
   font-size: 0.62rem;
-  color: color-mix(in srgb, var(--nidus-ink) 55%, transparent);
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
 }
 
 .mobileTab > span,
@@ -1225,7 +1255,30 @@
     font-size: 0.72rem;
   }
 
-  .sidebarFooter {
+  .sidebarUitleg {
+  margin-top: auto;
+  padding: 1rem 0.65rem 0;
+  border-top: 1px solid var(--nidus-parchment);
+  font-family: var(--nidus-font-sans);
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+}
+
+/* donker thema: de mockup blijft licht (het is een echte app), maar gedempt,
+   zodat ze geen felle rechthoek in de nacht wordt (review 17/12) */
+:global(html[data-cv-theme="dark"]) .nidusFrame,
+:global(html:not([data-cv-theme])) .nidusFrame {
+  filter: brightness(0.86) saturate(0.92);
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .nidusFrame {
+    filter: none;
+  }
+}
+
+.sidebarFooter {
     padding-inline: 0.4rem;
     font-size: 0.58rem;
   }

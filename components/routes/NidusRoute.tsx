@@ -3,19 +3,11 @@ import PortfolioDesign from "@/components/PortfolioDesign";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import SketchSection from "@/components/SketchSection";
-import NidusArchitecture from "@/components/nidus/NidusArchitecture";
 import NidusDecisionLog from "@/components/nidus/NidusDecisionLog";
-import NidusIntro from "@/components/nidus/NidusIntro";
+import NidusHuisScene from "@/components/nidus/huis/NidusHuisScene";
 import NidusMockups from "@/components/nidus/NidusMockups";
-import NidusPlaceholder from "@/components/nidus/NidusPlaceholder";
-import {
-  NidusArchitectureLegend,
-  NidusEmbedNote,
-} from "@/components/nidus/NidusSectionAsides";
-import {
-  NIDUS_LAYER_EYEBROW,
-  nidusRedesignCopy,
-} from "@/components/nidus/nidusRedesignCopy";
+import NidusSlot from "@/components/nidus/NidusSlot";
+import { nidusRedesignCopy } from "@/components/nidus/nidusRedesignCopy";
 import JarvisAsk from "@/components/jarvis/JarvisAsk";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { placeholderContent } from "@/content/placeholderContent";
@@ -43,7 +35,7 @@ const nidusStatus = placeholderContent.lowi.projects.find(
 // Server component: de content is statisch, vertaling gebeurt in de
 // (client) sectiecomponenten die m.b.v. useLanguage() vertalen.
 // Volgorde volgens het redesign: intro → interface → architectuur →
-// beslissingen → code. De sectie-id's (ankers en analytics) blijven gelijk.
+// beslissingen → slot met contact. De sectie-id's (ankers en analytics) blijven gelijk.
 export default function NidusRoute({ language }: NidusRouteProps) {
   const content = nidusCaseStudy;
   const { alternatePath } = pageLanguageLinks(nidusPage(language));
@@ -55,20 +47,16 @@ export default function NidusRoute({ language }: NidusRouteProps) {
         <ThemeProvider>
           <SessionInsightProvider>
             <PortfolioDesign className={styles.page}>
-              <SiteHeader labels={placeholderContent.uiLabels} current="nidus" />
+              <SiteHeader labels={placeholderContent.uiLabels} current="nidus" showBeweging />
 
-              <main>
-                <NidusIntro
-                  content={content.intro}
-                  sectionTitles={content.sectionTitles}
-                  status={nidusStatus}
-                />
+              <main id="inhoud" tabIndex={-1}>
+                {/* feat/diorama-paginas: intro + architectuur als één scène */}
+                <NidusHuisScene content={content} status={nidusStatus} />
 
                 <SketchSection
                   id="nidus-screenshots"
                   eyebrow={nidusRedesignCopy.interface}
                   title={content.sectionTitles.screenshots}
-                  aside={<NidusEmbedNote />}
                   className={styles.embedSection}
                 >
                   {/* NidusMockups blijft ongewijzigd; deze houder zet alleen de
@@ -84,17 +72,6 @@ export default function NidusRoute({ language }: NidusRouteProps) {
                   </div>
                 </SketchSection>
 
-                <SketchSection
-                  id="nidus-architectuur"
-                  eyebrow={NIDUS_LAYER_EYEBROW}
-                  title={content.sectionTitles.architecture}
-                  aside={<NidusArchitectureLegend />}
-                >
-                  <NidusArchitecture
-                    components={content.architecture}
-                    principles={content.principles}
-                  />
-                </SketchSection>
 
                 <SketchSection
                   id="nidus-decision-log"
@@ -104,14 +81,15 @@ export default function NidusRoute({ language }: NidusRouteProps) {
                   <NidusDecisionLog entries={content.decisionLog} />
                 </SketchSection>
 
+                {/* slot: geen doodlopend einde, maar een volgende stap (17/12) */}
                 <SketchSection
-                  id="nidus-code"
-                  eyebrow={nidusRedesignCopy.comingSoon}
-                  title={content.sectionTitles.code}
+                  id="nidus-slot"
+                  eyebrow={nidusRedesignCopy.slotEyebrow}
+                  title={nidusRedesignCopy.slotTitel}
                   layout="split"
                   className={styles.codeSection}
                 >
-                  <NidusPlaceholder text={content.placeholderNote} />
+                  <NidusSlot />
                 </SketchSection>
               </main>
 

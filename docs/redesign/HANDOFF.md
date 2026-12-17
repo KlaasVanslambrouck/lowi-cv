@@ -228,8 +228,7 @@ Pas na een zoekactie over de hele repo:
 rg "three|@react-three|three-stdlib" --glob "!node_modules" --glob "!docs/**"
 ```
 
-Let vooral op `components/biotech-case/experiment/LabScene.tsx`,
-`ArchitectureScene*.tsx`, `SkillConstellationCanvas.tsx` en de `/cases`-routes.
+Let vooral op `ArchitectureScene*.tsx` en `SkillConstellationCanvas.tsx`.
 
 - Gebruikt geen enkel ander bestand three: verwijder `three`, `@react-three/fiber`,
   `@react-three/drei`, `@react-three/postprocessing`, `three-stdlib` en `@types/three`.

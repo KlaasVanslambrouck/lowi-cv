@@ -52,7 +52,6 @@ Eén h1, zeven hoofdstuk-h2's plus een slot-h2; landmarks, native links, skiplin
 - Productiebuild en TypeScript: geslaagd.
 - Gerichte lintcontrole van alle LOWI-bronbestanden: geslaagd.
 - Testsuite: 51/52 geslaagd, inclusief alle 7 LOWI-tests. De bestaande fout in `lib/ai/answers.test.ts:40` betreft de top-k retrieval van `skill-functional-analysis`; de betrokken Jarvis-bronnen zijn ongewijzigd en vallen buiten deze opdracht.
-- Repo-brede lint: bestaande fout in `components/linguix/SchrijfScorer.tsx:408` (`react-hooks/set-state-in-effect`); buiten scope.
 - Browsermatrix: 1440, 1024 en 390 px; dark/light; motion/reduced. Resultaten en screenshots: `qa.json` en onderstaande galerij. Controle op overflow, kapotte beelden/ankers, headings, publieke placeholders en runtimefouten.
 - Interacties: taalwissel, hoofdstuklink met Enter, details met Enter, blijvende reveal-state, Jarvis-paneel, runtime-switch naar reduced motion, ontbrekend WebGL en contextverlies. Meetresultaten in `interactions.json`.
 - Contrastcontrole van hoofdstuktekst en labels in beide thema's: `contrast.json`.

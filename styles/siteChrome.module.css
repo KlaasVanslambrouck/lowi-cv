@@ -8,13 +8,15 @@
 
 /* ===== Header ===== */
 
+/* Drie kolommen: de navigatie staat altijd in het midden, ook als er
+   rechts een knop meer of minder is (Beweging enkel bij een scène). */
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
   height: 76px;
   padding: 0 56px;
@@ -27,8 +29,7 @@
 .header a:focus-visible,
 .header button:focus-visible,
 .menuPanel a:focus-visible,
-.menuPanel button:focus-visible,
-.xrayBar button:focus-visible {
+.menuPanel button:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
   border-radius: 4px;
@@ -98,6 +99,7 @@
 .controls {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
@@ -106,7 +108,7 @@
   display: inline-flex;
   align-items: stretch;
   overflow: hidden;
-  border: 1.5px solid var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 999px;
   color: var(--ink);
   text-decoration: none;
@@ -131,25 +133,173 @@
   color: var(--accent);
 }
 
+/* Actieve optie: inkt met een accentlijn, niet gevuld (rustiger kop). */
 .segOptionActive {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.segOption:not(.segOptionActive) {
+  color: var(--mute);
+}
+
+/* skip-link: onzichtbaar tot hij focus krijgt (WCAG 2.4.1) */
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+  padding: 10px 16px;
+  border-radius: 4px;
   background-color: var(--ink);
   color: var(--paper);
+  font-family: var(--font-body);
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
 }
 
 .segDivider {
   display: none;
 }
 
-/* Normaal/X-ray klein rechts onder de header (alleen home). */
-.xrayBar {
-  display: flex;
-  justify-content: flex-end;
-  padding: 12px 56px 0;
+/* Compacte icoonknoppen (X-ray, Beweging) met een tooltip uit data-tip.
+   De tooltip is enkel visueel; de naam staat in aria-label. */
+.iconKnop {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.iconKnop svg {
+  width: 20px;
+  height: 20px;
+  stroke: currentColor;
+}
+
+.iconKnop[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.iconKnop:hover {
+  color: var(--accent);
+}
+
+/* Beweging staat standaard aan: geen gevulde knop, enkel het icoon. */
+.iconKnopZacht.iconKnopZacht[aria-pressed="true"] {
+  background: transparent;
+  color: var(--ink);
+}
+
+.iconKnopZacht.iconKnopZacht[aria-pressed="true"]:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.iconKnop[aria-pressed="true"]:hover {
+  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.iconKnop:focus-visible,
+.tekstKnop:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.iconKnop::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 5px 9px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
   font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.iconKnop:hover::after,
+.iconKnop:focus-visible::after {
+  opacity: 1;
+}
+
+.tekstKnop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.tekstKnop svg {
+  width: 18px;
+  height: 18px;
+  stroke: currentColor;
+}
+
+.mobielActies {
+  grid-column: 3;
+  justify-self: end;
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.snelLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.1125rem;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.snelLink:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .menuButton {
-  display: none;
+  display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 14px;
@@ -186,6 +336,36 @@
   background-color: var(--foot);
   color: var(--foot-ink);
   font-family: var(--font-body);
+}
+
+.footerContact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footerMail {
+  color: var(--foot-ink);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+}
+
+.footerMail:focus-visible {
+  outline: 3px solid var(--foot-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.footerNoot {
+  max-width: 46ch;
+  margin-top: 6px;
+  color: var(--foot-ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 .footerName {
@@ -232,26 +412,22 @@
     padding: 0 48px;
   }
 
-  .xrayBar {
-    padding-inline: 48px;
-  }
 
   .footer {
     padding-inline: 48px;
   }
 }
 
-/* Naam, vier links en twee schakelaars passen pas vanaf ±1024 px naast
+/* Naam, vijf links en de schakelaars passen pas vanaf ±1024 px naast
    elkaar; daaronder gaat de navigatie achter de menuknop. */
 @media (max-width: 1023px) {
   .nav,
-  .controls,
-  .xrayBar {
+  .controls {
     display: none;
   }
 
-  .menuButton {
-    display: inline-flex;
+  .mobielActies {
+    display: flex;
   }
 
   .menuPanel:not([hidden]) {

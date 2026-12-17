@@ -2,13 +2,12 @@
 
 import { useRef } from "react";
 import type { NidusDecisionLogEntry } from "@/types/nidusCaseStudy";
-import HighlightPhrase from "@/components/sketch/HighlightPhrase";
 import { SketchScope } from "@/components/sketch/SketchScope";
 import Strike from "@/components/sketch/Strike";
-import {
-  NIDUS_DECISION_STRIKES,
-  NIDUS_HIGHLIGHTS,
-} from "@/components/nidus/nidusRedesignCopy";
+import { NIDUS_DECISION_STRIKES } from "@/components/nidus/nidusRedesignCopy";
+import type { Bilingual } from "@/types/content";
+
+const LES_LABEL: Bilingual = { nl: "Voor een organisatie:", en: "For an organisation:" };
 import { useLanguage } from "@/hooks/useLanguage";
 import { useSketchReveal } from "@/hooks/useSketchReveal";
 import styles from "@/styles/nidus.module.css";
@@ -23,9 +22,6 @@ function DecisionEntry({ entry }: { entry: NidusDecisionLogEntry }) {
   const ref = useRef<HTMLLIElement>(null);
   const sketchState = useSketchReveal(ref);
   const description = t(entry.description);
-  const highlight = NIDUS_HIGHLIGHTS.decisions
-    .map((phrase) => t(phrase))
-    .find((phrase) => description.includes(phrase));
   const strike = NIDUS_DECISION_STRIKES[entry.title.nl];
 
   return (
@@ -53,8 +49,14 @@ function DecisionEntry({ entry }: { entry: NidusDecisionLogEntry }) {
         <div className={styles.decisionBody}>
           <h3 className={styles.decisionTitle}>{t(entry.title)}</h3>
           <p className={styles.decisionDescription}>
-            <HighlightPhrase text={description} phrase={highlight} delay={1} />
+            {/* geen markeerstift per beslissing: één markering per pagina (review 17/12) */}
+            {description}
           </p>
+          {entry.les ? (
+            <p className={styles.decisionLes}>
+              <strong>{t(LES_LABEL)}</strong> {t(entry.les)}
+            </p>
+          ) : null}
         </div>
       </SketchScope>
     </li>

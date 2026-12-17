@@ -1,0 +1,180 @@
+/* Aanvullingen op components/diorama/Scene.module.css voor de homepage. */
+
+.hero {
+  width: min(100%, 560px);
+}
+
+/* "Vanslambrouck" moet in het kaartje passen */
+.naam {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.1rem, 3.9vw, 3.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.5px;
+}
+
+.stelling {
+  color: var(--ink);
+  font-size: clamp(1.15rem, 0.8vw + 0.9rem, 1.45rem);
+  line-height: 1.45;
+}
+
+.acties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+}
+
+.tekstLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.tekstLink:hover {
+  color: var(--accent);
+}
+
+/* "Eerst begrijpen. Dan bouwen.": de enige handgeschreven regel */
+.handtekening {
+  align-self: flex-start;
+  margin-top: -4px;
+}
+
+/* halte 2: het aanbod, iets breder voor de lijst */
+.breed {
+  width: min(100%, 520px);
+}
+
+.aanbod {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 2px 0 0;
+  padding: 14px 0 0;
+  border-top: 1.5px dashed var(--rule);
+  list-style: none;
+}
+
+.aanbod li {
+  color: var(--ink2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.aanbodKop {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* halte 3: Nidus als bewijs, de log-posts eronder */
+.bewijs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--rule);
+}
+
+.bewijsNaam {
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--rule);
+}
+
+.logKop {
+  color: var(--teal);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+}
+
+.logLijst {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logLink {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.logLink:hover {
+  color: var(--accent);
+}
+
+.logZin {
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+/* halte 6: het adres is de knop */
+.mail {
+  align-self: flex-start;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: clamp(1.15rem, 1.2vw + 0.8rem, 1.5rem);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+}
+
+.mail:hover {
+  color: var(--accent);
+}
+
+.klein {
+  color: var(--ink2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+/* de tijdlijn is lang: het kaartje mag breder en hoeft niet te centreren */
+.lang {
+  align-items: flex-start;
+  padding-top: 14vh;
+}
+
+@media (max-width: 760px) {
+  .lang {
+    padding-top: 38svh;
+  }
+
+  .naam {
+    font-size: clamp(1.9rem, 9.4vw, 3rem);
+  }
+}

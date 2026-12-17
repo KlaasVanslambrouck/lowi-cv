@@ -28,6 +28,8 @@ export interface NidusDecisionLogEntry {
   date: string;
   title: Bilingual;
   description: Bilingual;
+  /** Eén regel: wat deze keuze betekent voor een organisatie (klanten). */
+  les?: Bilingual;
 }
 
 // Eén datakaart binnen een gereconstrueerd Nidus-scherm.

@@ -230,12 +230,6 @@ Nidus- en LOWI-componenten. Kosten: wat extra bytes per pagina.
 `npm audit` meldt 11 bestaande kwetsbaarheden (4 moderate, 6 high, 1 critical;
 o.a. in next, vitest, postcss, sharp). Nog niet onderzocht; aparte sessie.
 
-### ESLint-fout in SchrijfScorer
-
-`components/linguix/SchrijfScorer.tsx:408:10` faalt op
-`react-hooks/set-state-in-effect` ("Calling setState synchronously within an
-effect can trigger cascading renders"). Oplossen in een aparte fix-commit.
-
 ### CV-data leeft op drie plekken
 
 | Bron | Rol |

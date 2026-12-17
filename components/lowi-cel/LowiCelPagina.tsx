@@ -6,7 +6,6 @@ import { lowiCelHoofdstukken, lowiCelIntro, lowiCelSectieId, lowiCelSlot } from 
 import { delingStappen, hoofdstukKort, kernzinMarkering, lowiPaginaTekst } from "@/content/lowiCelTekst";
 import CtaLink from "@/components/CtaLink";
 import HighlightPhrase from "@/components/sketch/HighlightPhrase";
-import MarginNote from "@/components/sketch/MarginNote";
 import { SketchScope } from "@/components/sketch/SketchScope";
 import { sketchClassName } from "@/components/sketch/sketchClasses";
 import Underline from "@/components/sketch/Underline";
@@ -16,7 +15,7 @@ import { useSectionTracking } from "@/hooks/useSectionTracking";
 import { useSketchReveal, type SketchState } from "@/hooks/useSketchReveal";
 import { localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
-import CelTekening from "./CelTekening";
+import PapierCel from "./PapierCel";
 import { HOOFDSTUK_FASE, isCelFase, type CelFase } from "./celFasen";
 import sketch from "@/components/sketch/sketch.module.css";
 import styles from "./LowiCelPagina.module.css";
@@ -58,6 +57,8 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
   return <section ref={sectieRef} id={id} data-section-id={id} data-phase={HOOFDSTUK_FASE[hoofdstuk.id]} aria-labelledby={`${id}-titel`}
     className={isDeling ? `${styles.hoofdstuk} ${styles.hoofdstukDeling}` : styles.hoofdstuk}>
     <SketchScope state={sketchState}>
+      {/* papieren kaartje boven de cel (feat/diorama-paginas) */}
+      <div className={styles.kaartje}>
       <p className={styles.nummer}>{String(index + 1).padStart(2, '0')} / 07</p>
       <h2 id={`${id}-titel`} className={styles.hoofdstukTitel}>{t(hoofdstuk.titel)}</h2>
       <p className={styles.kernzin}>
@@ -94,6 +95,7 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
         </ol>
         <p className={styles.deelstappenNoot}>{t(lowiPaginaTekst.deelstappenNoot)}</p>
       </>}
+      </div>
     </SketchScope>
   </section>;
 });
@@ -107,22 +109,23 @@ function Projecten({ projects }: { projects: Project[] }) {
   return <section ref={ref} id="lowi-projecten" className={styles.projecten} aria-labelledby="lowi-slot-titel" tabIndex={-1}>
     <SketchScope state={sketchState}>
       <div className={styles.projectenKop}>
-        <p className={styles.eyebrow}>{t({ nl: 'Eén lab. Verschillende richtingen.', en: 'One lab. Different directions.' })}</p>
+        <p className={styles.eyebrow}>{t({ nl: 'Één lab. Verschillende richtingen.', en: 'One lab. Different directions.' })}</p>
         <h2 id="lowi-slot-titel" className={styles.projectenTitel}>{t(lowiCelSlot.titel)}</h2>
         <p className={styles.projectenTekst}>{t(lowiCelSlot.tekst)}</p>
         <div className={styles.kleineCel}>
-          <CelTekening fase="deling3" bijschrift={ANNOTATIE} toonLabels={false} toonKader={false} stil />
+          <PapierCel fase="deling3" bijschrift={ANNOTATIE} toonLabels={false} toonKader={false} stil />
         </div>
       </div>
       <div className={styles.projectenKaarten}>
         {/* van de gedeelde cel naar de twee richtingen */}
         <svg className={sketchClassName(styles.projectenPijlen, sketchState)} viewBox="0 0 120 420" aria-hidden="true" focusable="false">
           <g style={{ "--sk-stroke": "var(--teal)" } as CSSProperties}>
-            <path className={`${sketch.line} ${sketch.delay1}`} d="M4 250 C 40 250, 50 90, 110 70" />
+            {/* begint in de kolomgoot, niet over de tekst */}
+            <path className={`${sketch.line} ${sketch.delay1}`} d="M54 250 C 78 250, 76 90, 110 70" />
             <path className={`${sketch.line} ${sketch.delay2}`} d="M98 60 L112 70 L98 82" />
           </g>
           <g style={{ "--sk-stroke": "var(--accent)" } as CSSProperties}>
-            <path className={`${sketch.line} ${sketch.delay2}`} d="M4 250 C 40 250, 50 380, 110 390" />
+            <path className={`${sketch.line} ${sketch.delay2}`} d="M54 250 C 78 250, 76 380, 110 390" />
             <path className={`${sketch.line} ${sketch.delay3}`} d="M98 380 L112 390 L99 402" />
           </g>
         </svg>
@@ -133,7 +136,7 @@ function Projecten({ projects }: { projects: Project[] }) {
             <h3 className={styles.kaartTitel}>{project.name}</h3>
             <p className={styles.kaartTagline}>{t(project.tagline)}</p>
             {i === 0 ? <CtaLink href={lowiCelSlot.ctaHref} interactionId="lowi_cel_cta_nidus" variant="primary">
-              {t(lowiCelSlot.ctaLabel)} <span aria-hidden="true">↗</span>
+              {t(lowiCelSlot.ctaLabel)} <span aria-hidden="true">→</span>
             </CtaLink> : null}
           </article>;
         })}
@@ -145,7 +148,11 @@ function Projecten({ projects }: { projects: Project[] }) {
 
 function MeerWerk() {
   const { language, t } = useLanguage();
-  return <Link className={styles.tekstLink} href={localizedPath('/#projects', language)}>{t({ nl: 'Meer werk bekijken', en: 'Explore more work' })} <span aria-hidden="true">→</span></Link>;
+  // geen doodlopend einde: ook hier een weg naar contact (review 17/12)
+  return <div className={styles.meerWerk}>
+    <Link className={styles.tekstLink} href={localizedPath('/#werk', language)}>{t({ nl: 'Meer werk bekijken', en: 'Explore more work' })} <span aria-hidden="true">→</span></Link>
+    <Link className={styles.tekstLink} href={localizedPath('/#contact', language)}>{t({ nl: 'Contact opnemen', en: 'Get in touch' })} <span aria-hidden="true">→</span></Link>
+  </div>;
 }
 
 // LOWI-pagina (docs/redesign/artboards/Lowi.dc.html): tekst links, één sticky
@@ -166,7 +173,7 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
     return <a key={hoofdstuk.id} href={`#${lowiCelSectieId(hoofdstuk.id)}`}
       aria-current={index === actiefHoofdstukIndex ? 'step' : undefined}
       aria-label={kort ? `${nummer} · ${t(hoofdstuk.titel)}` : undefined}>
-      {kort ? nummer : <><b>{nummer}</b>{t(hoofdstukKort[hoofdstuk.id])}</>}
+      {kort ? nummer : <><b>{nummer}</b><span className={styles.balkNaam}>{t(hoofdstukKort[hoofdstuk.id])}</span></>}
     </a>;
   });
 
@@ -175,7 +182,7 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
       <div className={styles.celKolom}>
         <div className={styles.celPlek}>
           {!sceneFailed && <SceneBoundary onFailure={() => setSceneFailed(true)}>
-            <CelTekening fase={fase} bijschrift={ANNOTATIE} className={styles.cel} />
+            <PapierCel fase={fase} bijschrift={ANNOTATIE} className={styles.cel} scrollContainer={containerRef} />
           </SceneBoundary>}
           <nav className={styles.hoofdstukKnoppen} aria-label={t(HOOFDSTUK_NAV)}>{hoofdstukLinks(true)}</nav>
         </div>
@@ -184,20 +191,22 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
       <div className={styles.tekstKolom}>
         <header ref={introRef} className={styles.intro} data-phase="overzicht">
           <SketchScope state={introState}>
-            <p className={styles.eyebrow}>{t({ nl: 'Een persoonlijk lab van Klaas Vanslambrouck', en: 'A personal lab by Klaas Vanslambrouck' })}</p>
-            <h1 className={styles.titel}>{t(lowiCelIntro.titel)}</h1>
-            <p className={styles.ondertitel}>{t(lowiCelIntro.ondertitel)}</p>
-            <p className={styles.lead}>
-              {t({ nl: 'Ik ', en: 'I ' })}
-              <Underline delay={2}>{t({ nl: 'onderzoek', en: 'explore' })}</Underline>
-              {t({ nl: ' hoe dingen werken. En bouw om te ontdekken wat ermee kan.', en: ' how things work. And build to find out what they can do.' })}
-            </p>
-            <p className={styles.introTekst}>{t({ nl: 'AI, biologie, systemen en verhalen komen hier samen.', en: 'AI, biology, systems and stories meet here.' })}</p>
-            <div className={styles.introLinks}>
-              <a className={styles.scrollHint} href="#lowi-cel-grens">{t(lowiCelIntro.scrollHint)} <span aria-hidden="true">↓</span></a>
-              <a className={styles.tekstLink} href="#lowi-projecten">{t({ nl: 'Direct naar de projecten', en: 'Skip to the projects' })}</a>
+            {/* zelfde papieren kaartje als op home en Nidus (feat/diorama-paginas) */}
+            <div className={`${styles.kaartje} ${styles.introKaartje}`}>
+              <p className={styles.eyebrow}>{t({ nl: 'Een persoonlijk lab van Klaas Vanslambrouck', en: 'A personal lab by Klaas Vanslambrouck' })}</p>
+              <h1 className={styles.titel}>{t(lowiCelIntro.titel)}</h1>
+              <p className={styles.ondertitel}>{t(lowiCelIntro.ondertitel)}</p>
+              <p className={styles.lead}>
+                {t({ nl: 'Ik ', en: 'I ' })}
+                <Underline delay={2}>{t({ nl: 'onderzoek', en: 'explore' })}</Underline>
+                {t({ nl: ' hoe dingen werken. En bouw om te ontdekken wat ermee kan.', en: ' how things work. And build to find out what they can do.' })}
+              </p>
+              <p className={styles.introTekst}>{t({ nl: 'AI, biologie, systemen en verhalen komen hier samen.', en: 'AI, biology, systems and stories meet here.' })}</p>
+              <div className={styles.introLinks}>
+                <a className={styles.tekstLink} href="#lowi-cel-grens">{t(lowiCelIntro.scrollHint)} <span aria-hidden="true">↓</span></a>
+                <a className={styles.tekstLink} href="#lowi-projecten">{t({ nl: 'Direct naar de projecten', en: 'Skip to the projects' })}</a>
+              </div>
             </div>
-            <MarginNote as="p" rotate={-3} delay={3}>{t(lowiPaginaTekst.introNotitie)}</MarginNote>
           </SketchScope>
         </header>
 

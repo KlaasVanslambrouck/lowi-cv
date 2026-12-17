@@ -6,8 +6,8 @@ import type { Bilingual, PageMetaCopy } from "@/types/content";
 // pagina zelf. 140-160 tekens (content/metaCopy.test.ts).
 export const lowiCelMeta: PageMetaCopy = {
   title: {
-    nl: "LOWI — Lab of Wonder and Imagination",
-    en: "LOWI — Lab of Wonder and Imagination",
+    nl: "LOWI, Lab of Wonder and Imagination",
+    en: "LOWI, Lab of Wonder and Imagination",
   },
   description: {
     nl: "Het persoonlijke lab van Klaas Vanslambrouck. Ik onderzoek hoe dingen werken en bouw om te ontdekken wat ermee kan: AI, biologie, systemen en verhalen.",
@@ -294,8 +294,8 @@ export type LowiCelHoofdstukId = (typeof lowiCelHoofdstukken)[number]["id"];
 export const lowiCelSlot: LowiCelSlot = {
   titel: { nl: "Waar projecten beginnen.", en: "Where projects begin." },
   tekst: {
-    nl: "LOWI is niet één project. Het is de plek waar projecten vandaan komen. Soms wordt een vraag een systeem dat ik dagelijks gebruik. Soms een verhaal dat een gesprek opent. Dit groeit er nu uit.",
-    en: "LOWI is not one project. It is where projects come from. Sometimes a question becomes a system I use every day. Sometimes a story that opens a conversation. This is what is growing here.",
+    nl: "LOWI is niet één project. Het is de plek waar projecten vandaan komen. Soms wordt een vraag een systeem dat ik dagelijks gebruik. Soms een verhaal dat een gesprek opent. Dezelfde gewoonte neem ik mee naar mijn werk: eerst begrijpen, dan bouwen, dan bruikbaar maken.",
+    en: "LOWI is not one project. It is where projects come from. Sometimes a question becomes a system I use every day. Sometimes a story that opens a conversation. I bring the same habit to my work: understand first, then build, then make it usable.",
   },
   ctaLabel: { nl: "Ontdek Nidus", en: "Explore Nidus" },
   ctaHref: "/nidus",

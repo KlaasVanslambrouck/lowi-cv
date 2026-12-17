@@ -1,0 +1,376 @@
+/* Scène als pagina: een sticky diorama over de volle breedte, kaartjes
+   scrollen erover. Gebruikt door NidusHuisScene en DorpScene (home). */
+
+.scene {
+  position: relative;
+  /* het zoomen mag de pagina niet breder maken */
+  overflow-x: clip;
+}
+
+.podiumPlek {
+  position: sticky;
+  top: 76px;
+  z-index: 0;
+  height: calc(100vh - 76px);
+  height: calc(100svh - 76px);
+  overflow: hidden;
+  /* naadloze lucht die overgaat in het papier van de pagina */
+  background: linear-gradient(180deg, var(--d-lucht-boven) 0%, var(--paper) 72%);
+  --d-lucht-boven: #dbe8e4;
+}
+
+:global(html[data-cv-theme="dark"]) .podiumPlek,
+:global(html:not([data-cv-theme])) .podiumPlek {
+  --d-lucht-boven: #0a1f2a;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podiumPlek {
+    --d-lucht-boven: #dbe8e4;
+  }
+}
+
+/* 's nachts: een maan en een handvol sterren, plat en stil */
+.podiumPlek::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 78% 16%, #f3ecd2 0 26px, transparent 27px),
+    radial-gradient(circle at 76.6% 14.6%, var(--d-lucht-boven) 0 24px, transparent 25px),
+    radial-gradient(circle at 62% 9%, #fff3cf 0 1.4px, transparent 2px),
+    radial-gradient(circle at 88% 30%, #fff3cf 0 1.2px, transparent 2px),
+    radial-gradient(circle at 54% 24%, #fff3cf 0 1px, transparent 1.6px),
+    radial-gradient(circle at 93% 8%, #fff3cf 0 1.4px, transparent 2px),
+    radial-gradient(circle at 70% 34%, #fff3cf 0 1px, transparent 1.6px);
+}
+
+:global(html[data-cv-theme="dark"]) .podiumPlek::before,
+:global(html:not([data-cv-theme])) .podiumPlek::before {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podiumPlek::before {
+    opacity: 0;
+  }
+}
+
+/* In het donker geen scrim: wat buiten focus valt, is er 's nachts al niet
+   (licht uit), en een donkere waas over het eiland las als een vlek. */
+:global(html[data-cv-theme="dark"]) .podiumPlek::after,
+:global(html:not([data-cv-theme])) .podiumPlek::after {
+  background: none;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podiumPlek::after {
+    background: radial-gradient(
+      ellipse 560px 120% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
+      var(--paper) 0%,
+      var(--paper) 44%,
+      color-mix(in srgb, var(--paper) 65%, transparent) 60%,
+      transparent 74%
+    );
+  }
+}
+
+/* Rust achter de kaartjes: het papier van de pagina loopt zacht over de
+   linkerkant van de scène, zodat tekst nooit op een drukke tekening ligt. */
+.podiumPlek::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 560px 120% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
+    var(--paper) 0%,
+    var(--paper) 44%,
+    color-mix(in srgb, var(--paper) 65%, transparent) 60%,
+    transparent 74%
+  );
+}
+
+/* het huis staat rechts van de kaartjes */
+.podiumPlek > :first-child {
+  position: absolute;
+  inset: 0 0 0 34%;
+  width: 66%;
+}
+
+.kaarten {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-100vh + 76px);
+  margin-top: calc(-100svh + 76px);
+  padding: 0 max(96px, calc((100% - 1248px) / 2)) 18vh;
+  pointer-events: none;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  min-height: 92vh;
+  padding: 6vh 0;
+}
+
+.stop:first-child {
+  min-height: calc(100vh - 76px);
+}
+
+/* Licht kaartje: de scrim doet het zware werk, dus geen blur en een zachte
+   schaduw. */
+.kaart {
+  pointer-events: auto;
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 30px 30px;
+  border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
+  border-radius: 4px;
+  background-color: var(--card);
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgb(10 30 40 / 0.08);
+  scroll-margin-top: 120px;
+}
+
+.kaart a:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.intro {
+  width: min(100%, 540px);
+  gap: 18px;
+}
+
+.titel {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(3.5rem, 6vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -1px;
+}
+
+.titelMetEyebrow {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.titelRest {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--teal);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+}
+
+.ondertitel {
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.2vw + 1rem, 1.9rem);
+  line-height: 1.2;
+}
+
+.pitch,
+.tekst {
+  color: var(--ink2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.status {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.875rem;
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 6px 11px;
+  border: 1.5px solid var(--teal);
+  border-radius: 999px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.125rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.pageNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.pageNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.pageNav a:hover {
+  color: var(--accent);
+}
+
+.eyebrow {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* Eén display-element per kaartje: de kop. De rest is gewone tekst. */
+.kop {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.9rem, 2.4vw, 2.6rem);
+  line-height: 1.05;
+}
+
+.zin {
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.45;
+}
+
+.delen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border-top: 1.5px dashed var(--rule);
+  list-style: none;
+}
+
+.deelNaam {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.deelTech {
+  margin: 2px 0 4px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04rem;
+  line-height: 1.3;
+}
+
+.principes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.3em;
+  /* de globale reset haalt de nummers weg; hier horen ze erbij */
+  list-style: decimal;
+  color: var(--ink2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.principes li::marker {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .kaarten {
+    padding-inline: 48px;
+  }
+
+  .podiumPlek > :first-child {
+    inset: 0 0 0 22%;
+    width: 78%;
+  }
+}
+
+/* Mobiel: het huis vult het scherm, de kaartjes schuiven er onderaan over. */
+@media (max-width: 760px) {
+  /* Mobiel: de bühne breder dan het scherm (alles groter) en het onderwerp
+     in de bovenste helft; het kaartje schuift er onderaan over. */
+  .podiumPlek > :first-child {
+    /* het onderwerp in de strook boven het kaartje (onder de header) */
+    --rig-top: 25%;
+    inset: 0 auto 0 -32%;
+    width: 164%;
+  }
+
+  /* Plakkende kaartjes (Nidus): elke halte duurt langer en het kaartje
+     blijft op --plak-top staan (gezet door NidusHuisScene), onder het
+     object van de halte, tot de volgende halte komt. */
+  .plakKaarten .stop:not(:first-child) {
+    min-height: 140svh;
+  }
+
+  .plakKaarten .stop:not(:first-child) > * {
+    position: sticky;
+    top: var(--plak-top, 38svh);
+  }
+
+  /* het poppenhuis heeft zijn brandpunt lager in de kamers: hoger zetten */
+  .podiumHoog > :first-child {
+    --rig-top: 18%;
+  }
+
+  /* geen maan of sterren op mobiel: ze botsen met het onderwerp */
+  .podiumPlek::before {
+    display: none;
+  }
+
+  .podiumPlek::after,
+  :global(html[data-cv-theme="dark"]) .podiumPlek::after,
+  :global(html:not([data-cv-theme])) .podiumPlek::after {
+    background: linear-gradient(0deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 70%, transparent) 30%, transparent 55%);
+  }
+
+  .kaarten {
+    padding: 0 1.25rem 12vh;
+  }
+
+  .stop {
+    align-items: flex-end;
+    min-height: 100vh;
+    padding: 0 0 6vh;
+  }
+
+  .stop:first-child {
+    align-items: flex-end;
+    padding-top: 0;
+  }
+
+  /* Na de eerste halte begint het kaartje onder een strook scène (38%), zodat
+     het diorama zichtbaar blijft; een lang kaartje loopt gewoon verder naar
+     onder in plaats van boven onder de header te verdwijnen (review 17/12). */
+  .stop:not(:first-child) {
+    align-items: flex-start;
+    padding-top: 38svh;
+  }
+
+  .kaart {
+    padding: 22px 20px 24px;
+  }
+}

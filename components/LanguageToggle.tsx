@@ -26,7 +26,7 @@ export default function LanguageToggle({
   const alternatePath = useContext(TranslationContext);
   const sessionId = useAnalyticsSession();
 
-  // Geen vertaling (NL-only routes zoals /cases/*): geen knop.
+  // Geen vertaling (NL-only routes zoals /beheer/*): geen knop.
   if (alternatePath === null) return null;
 
   const nextLanguage = otherLanguage(language);

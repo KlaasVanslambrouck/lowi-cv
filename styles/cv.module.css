@@ -32,7 +32,8 @@
 
 .errorEyebrow {
   margin-bottom: 0.5rem;
-  color: var(--cv-violet-soft);
+  /* violet-soft haalde maar 3,4:1 op het lichte papier (review 17/12) */
+  color: var(--cv-text);
   font-family: var(--cv-font-mono);
   font-size: 0.75rem;
   text-transform: uppercase;

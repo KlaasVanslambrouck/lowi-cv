@@ -12,12 +12,12 @@ export const placeholderContent: PortfolioContent = {
     // Rechterkant van de tagline; komt uit content/role.ts.
     targetRole: roleTagline,
     thesis: {
-      nl: "Ik vertaal complexe business- en systeemcontext naar werkende AI-systemen — van analyse tot prototype, productarchitectuur en uitrol.",
-      en: "I translate complex business and systems context into working AI systems — from analysis to prototype, product architecture and rollout.",
+      nl: "Ik help organisaties van AI-ambitie naar iets dat echt werkt. Ik begin bij het proces, kies de use cases die ertoe doen, bouw een prototype en maak het verschil meetbaar.",
+      en: "I help organisations go from AI ambition to something that actually works. I start from the process, pick the use cases that matter, build a prototype and make the difference measurable.",
     },
     identityLine: {
-      nl: "Mijn kracht zit op de brug tussen business, techniek en AI. Nidus is daar het bewijs van: een echt, zelfgebouwd platform dat data, automatisering en intelligentie samenbrengt — geen demo, maar een werkend systeem.",
-      en: "My strength sits at the intersection of business, technology and AI. Nidus is the proof: a real, self-built platform that brings together data, automation and intelligence — not a demo, but a working system.",
+      nl: "Mijn kracht zit op de brug tussen business, techniek en AI. Nidus is daar het bewijs van: een echt, zelfgebouwd platform dat data, automatisering en intelligentie samenbrengt. Geen demo, maar een werkend systeem.",
+      en: "My strength sits at the intersection of business, technology and AI. Nidus is the proof: a real, self-built platform that brings together data, automation and intelligence. Not a demo, but a working system.",
     },
     focusAreas: ["Systems Thinking", "Business Analysis", "AI-Enabled Products"],
     // Statusbadge; null in de "current"-fase, dan toont Hero geen badge.
@@ -40,7 +40,7 @@ export const placeholderContent: PortfolioContent = {
         nl: "diverse opdrachtgevers, o.a. Soundfield NV",
         en: "various clients, incl. Soundfield NV",
       },
-      period: "2010 — 2017",
+      period: "2010–2017",
       startDate: "2010",
       endDate: "2017",
       motif: "soundwave",
@@ -51,9 +51,9 @@ export const placeholderContent: PortfolioContent = {
     },
     {
       role: { nl: "Team Lead Productie", en: "Production Team Lead" },
-      company: "Student Kick-Off, Gent",
-      companyNote: { nl: "vrijwilliger", en: "volunteer" },
-      period: "2012 — 2016",
+      company: "Student Kick-Off",
+      companyNote: { nl: "vrijwilliger, Gent", en: "volunteer, Ghent" },
+      period: "2012–2016",
       startDate: "2012",
       endDate: "2016",
       motif: "stage-lights",
@@ -65,7 +65,7 @@ export const placeholderContent: PortfolioContent = {
     {
       role: { nl: "Founder", en: "Founder" },
       company: "Event Explorers",
-      period: "2016 — 2017",
+      period: "2016–2017",
       startDate: "2016-01",
       endDate: "2017-10",
       motif: "blueprint",
@@ -76,11 +76,11 @@ export const placeholderContent: PortfolioContent = {
     },
     {
       role: {
-        nl: "Sound Engineer — Hoofd afdeling geluid",
-        en: "Sound Engineer — Head of Sound Department",
+        nl: "Sound Engineer, hoofd afdeling geluid",
+        en: "Sound Engineer, Head of Sound Department",
       },
       company: "Soundfield NV",
-      period: "2018 — jan 2021",
+      period: "2018–2021",
       startDate: "2018",
       endDate: "2021-01",
       motif: "soundwave",
@@ -96,7 +96,7 @@ export const placeholderContent: PortfolioContent = {
         nl: "project bij FOD Financiën",
         en: "project at FPS Finance",
       },
-      period: "2021 — 2022",
+      period: "2021–2022",
       startDate: "2021-02",
       endDate: "2022-06",
       motif: "flowchart",
@@ -123,8 +123,8 @@ export const placeholderContent: PortfolioContent = {
   education: [
     {
       degree: {
-        nl: "Functioneel Analist — Omscholingstraject",
-        en: "Functional Analyst — Career Switch Programme",
+        nl: "Functioneel analist, omscholingstraject",
+        en: "Functional Analyst, career switch programme",
       },
       institution: "Switchfully (onderdeel van Cegeka)",
       period: "2021",
@@ -222,8 +222,8 @@ export const placeholderContent: PortfolioContent = {
   // LET OP — deze clusters moeten in sync blijven met de PDF-CV in nidus-api.
   skillsSection: {
     lead: {
-      nl: "// niet hoe goed — waar echt gebruikt",
-      en: "// not how good — where actually used",
+      nl: "// niet hoe goed, wel waar echt gebruikt",
+      en: "// not how good, but where actually used",
     },
     proofLinkLabel: { nl: "→ Nidus", en: "→ Nidus" },
     clusters: [
@@ -249,8 +249,8 @@ export const placeholderContent: PortfolioContent = {
         id: "ai-machine-learning",
         title: { nl: "AI & Machine Learning", en: "AI & Machine Learning" },
         context: {
-          nl: "Draait in Nidus: LLM-assistent, kasticket-OCR en budgetclassificatie — plus een gevalideerd metabolisch model.",
-          en: "Running in Nidus: an LLM assistant, receipt OCR and budget classification — plus a validated metabolic model.",
+          nl: "Draait in Nidus: LLM-assistent, kasticket-OCR en budgetclassificatie, plus een gevalideerd metabolisch model.",
+          en: "Running in Nidus: an LLM assistant, receipt OCR and budget classification, plus a validated metabolic model.",
         },
         items: [
           { nl: "LLM-integratie (Claude tool-calling)", en: "LLM integration (Claude tool-calling)" },
@@ -315,8 +315,8 @@ export const placeholderContent: PortfolioContent = {
 
   lowi: {
     intro: {
-      nl: "LOWI — Lab of Wonder and Imagination — is mijn persoonlijke leer-, onderzoeks- en bouwomgeving op het snijvlak van AI, biologie, automatisering en creatieve technologie. Wat begon vanuit nieuwsgierigheid, groeit uit tot een plek waar ik ideeën onderzoek, prototypes bouw en verschillende disciplines met elkaar verbind. LOWI toont niet alleen wat ik bedenk, maar vooral hoe ik denk: onderzoekend, systemisch en altijd gericht op iets dat bruikbaar, begrijpelijk en technisch degelijk is.",
-      en: "LOWI — Lab of Wonder and Imagination — is my personal learning, research and building environment at the intersection of AI, biology, automation and creative technology. What started from curiosity is growing into a place where I research ideas, build prototypes and connect different disciplines. LOWI shows not just what I come up with, but above all how I think: inquisitive, systemic, and always aimed at something usable, understandable and technically sound.",
+      nl: "LOWI (Lab of Wonder and Imagination) is mijn lab naast mijn werk. Hier onderzoek ik vragen over AI, biologie en technologie, en bouw ik tot er iets werkt. Het toont vooral hoe ik denk: eerst begrijpen, dan bouwen, dan bruikbaar maken.",
+      en: "LOWI (Lab of Wonder and Imagination) is my lab next to my work. Here I explore questions about AI, biology and technology, and build until something works. Above all it shows how I think: understand first, then build, then make it usable.",
     },
     celPath: "/lowi",
     celLinkLabel: { nl: "Bekijk de cel", en: "Explore the cell" },
@@ -324,8 +324,8 @@ export const placeholderContent: PortfolioContent = {
       {
         name: "Nidus",
         tagline: {
-          nl: "Het digitale zenuwstelsel van mijn dagelijks leven",
-          en: "The digital nervous system of my daily life",
+          nl: "Het digitale zenuwstelsel van ons huis",
+          en: "The digital nervous system of our home",
         },
         description: {
           nl: "Nidus is het eerste volwaardige systeem binnen LOWI: een persoonlijk operating system dat gegevens uit mijn gezin, woning en dagelijkse routines samenbrengt. Ik bouw koppelingen met onder meer energieverbruik, locatiegegevens, automatiseringen, dashboards, Raspberry Pi-workers, Supabase en mobiele interfaces. Daarboven groeit Jarvis als intelligente laag die context begrijpt, verbanden legt, beslissingen ondersteunt en geleidelijk proactiever wordt. Nidus is geen losstaande demo, maar een levend systeem dat voortdurend wordt uitgebreid en verfijnd.",
@@ -356,8 +356,8 @@ export const placeholderContent: PortfolioContent = {
     {
       id: "jarvis",
       title: {
-        nl: "Jarvis — persoonlijke AI-assistent",
-        en: "Jarvis — personal AI assistant",
+        nl: "Jarvis, persoonlijke AI-assistent",
+        en: "Jarvis, personal AI assistant",
       },
       description: {
         nl: "Chat-assistent bovenop de nidus-api die vragen over mijn CV en projecten beantwoordt, met tool-gebruik en geheugen.",
@@ -454,8 +454,8 @@ render(reply.text);`,
     {
       role: "jarvis",
       text: {
-        nl: "Aan CRISPR & CHICKN — een artistiek-wetenschappelijk theaterproject. Vraag hem er gerust naar via de contactgegevens hieronder.",
-        en: "On CRISPR & CHICKN — an artistic-scientific theatre project. Feel free to ask him about it via the contact details below.",
+        nl: "Aan CRISPR & CHICKN, een artistiek-wetenschappelijk theaterproject. Vraag hem er gerust naar via de contactgegevens hieronder.",
+        en: "On CRISPR & CHICKN, an artistic-scientific theatre project. Feel free to ask him about it via the contact details below.",
       },
     },
   ],
@@ -615,8 +615,8 @@ render(reply.text);`,
     {
       sectionId: "jarvis",
       text: {
-        nl: "standby — terminal actief",
-        en: "standby — terminal active",
+        nl: "standby · terminal actief",
+        en: "standby · terminal active",
       },
       proactiveSuggestion: {
         nl: "Jarvis is nu nog een preview van de toekomstige contextlaag.",
@@ -860,7 +860,7 @@ render(reply.text);`,
     education: { nl: "Opleiding", en: "Education" },
     languages: { nl: "Talenkennis", en: "Languages" },
     skills: { nl: "Wat ik bouw", en: "What I build" },
-    lowi: { nl: "LOWI — mijn platform", en: "LOWI — my platform" },
+    lowi: { nl: "LOWI, mijn lab", en: "LOWI, my lab" },
     projects: { nl: "Projecten", en: "Projects" },
     liveStats: { nl: "Live systeem", en: "Live system" },
     aiPlayground: {
@@ -874,8 +874,8 @@ render(reply.text);`,
   uiLabels: {
     downloadCv: { nl: "Download CV (PDF)", en: "Download CV (PDF)" },
     jarvisNote: {
-      nl: "Jarvis is nog offline — deze conversatie is een voorbeeld. Binnenkort live via de nidus-api.",
-      en: "Jarvis is still offline — this conversation is a preview. Going live soon via the nidus-api.",
+      nl: "Jarvis is nog offline. Deze conversatie is een voorbeeld. Binnenkort live via de nidus-api.",
+      en: "Jarvis is still offline. This conversation is a preview. Going live soon via the nidus-api.",
     },
     jarvisInputPlaceholder: {
       nl: "Binnenkort kan je hier echt met Jarvis praten…",
@@ -883,8 +883,8 @@ render(reply.text);`,
     },
     jarvisTerminalTitle: "jarvis@lowi:~",
     liveStatsNote: {
-      nl: "Placeholder-cijfers — binnenkort rechtstreeks uit het live LOWI-platform.",
-      en: "Placeholder numbers — soon streamed straight from the live LOWI platform.",
+      nl: "Placeholder-cijfers, binnenkort rechtstreeks uit het live LOWI-platform.",
+      en: "Placeholder numbers, soon streamed straight from the live LOWI platform.",
     },
     xrayNormalLabel: "NORMAL",
     xrayActiveLabel: "X-RAY",
@@ -892,11 +892,12 @@ render(reply.text);`,
       nl: "Schakel X-ray modus in of uit",
       en: "Toggle X-ray mode",
     },
-    themeDarkLabel: "DARK",
-    themeLightLabel: "LIGHT",
+    themeDarkLabel: { nl: "DONKER", en: "DARK" },
+    themeLightLabel: { nl: "LICHT", en: "LIGHT" },
+    // aria-pressed = licht thema staat aan
     themeToggleAria: {
-      nl: "Schakel tussen donker en licht thema",
-      en: "Toggle between dark and light theme",
+      nl: "Licht thema",
+      en: "Light theme",
     },
     xrayStatDetail: {
       nl: "deployment: fra1 · laatste build: —",

@@ -2,8 +2,6 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
 // Interne routes: beheer-login + dashboard en de API-route handlers.
-// /cases/* staat hier bewust niet: die pagina's hebben noindex, en een
-// crawler moet ze kunnen ophalen om die noindex te kunnen lezen.
 const DISALLOWED_PATHS = ["/beheer", "/api/"];
 
 // Zoekmachines en AI-crawlers die expliciet toegelaten worden.

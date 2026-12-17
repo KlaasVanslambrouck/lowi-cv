@@ -16,6 +16,23 @@
   right: calc(28px + env(safe-area-inset-right, 0px));
   bottom: calc(28px + env(safe-area-inset-bottom, 0px));
   z-index: 62;
+  transition:
+    translate 250ms ease,
+    opacity 250ms ease;
+}
+
+/* tijdelijk weg tijdens naar beneden scrollen (JarvisAsk), behalve met focus
+   of met het paneel open */
+.rootFloating.verstopt:not(:focus-within):not(:has([aria-expanded="true"])) {
+  translate: 0 calc(100% + 48px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rootFloating {
+    transition: none;
+  }
 }
 
 .rootInline {
@@ -35,17 +52,19 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: 52px;
+  /* lichter en compacter (feat/diorama-paginas): de knop hoort bij de
+     pagina, niet erboven */
+  min-height: 44px;
   max-width: calc(100vw - 2.5rem);
-  padding: 0 22px;
-  border: 2px solid var(--ink, var(--cv-text));
+  padding: 0 16px;
+  border: 1.5px solid var(--ink, var(--cv-text));
   border-radius: 999px;
   background-color: var(--card, var(--cv-surface));
-  box-shadow: 4px 4px 0 var(--ink, var(--cv-text));
+  box-shadow: 0 6px 18px rgb(10 30 40 / 0.12);
   color: var(--ink, var(--cv-text));
   font-weight: 700;
-  font-size: 0.875rem;
-  letter-spacing: 0.125rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.1rem;
   line-height: 1.25;
   text-align: center;
   text-transform: uppercase;
@@ -55,8 +74,8 @@
 }
 
 .openButton:hover {
-  translate: -1px -1px;
-  box-shadow: 6px 6px 0 var(--ink, var(--cv-text));
+  translate: 0 -1px;
+  box-shadow: 0 8px 22px rgb(10 30 40 / 0.16);
 }
 
 .openButtonDot {
@@ -347,14 +366,23 @@
 /* ===== Mobiel ===== */
 
 @media (max-width: 767px) {
+  /* mobiel: enkel een rond icoon, de naam blijft voor schermlezers */
+  .rootFloating .openButton {
+    width: 52px;
+    min-height: 52px;
+    padding: 0;
+    font-size: 0;
+    letter-spacing: 0;
+  }
+
+  .rootFloating .openButton .openButtonDot {
+    width: 14px;
+    height: 14px;
+  }
+
   .rootFloating {
     right: calc(0.75rem + env(safe-area-inset-right, 0px));
     bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    left: calc(0.75rem + env(safe-area-inset-left, 0px));
-  }
-
-  .rootFloating .openButton {
-    width: 100%;
   }
 
   .panel {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import NidusDashboardDetailView from "@/components/nidus/NidusDashboardDetail";
 import NidusEnergyDetailView from "@/components/nidus/NidusEnergyDetail";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -15,6 +15,17 @@ import type {
 import styles from "@/styles/nidusMockup.module.css";
 
 type Device = "web" | "mobile";
+
+// Op een smal scherm is de webweergave onleesbaar samengeperst: daar start
+// de mockup in "Mobiel" (review 17/12). Server en eerste render = web.
+const SMAL = "(max-width: 600px)";
+function abonneerSmal(callback: () => void) {
+  const query = window.matchMedia(SMAL);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+}
+const isSmal = () => window.matchMedia(SMAL).matches;
+const nietSmal = () => false;
 
 interface NidusMockupsProps {
   mockups: NidusMockupScreen[];
@@ -49,7 +60,9 @@ export default function NidusMockups({
   note,
 }: NidusMockupsProps) {
   const { language, t } = useLanguage();
-  const [device, setDevice] = useState<Device>("web");
+  const smal = useSyncExternalStore(abonneerSmal, isSmal, nietSmal);
+  const [gekozen, setDevice] = useState<Device | null>(null);
+  const device: Device = gekozen ?? (smal ? "mobile" : "web");
   const [activeScreenId, setActiveScreenId] = useState(
     () => mockups[0]?.id ?? "",
   );
@@ -100,7 +113,7 @@ export default function NidusMockups({
       ) : (
         <>
           <p className={styles.productLabel}>NIDUS</p>
-          <h3 className={styles.screenTitle}>{t(activeScreen.title)}</h3>
+          <p className={styles.screenTitle}>{t(activeScreen.title)}</p>
           <div
             className={
               device === "web" ? styles.widgetGrid : styles.widgetStack
@@ -125,7 +138,7 @@ export default function NidusMockups({
 
       <div
         className={styles.deviceToggle}
-        role="tablist"
+        role="group"
         aria-label={language === "nl" ? "Apparaatweergave" : "Device view"}
       >
         {(Object.keys(deviceLabels) as Device[]).map((deviceOption) => {
@@ -202,12 +215,22 @@ export default function NidusMockups({
                 })}
               </nav>
 
-              <p className={styles.sidebarFooter}>
-                {language === "nl" ? "Uitloggen" : "Log out"}
+              <p className={styles.sidebarUitleg}>
+                {language === "nl"
+                  ? "Grijze onderdelen zitten niet in deze reconstructie."
+                  : "Greyed-out sections are not part of this reconstruction."}
               </p>
             </aside>
 
-            <div className={styles.contentPane}>{screenContent}</div>
+            {/* scrollbaar vlak: met het toetsenbord bereikbaar (WCAG 2.1.1) */}
+            <div
+              className={styles.contentPane}
+              tabIndex={0}
+              role="region"
+              aria-label={t(activeScreen.title)}
+            >
+              {screenContent}
+            </div>
           </div>
         </div>
       ) : (
@@ -217,7 +240,14 @@ export default function NidusMockups({
             <span className={styles.phoneNotch} />
             <span>5G&nbsp;&nbsp;100%</span>
           </div>
-          <div className={styles.phoneBody}>{screenContent}</div>
+          <div
+            className={styles.phoneBody}
+            tabIndex={0}
+            role="region"
+            aria-label={t(activeScreen.title)}
+          >
+            {screenContent}
+          </div>
           {renderMobileTabs()}
         </div>
       )}

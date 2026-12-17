@@ -228,8 +228,8 @@ export interface UILabels {
   xrayNormalLabel: string; // modusnaam, taalonafhankelijk ("NORMAL")
   xrayActiveLabel: string; // modusnaam, taalonafhankelijk ("X-RAY")
   xrayToggleAria: Bilingual; // aria-label voor de X-ray-knop
-  themeDarkLabel: string; // modusnaam, taalonafhankelijk ("DARK")
-  themeLightLabel: string; // modusnaam, taalonafhankelijk ("LIGHT")
+  themeDarkLabel: Bilingual; // "DONKER" / "DARK"
+  themeLightLabel: Bilingual; // "LICHT" / "LIGHT"
   themeToggleAria: Bilingual; // aria-label voor de theme-knop
   xrayStatDetail: Bilingual; // extra technische regel onder LiveStatBadge
   explodeToggle: Bilingual; // knoplabel voor de exploded-view op ProjectCard

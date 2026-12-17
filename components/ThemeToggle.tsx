@@ -51,7 +51,7 @@ export default function ThemeToggle({
       <span
         className={theme === "dark" ? classes.optionActive : classes.option}
       >
-        {labels.themeDarkLabel}
+        {t(labels.themeDarkLabel)}
       </span>
       <span className={classes.divider} aria-hidden="true">
         /
@@ -59,7 +59,7 @@ export default function ThemeToggle({
       <span
         className={theme === "light" ? classes.optionActive : classes.option}
       >
-        {labels.themeLightLabel}
+        {t(labels.themeLightLabel)}
       </span>
     </button>
   );

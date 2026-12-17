@@ -8,7 +8,12 @@
 // uitgeschreven; lib/markdownRoutes.test.ts bewaakt dat ze gelijk blijven aan
 // PUBLIC_ROUTES en localizedPath() uit lib/site.ts.
 
-export type MarkdownPageSlug = "home" | "nidus" | "lowi";
+export type MarkdownPageSlug =
+  | "home"
+  | "nidus"
+  | "lowi"
+  | "log-tweede-corrector"
+  | "log-agents-in-het-lab";
 export type MarkdownLanguage = "nl" | "en";
 
 export interface MarkdownRoute {
@@ -27,6 +32,10 @@ export const MARKDOWN_ROUTES: readonly MarkdownRoute[] = [
   { path: "/en/nidus", basePath: "/nidus", language: "en", slug: "nidus" },
   { path: "/lowi", basePath: "/lowi", language: "nl", slug: "lowi" },
   { path: "/en/lowi", basePath: "/lowi", language: "en", slug: "lowi" },
+  { path: "/log/tweede-corrector", basePath: "/log/tweede-corrector", language: "nl", slug: "log-tweede-corrector" },
+  { path: "/en/log/tweede-corrector", basePath: "/log/tweede-corrector", language: "en", slug: "log-tweede-corrector" },
+  { path: "/log/agents-in-het-lab", basePath: "/log/agents-in-het-lab", language: "nl", slug: "log-agents-in-het-lab" },
+  { path: "/en/log/agents-in-het-lab", basePath: "/log/agents-in-het-lab", language: "en", slug: "log-agents-in-het-lab" },
 ];
 
 // Interne route handlers; nooit rechtstreeks gelinkt.

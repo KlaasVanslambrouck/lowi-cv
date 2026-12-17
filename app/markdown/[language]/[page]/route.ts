@@ -3,9 +3,10 @@ import { MARKDOWN_ROUTES } from "@/lib/markdownRoutes";
 import { absoluteUrl } from "@/lib/site";
 
 // Markdown-versie van een pagina. Niet rechtstreeks gelinkt: next.config.ts
-// herschrijft /, /nidus, /lowi en hun /en-versies hierheen wanneer de
-// Accept-header text/markdown noemt. Statisch: de inhoud komt volledig uit de
-// content, dus alle zes varianten worden tijdens de build gegenereerd.
+// herschrijft de pagina's uit MARKDOWN_ROUTES (/, /nidus, /lowi, de log en hun
+// /en-versies) hierheen wanneer de Accept-header text/markdown noemt. Statisch:
+// de inhoud komt volledig uit de content, dus alle varianten worden tijdens de
+// build gegenereerd.
 export const dynamic = "force-static";
 export const dynamicParams = false;
 

@@ -41,9 +41,9 @@ export const HOOFDSTUK_FASE: Record<LowiCelHoofdstukId, CelFase> = {
 
 // ===== Camera: brandpunt (x, y) in de tekening en vergroting =====
 
-const CAMERA: Record<CelFase, readonly [x: number, y: number, schaal: number]> = {
+export const CAMERA: Record<CelFase, readonly [x: number, y: number, schaal: number]> = {
   overzicht: [400, 405, 1],
-  membraan: [150, 420, 1.9],
+  membraan: [215, 415, 1.45],
   cytoplasma: [300, 545, 1.45],
   kern: [365, 392, 1.95],
   ribosomen: [505, 470, 2.5],
@@ -177,7 +177,7 @@ export function mitoTransformen(fase: CelFase): string[] {
 
 // ===== Labels: HTML, verankerd aan een punt in de tekening =====
 
-interface LabelAnker {
+export interface LabelAnker {
   id: CelLabelId;
   x: number;
   y: number;
@@ -185,7 +185,7 @@ interface LabelAnker {
   primair: boolean;
 }
 
-const LABEL_ANKERS: Record<CelFase, readonly LabelAnker[]> = {
+export const LABEL_ANKERS: Record<CelFase, readonly LabelAnker[]> = {
   overzicht: [],
   membraan: [{ id: "mem", x: 79, y: 440, kant: "r", primair: true }],
   cytoplasma: [

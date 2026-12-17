@@ -54,8 +54,8 @@ export const celTekst = {
 export const lowiPaginaTekst = {
   introNotitie: { nl: "één cel, zeven blikken", en: "one cell, seven views" },
   deelstappenNoot: {
-    nl: "Vereenvoudigde overgang — geen biologisch exacte simulatie.",
-    en: "Simplified transition — not a biologically exact simulation.",
+    nl: "Vereenvoudigde overgang, geen biologisch exacte simulatie.",
+    en: "Simplified transition, not a biologically exact simulation.",
   },
 } satisfies Record<string, Bilingual>;
 

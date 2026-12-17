@@ -1,0 +1,216 @@
+/* Het poppenhuis van Nidus (Poppenhuis.tsx). Gebruikt de bouwstenen uit
+   components/diorama (Wand, Vloer, Uitknip, OpDeVloer), die hun klassen uit
+   Diorama.module.css halen; de kleurvariabelen daarvan staan hier.
+   Geen filter/opacity/overflow op .camera of .rig (preserve-3d). */
+
+.podium {
+  --u: 0.25cqw;
+  /* overdag: wat uit focus is, zakt weg tot 7% (review 17/12) */
+  --vaag-sterkte: 0.93;
+  --d-wand-boven: #b9d5d3;
+  --d-wand-onder: #f0e6cd;
+  --d-ster: rgb(29 63 78 / 0);
+  --d-vloer: #e4ead0;
+  --d-vloer-rand: #cbd8ad;
+  --d-vloer-zij: #8aa774;
+  --d-vloer-onder: #5f7d52;
+  --d-schaduw: rgb(29 63 78 / 0.22);
+  --d-gloed: rgb(240 178 51 / 0);
+  --d-svg-filter: none;
+  --raam: #f6d98f;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+:global(html[data-cv-theme="dark"]) .podium,
+:global(html:not([data-cv-theme])) .podium {
+  --d-wand-boven: #0b2230;
+  --d-wand-onder: #24505e;
+  --d-ster: #fff3cf;
+  /* 's nachts: verdiepingen buiten focus 'licht uit' (donker, geen mist) */
+  --dim-sterkte: 0.94;
+  /* 's nachts: uit focus sterker vervagen (lijnen blijven anders zichtbaar) */
+  --vaag-sterkte: 0.95;
+  /* 's nachts een gedempt eiland: minder contrast met de lucht */
+  --d-vloer: #8fa088;
+  --d-vloer-rand: #7b8d72;
+  --d-vloer-zij: #5f7d52;
+  --d-vloer-onder: #3d5636;
+  --d-schaduw: rgb(5 20 28 / 0.4);
+  --d-gloed: rgb(255 196 105 / 0);
+  --raam: #ffd36b;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podium {
+    --dim-sterkte: 0.92;
+    --vaag-sterkte: 0.93;
+    --d-wand-boven: #b9d5d3;
+    --d-wand-onder: #f0e6cd;
+    --d-ster: rgb(29 63 78 / 0);
+    --d-vloer: #e4ead0;
+    --d-vloer-rand: #cbd8ad;
+    --d-vloer-zij: #8aa774;
+    --d-vloer-onder: #5f7d52;
+    --d-schaduw: rgb(29 63 78 / 0.22);
+    --d-gloed: rgb(240 178 51 / 0);
+    --raam: #f6d98f;
+  }
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(1100 * var(--u));
+  perspective-origin: 50% 40%;
+}
+
+.rig {
+  position: absolute;
+  left: 50%;
+  top: var(--rig-top, 52%);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  /* geen transition: useScrollCamera schrijft de camera per frame */
+  animation: binnen 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
+}
+
+@keyframes binnen {
+  from {
+    transform: scale3d(0.86, 0.86, 0.86) rotateX(-14deg) rotateY(-22deg) translate3d(0, calc(24 * var(--u)), 0);
+  }
+}
+
+.rig > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* vlakken (muren, vloeren, glas): blad in de ruimte, gaat mee uit focus */
+.vlak {
+  /* zachte randen (geen haarlijnen tussen vlakken) */
+  outline: 1px solid transparent;
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
+  transition: opacity 600ms ease;
+}
+
+.vlak > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.muur {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.binnen {
+  background: #efe2c4;
+  box-shadow: inset 0 0 0 1px rgb(29 63 78 / 0.25);
+}
+
+.buiten {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(7 * var(--u)), rgb(0 0 0 / 0.12) calc(7 * var(--u)) calc(7.6 * var(--u))),
+    #c9461f;
+  box-shadow: inset 0 0 0 1px #1d3f4e;
+}
+
+.snijrand {
+  background: #a8391a;
+  box-shadow: inset 0 0 0 1px #1d3f4e;
+}
+
+.vloer {
+  box-shadow: inset 0 0 0 1px rgb(29 63 78 / 0.4);
+}
+
+.vloerRand {
+  background: #7d5838;
+  box-shadow: inset 0 0 0 1px #1d3f4e;
+}
+
+.dak {
+  /* beide kanten zichtbaar: van onder zie je de binnenkant van het dak */
+  backface-visibility: visible;
+}
+
+/* stapstenen gaan mee uit focus (blad) */
+.padVlak {
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
+  transition: opacity 600ms ease;
+}
+
+/* 's nachts is het huis bij de stop "edge" weg: dan ook de kabel ernaartoe */
+:global(html[data-cv-theme="dark"]) .podium[data-stand="edge"] .kabel,
+:global(html:not([data-cv-theme])) .podium[data-stand="edge"] .kabel {
+  visibility: hidden;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podium[data-stand="edge"] .kabel {
+    visibility: visible;
+  }
+}
+
+.raam {
+  fill: var(--raam);
+}
+
+/* uit focus = vervaagd naar het papier van de pagina, niet grijs */
+.dim {
+  fill: var(--paper, #f4ecda);
+  transition: opacity 700ms ease;
+}
+
+.kamer {
+  width: 100%;
+  height: 100%;
+  transition: opacity 500ms ease, visibility 0s linear 0s;
+}
+
+.kamer > svg {
+  filter: drop-shadow(0 calc(1.2 * var(--u)) 0 rgb(29 63 78 / 0.3));
+}
+
+/* Kamers buiten focus verdwijnen (opacity alleen wordt in Chrome binnen
+   de 3D-ruimte niet volledig toegepast): eerst vervagen, dan verbergen. */
+.gedimd {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 500ms ease, visibility 0s linear 500ms;
+}
+
+.gloed {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--d-gloed), transparent);
+}
+
+.halo {
+  fill: rgb(240 178 51 / 0.22);
+}
+
+/* Beweging uit (knop of systeeminstelling, zie hooks/useBeweging). */
+:global(html[data-beweging="uit"]) .rig {
+  animation: none;
+}
+
+:global(html[data-beweging="uit"]) .kamer,
+:global(html[data-beweging="uit"]) .vlak,
+:global(html[data-beweging="uit"]) .dim {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rig {
+    animation: none;
+  }
+
+
+}

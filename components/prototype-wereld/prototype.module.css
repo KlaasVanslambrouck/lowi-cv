@@ -1,0 +1,302 @@
+/* PROTOTYPE fase 0 — wegwerpcode. */
+
+.root {
+  --paper: #f4ecda;
+  --card: #faf4e6;
+  --ink: #1d3f4e;
+  --mute: #4a6570;
+  --marker: 240 178 51;
+  --accent: #c9461f;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-karla), system-ui, sans-serif;
+  min-height: 100svh;
+  transition: background 0.8s ease, color 0.8s ease;
+}
+
+.nacht {
+  --paper: #102d38;
+  --card: #153846;
+  --ink: #f4ecda;
+  --mute: #a9bcbf;
+  --marker: 214 169 77;
+}
+
+/* ── canvas ─────────────────────────────────────────────── */
+
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  touch-action: pan-y; /* verticaal = scroll, horizontaal = draaien */
+  opacity: 0;
+  transition: opacity 0.9s ease;
+}
+
+.zichtbaar {
+  opacity: 1;
+}
+
+.met3D {
+  background: transparent;
+}
+
+.laden {
+  position: fixed;
+  right: 2rem;
+  bottom: 2rem;
+  z-index: 1;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.5rem;
+  color: var(--mute);
+}
+
+/* ── balk ───────────────────────────────────────────────── */
+
+.balk {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  left: 0.75rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+  align-items: center;
+  pointer-events: none;
+}
+
+.balk > * {
+  pointer-events: auto;
+}
+
+.label {
+  margin-right: auto;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.25rem;
+  background: rgb(var(--marker) / 0.75);
+  color: #1d3f4e;
+  padding: 0 0.4rem;
+}
+
+.knop {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/* ── secties en kaarten ─────────────────────────────────── */
+
+.secties {
+  position: relative;
+  z-index: 1;
+  pointer-events: none; /* lege ruimte laat slepen door naar de wereld */
+}
+
+.sectie {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 4.5rem 1.25rem 1.25rem;
+}
+
+.kaart {
+  pointer-events: auto;
+  max-width: 26rem;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  padding: 1.25rem 1.4rem;
+  box-shadow: 4px 4px 0 var(--ink);
+  line-height: 1.5;
+  transition: background 0.8s ease;
+}
+
+.kaart h2,
+.titel {
+  font-family: var(--font-alfa-slab-one), serif;
+  font-weight: 400;
+  margin: 0.1rem 0 0.5rem;
+}
+
+.titel {
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.05;
+  background: linear-gradient(transparent 55%, rgb(var(--marker) / 0.7) 55%);
+  display: inline;
+}
+
+.boven {
+  margin: 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.3rem;
+  color: var(--accent);
+}
+
+.plekNaam {
+  text-decoration: underline;
+  text-decoration-thickness: 0.35em;
+  text-underline-offset: -0.15em;
+  text-decoration-skip-ink: none;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+}
+
+.tags li {
+  font-size: 0.8rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+}
+
+.acties a,
+.paneel a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font-family: var(--font-caveat), cursive;
+  font-size: 1.2rem;
+  color: var(--mute);
+}
+
+.open {
+  font: inherit;
+  font-weight: 700;
+  color: #1d3f4e;
+  background: rgb(var(--marker) / 0.9);
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+  cursor: pointer;
+}
+
+/* ── paneel ─────────────────────────────────────────────── */
+
+.paneel {
+  position: fixed;
+  z-index: 4;
+  right: 1rem;
+  top: 4rem;
+  width: min(24rem, calc(100vw - 2rem));
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 6px 6px 0 var(--ink);
+  padding: 1.25rem 1.4rem;
+  line-height: 1.5;
+}
+
+.paneel h2 {
+  font-family: var(--font-alfa-slab-one), serif;
+  font-weight: 400;
+  margin: 0.1rem 0 0.5rem;
+}
+
+.sluit {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.6rem;
+  font-size: 1.5rem;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.todo {
+  font-size: 0.8rem;
+  color: var(--mute);
+  font-style: italic;
+}
+
+/* ── rustige weergave / fallback ────────────────────────── */
+
+.rustig .sectie {
+  min-height: auto;
+  padding: 1rem 1.25rem;
+}
+
+.rustig .sectie:first-child {
+  padding-top: 4.5rem;
+}
+
+.rustig .secties {
+  pointer-events: auto;
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.rustig .kaart {
+  max-width: none;
+  width: 100%;
+}
+
+/* ── mobiel: kaarten onderaan, wereld bovenaan ──────────── */
+
+@media (max-width: 767px) {
+  .met3D .sectie {
+    align-items: flex-end;
+  }
+
+  .met3D .kaart {
+    max-width: none;
+    width: 100%;
+    padding: 1rem 1.1rem;
+  }
+
+  .paneel {
+    top: auto;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: auto;
+    border-radius: 12px 12px 0 0;
+    border-bottom: 0;
+    box-shadow: 0 -4px 0 var(--ink);
+  }
+
+  .label {
+    font-size: 1rem;
+  }
+
+  .knop {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+  }
+}
+
+/* ── look-dev meter ─────────────────────────────────────── */
+
+.meter {
+  position: fixed;
+  left: 0.75rem;
+  bottom: 0.75rem;
+  z-index: 3;
+  margin: 0;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 0.75rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  padding: 0.2rem 0.5rem;
+}

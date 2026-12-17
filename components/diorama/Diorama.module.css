@@ -1,0 +1,216 @@
+/* Papieren diorama's voor de portfolio, naar de kerstpagina
+   (components/kerst/Diorama.module.css), maar in het palet van het schetsboek
+   en met dag/nacht via html[data-cv-theme].
+
+   De scène zelf (container met --u = 1/400 breedte, camera, rig en de
+   kleurvariabelen --d-*) staat in Poppenhuis.module.css en Dorp.module.css;
+   hier enkel de bouwstenen: vloer, wand, uitknipsels, vlakken en tekst.
+
+   Regels uit het UX-onderzoek (docs/redesign-3d/DIORAMA.md):
+   - geen filter/opacity/overflow op 3D-groepen (dat maakt preserve-3d plat);
+     enkel op bladeren (de SVG's);
+   - geen eindeloze beweging: de scène komt binnen en staat dan stil; lichtjes
+     knipperen een paar keer en stoppen (WCAG 2.2.2);
+   - de scène is decoratief (aria-hidden): alle inhoud staat als HTML in de
+     kaartjes ernaast. */
+
+/* ---------- vloer ---------- */
+
+.schijf {
+  border-radius: 50%;
+}
+
+.schijf0 { background: var(--d-vloer-onder); }
+.schijf1 { background: var(--d-vloer-zij); }
+.schijf2 {
+  background: radial-gradient(closest-side, var(--d-vloer) 0%, var(--d-vloer) 62%, var(--d-vloer-rand) 100%);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.35);
+}
+
+.vlak {
+  /* plat stuk op de vloer; de inhoud (SVG) kiest zijn eigen vorm */
+  pointer-events: none;
+}
+
+.vloerschaduw {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--d-schaduw), transparent);
+  pointer-events: none;
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.7));
+  transition: opacity 600ms ease;
+}
+
+.gloed {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--d-gloed), transparent);
+  pointer-events: none;
+}
+
+/* ---------- gebogen wand ---------- */
+
+.wand {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(180deg, var(--d-wand-boven) 0%, var(--d-wand-onder) 100%);
+  box-shadow: inset 0 0 0 999px rgb(10 30 40 / var(--schaduw, 0));
+  pointer-events: none;
+}
+
+.wandInhoud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wandster {
+  position: absolute;
+  width: 4%;
+  aspect-ratio: 1;
+  background: var(--d-ster);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+/* ---------- focus: regio's uit focus worden lichter ---------- */
+
+.regio {
+  transform-style: preserve-3d;
+}
+
+.regio > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* 's Nachts verdwijnt wat uit focus is helemaal (licht uit): eerst vervagen,
+   dan verbergen. Opacity alleen blijft in Chrome binnen de 3D-ruimte deels
+   zichtbaar; visibility maakt de ruimte niet plat. */
+.regio {
+  transition: visibility 0s linear 0s;
+}
+
+:global(html[data-cv-theme="dark"]) .regio[data-vaag="true"],
+:global(html:not([data-cv-theme])) .regio[data-vaag="true"] {
+  visibility: hidden;
+  transition: visibility 0s linear 600ms;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .regio[data-vaag="true"] {
+    visibility: visible;
+  }
+}
+
+/* ---------- uitknipsels ---------- */
+
+.uitknip {
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+/* Geen pop-up per object meer: de scène komt als geheel binnen (rustiger). */
+.recht {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+}
+
+/* vervagen op de tekening zelf (blad), niet op het 3D-element */
+.recht > * {
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
+  transition: opacity 600ms ease;
+}
+
+.recht > svg {
+  filter: var(--d-svg-filter);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: var(--d-svg-filter);
+}
+
+/* tik op een uitknipsel */
+.recht:global(.getikt),
+.recht:global(.uitgelicht) {
+  animation: wiebel 600ms ease-in-out both;
+}
+
+.recht[data-beweging="hup"]:global(.getikt),
+.recht[data-beweging="hup"]:global(.uitgelicht) {
+  animation: hup 650ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes wiebel {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  50% { transform: rotate(3deg); }
+  75% { transform: rotate(-1.5deg); }
+}
+
+@keyframes hup {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.06, 0.92); }
+  45% { transform: translateY(-14%) scale(0.96, 1.05); }
+  75% { transform: translateY(0) scale(1.04, 0.96); }
+}
+
+
+.raam {
+  fill: #f6d98f;
+}
+
+:global(html[data-cv-theme="dark"]) .raam,
+:global(html:not([data-cv-theme])) .raam {
+  fill: #ffd36b;
+}
+
+/* ---------- tekst in de ruimte (niet aanklikbaar) ---------- */
+
+.ruimte {
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.ruimtetekst {
+  opacity: calc(1 - var(--vaag, 0));
+  transition: opacity 500ms ease, transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+  transform: translateX(-50%);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: max(11px, calc(9 * var(--u)));
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* ---------- rustige weergave: eindstand ---------- */
+
+/* Beweging uit: de knop (hooks/useBeweging) of de systeeminstelling. */
+:global(html[data-beweging="uit"]) .recht {
+  animation: none !important;
+}
+
+:global(html[data-beweging="uit"]) .recht > *,
+:global(html[data-beweging="uit"]) .regio,
+:global(html[data-beweging="uit"]) .vloerschaduw,
+:global(html[data-beweging="uit"]) .ruimtetekst {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recht {
+    animation: none !important;
+  }
+
+  .ruimtetekst {
+    transition: none;
+  }
+}

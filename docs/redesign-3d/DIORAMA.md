@@ -1,0 +1,224 @@
+# Diorama-pagina's: wijzigingslog en keuzes
+
+Branch `feat/diorama-paginas`. Deze branch is gemaakt van `feat/3d-redesign`, met `main` erin gemerged. Hij staat in een aparte worktree (`~/Repo/lowi-cv-diorama`), zodat het kerstspel in `~/Repo/lowi-cv` ongestoord verder kan. Stand: 2026-12-17.
+
+## Vraag
+
+Het concept van het papieren kerst-diorama (`components/kerst/Diorama.tsx`) doortrekken naar de andere pagina's, met de informatie van elke pagina op of in het diorama. Het celconcept van LOWI moet overeind blijven.
+
+## Keuzes van Klaas (17/12)
+
+1. **Scène = pagina.** Het diorama vult het scherm en de pagina wordt de scène. Scrollen laat de camera door het diorama reizen. De inhoud staat op papieren kaartjes in de scène, en alle tekst blijft gewone HTML.
+2. **De papieren 3D-cel op LOWI.** Het concept blijft hetzelfde: één cel, zeven blikken, en scrollen opent de cel. De cel zelf is nu een gelaagde papercut in 3D. Er zijn geen bordjes en er is geen tweede cel.
+
+Een eerste poging werd afgewezen: een klein diorama naast de bestaande hero, met bordjes als links. Die was "niet wow", en de cel stond er raar in. Die code is verwijderd.
+
+## Per pagina
+
+| Pagina | Scène | Wat de camera doet | Inhoud |
+|---|---|---|---|
+| Home `/`, `/en` | **Papieren dorp** (`components/home/dorp/`): je atelier, de glazen LOWI-serre met de papieren cel, het mini-poppenhuis van Nidus, de ITP-studio en het loopbaanpad (2010 mengtafel → 2012 podium → 2021 analyse → 2026 nu) | Overzicht → Nidus → LOWI → atelier → pad | De kaartjes zijn de hero, Nidus, LOWI, "Wie ik ben" en "Ervaring". Daarna volgt de rest van de pagina ongewijzigd: LOWI-sectie, opleiding, skills, projecten en contact. |
+| LOWI `/lowi`, `/en/lowi` | **Papieren cel** (`components/lowi-cel/PapierCel.tsx`): elk deel is een vel papier op een eigen hoogte, met schaduw | Bij het laden ligt de tekening plat en vouwt ze open. Per hoofdstuk vliegt en kantelt de camera naar het organel, dat omhoog komt. Labels zijn speldjes met vlaggetjes. | De hoofdstuktekst staat op papieren kaartjes boven de cel. De cel is de grote sticky kolom en loopt ingezoomd onder de tekst door. |
+| Nidus `/nidus`, `/en/nidus` | **Opengewerkt poppenhuis** (`components/nidus/huis/`): het nest op de nok = AI, de zolder = client, de eerste verdieping = API (één deur), het gelijkvloers = data, het tuinhuis = edge (Pi) | Overzicht → nest → zolder → API → data → tuinhuis → huisregels | De intro en de architectuursectie worden één scène met kaartjes per laag: componenten, tech, hosting, rol en principes. Daarna volgen de interface (mockups), de beslissingen en de code, ongewijzigd. |
+
+De twee oude proefcases zijn sinds de bouwronde van 17/12 korte log-posts (`/log/...`, `content/logPosts.ts`): een rustige leespagina, zonder eigen diorama.
+
+## Regels uit het UX-onderzoek
+
+Bronnen: NN/g, W3C/WAI en web.dev.
+
+- De naam, de rol en de CTA zijn gewone HTML, meteen leesbaar en vóór elke animatie (recruiters).
+- De scènes zijn decoratief (`aria-hidden`). Alle inhoud staat in de kaartjes, dus schermlezers, SEO en agents zien dezelfde tekst als vroeger.
+- Er is geen eindeloze beweging (WCAG 2.2.2). Scènes komen binnen en staan dan stil, en lichtjes knipperen een paar keer. De zweefbeweging van de cel heeft de bestaande pauzeknop.
+- Bij `prefers-reduced-motion` zijn er geen animaties of overgangen.
+- Op `.camera`, `.rig` en `.groep` staan geen `filter`, `opacity` of `overflow`, want dat maakt `preserve-3d` plat. Die eigenschappen staan enkel op de bladeren (SVG's).
+- Ankers en sectie-id's (analytics) blijven gelijk: `#about`, `#experience`, `#nidus-intro`, `#nidus-architectuur` en `#lowi-cel-*`.
+
+## Ronde 2: vloeiend en toegankelijk (17/12)
+
+Feedback van Klaas: "niet vloeiend, het hakt van de ene naar de andere plaats. Denk ook aan accessibility."
+
+- **Camera volgt de scroll** (`hooks/useScrollCamera.ts`). Elk `[data-phase]`-element is een halte. De camera staat op de halte als dat kaartje in het midden staat, en glijdt daartussen mee (smoothstep, met een rustzone rond elke halte), met lichte inertie. Bij grote verplaatsingen zoomt hij onderweg uit in een boog. Er is geen scroll-hijacking en geen React-render per frame.
+- **Beweging aan/uit** (`hooks/useBeweging.ts`, `components/diorama/BewegingKnop.tsx`):
+  - Een zichtbare knop "Beweging" met `aria-pressed`. De keuze wordt onthouden en geldt op alle pagina's.
+  - Zonder eigen keuze volgt de knop `prefers-reduced-motion`.
+  - Met beweging uit springt de camera naar de dichtstbijzijnde halte, en er zijn geen intro-, pop- of knipperanimaties.
+  - Op LOWI doet de bestaande knop "Beweging pauzeren" hetzelfde.
+- **Controle:**
+  - axe (WCAG 2.2 AA) op `/`, `/lowi`, `/nidus` en `/en`, licht en donker: 0 schendingen in de scènes.
+  - Wat axe wel vindt, bestond al:
+    - `statusChipMuted` (home, LOWI-sectie): contrast;
+    - `statusAccent` (LOWI-projecten): contrast;
+    - `NidusMockups`: contrast, `aria-required-children` en een scrollbaar vlak zonder focus. Dat component mag niet aangeraakt worden.
+  - Tabvolgorde: header → bewegingsknop → kaartjes in leesvolgorde, met overal zichtbare focus.
+  - De pauzeknop van de cel staat nu rechtsboven, zodat de vaste Jarvis-knop hem niet bedekt (2.4.11).
+
+## Ronde 3: rust (17/12)
+
+Feedback van Klaas: "alles is nu heel druk", met daarna de opdracht "doe alle zes, stop niet tot het rustig is, mik op minstens 9/10". Werkwijze: telkens bouwen, screenshots nemen (desktop en mobiel, licht en donker, mobiel op DPR 3) en een onafhankelijke reviewer laten scoren. Na vijf rondes stond alles op 9/10.
+
+| Pagina | Desktop licht | Desktop donker | Mobiel licht | Mobiel donker |
+|---|---|---|---|---|
+| Home | 9 | 9 | 9 | 9 |
+| Nidus | 9 | 9 | 9 | 9 |
+| LOWI | 9 | 9 | 9 | 9 |
+
+De eerste beoordeling lag op 4,5 tot 7.
+
+Wat de rust bracht:
+- **Eén plek tegelijk scherp** (`Regio` in `components/diorama/Kamer.tsx`).
+  - Overdag vervaagt de rest naar het papier. 's Nachts gaat het licht uit: de rest verdwijnt volledig (`visibility`).
+  - Opacity alleen werd in Chrome binnen de 3D-ruimte niet volledig toegepast.
+  - Bij Nidus verdwijnen de kamers buiten focus.
+- **Kalme achtergrond:**
+  - een naadloze lucht, zonder wand, wolken of zon; 's nachts enkel een maan en een paar sterren;
+  - een papier-scrim achter de kaartjes (overdag), lichte kaartjes zonder blur, en 's nachts een gedempt eiland.
+- **Minder op de kaartjes:**
+  - één display-kop per kaartje en minder handschrift;
+  - de hero met enkel rol, naam, stelling en CTA;
+  - op LOWI één leesbare kolom en geen standlabel in de scène.
+- **Interface:**
+  - X-ray en Beweging zijn icoonknoppen in de header geworden;
+  - lichtere schakelaars, met de nav altijd in het midden;
+  - de Jarvis-knop verbergt zich tijdens het lezen (op mobiel een rond icoon).
+- **Beweging:** geen pop-ups per object, geen knipperen, zweven, parallax of wapperen. De scène komt als geheel binnen.
+- **Mobiel:** hetzelfde systeem op elke pagina: de scène bovenaan, de kaartjes schuiven erover (ook LOWI).
+- **Scherpte:** de papierlagen van de cel worden op 2× getekend, zodat ze ingezoomd scherp blijven.
+- **Donker:** de fluo-markering is een lage band (op x-hoogte las ze als een doorhaling).
+
+Gedeelde onderdelen die in deze ronde ook veranderden: `components/sketch/sketch.module.css` (markering in het donker), `styles/siteChrome.module.css` en `SiteHeader.tsx`/`XrayToggle.tsx` (header), en `components/jarvis/JarvisAsk.*` (zwevende knop).
+
+## Ronde 4: de boodschap (17/12, bouwronde)
+
+Volgt op het UX- en tekstonderzoek (Obsidian: `UX- en tekstonderzoek portfolio 2026-12-17`). Main (met PR #8) is eerst in de branch gemerged.
+
+**Beslist door Klaas:**
+- Klanten zijn de hoofddoelgroep, maar ook klanten willen de CV zien. Daarom staat "CV" overal op één klik.
+- De ene zin: "Ik help organisaties van AI-ambitie naar iets dat echt werkt.", met "Eerst begrijpen. Dan bouwen." als handtekening.
+- Linguix en biotech waren proefcases bij een sollicitatie. Ze worden vage log-posts, en Datashift wordt nergens vermeld.
+- X-ray verdwijnt.
+- Geen "Aanbod" in de navigatie.
+- Over het bureau: trajecten lopen normaal via In The Pocket, maar een klant mag ook via Klaas binnenkomen.
+- `NidusMockups` mag aangepast worden.
+
+**Home = rondleiding in zes haltes** (`components/home/dorp/`). De camera gaat overzicht → studio → huis → serre → pad → brievenbus:
+
+| Halte | Plek | Kaartje |
+|---|---|---|
+| `overzicht` | het eiland | rol, naam, de ene zin, handtekening, *Mail me* en *Bekijk mijn CV* |
+| `studio` | In The Pocket-studio en atelier | "Waarmee je bij mij terecht kunt" (uit `llms.txt`), de bureauzin en "Vertel me waar je staat" |
+| `nidus` | het poppenhuis | "Wat ik maakte": Nidus plus de twee log-posts (`LogLinks.tsx`) |
+| `lowi` | de serre | "Hoe ik werk", met LOWI als lab |
+| `pad` | het loopbaanpad | `Loopbaan.tsx`: CV in het kort (nieuwste eerst), opleiding en talen, PDF, en de volledige CV in een `<details>` |
+| `post` | de brievenbus | contact |
+
+- De vlakke CV-pagina na de scène is weg, net als de X-ray-strook.
+- Ankers: `#werk`, `#cv` (ook `#experience`), `#contact`.
+- Sectie-id's voor analytics: `hero`, `aanbod`, `werk`, `werkwijze`, `experience`, `contact`.
+
+**Overal:**
+- **Header:** Werk · LOWI · Nidus · CV · Contact. Op mobiel staat "CV" naast de menuknop. Er is een skip-link "Naar de inhoud" (`#inhoud`).
+- **Footer:** mailadres, CV (PDF), LinkedIn en de privacyzin, op elke pagina.
+- **Tekst:**
+  - Geen em dashes in de zichtbare tekst en de paginatitels.
+  - LOWI heet overal "lab".
+  - Eén tagline voor Nidus: "Het digitale zenuwstelsel van ons huis".
+  - De themaknoppen heten DONKER/LICHT, met het aria-label "Licht thema" en `aria-pressed`.
+  - Het Jarvis-label is "antwoordt uit mijn site".
+
+**Nidus:**
+- Nieuwe intro en titel "Nidus: case study".
+- De sectie "Code" is vervangen door een slot met een mailknop (`NidusSlot.tsx`).
+- De koppen heten "Interface" en "Beslissingen".
+- Bij elke beslissing staat één regel "Voor een organisatie:" (veld `les`).
+- Geen markeerstift meer per beslissing.
+
+**`NidusMockups`:**
+- In donker gedimd.
+- Op schermen onder 600 px start de mockup in "Mobiel".
+- De Web/Mobiel-knoppen staan in een `role="group"`.
+- De scrollvlakken zijn focusbaar.
+- Er staan geen koppen meer in de paginastructuur.
+- Het contrast is verbeterd (aparte tekstvarianten voor amber, terra en sage).
+- Niet-werkende menu-items zijn echt grijs, met een uitleg eronder.
+
+**LOWI:**
+- De brugzin staat in het slot.
+- "Één lab" is verbeterd.
+- Op mobiel staat de tekst in het eerste scherm.
+- In de stand "membraan" is de vulling een doorschijnend vlies in plaats van een volle teal vlek.
+- De projectkaartjes zijn zacht, zonder harde gekleurde schaduw.
+- De pijlen lopen niet meer over de tekst.
+- Onderaan staat ook "Contact opnemen".
+
+**Rust:**
+- Overdag zakt wat uit focus is weg tot ongeveer 7% (`--vaag-sterkte: 0.93`).
+- 's Nachts blijven de bomen rond de brievenbus staan.
+- Op mobiel begint elk kaartje na de eerste halte onder een strook scène (30svh).
+
+**Log** (`content/logPosts.ts`, `components/log/`):
+- Twee posts: `/log/tweede-corrector` en `/log/agents-in-het-lab`.
+- Ze zijn vaag gehouden, zonder klant, werkgever of sollicitatie. Het label is "Proefcase".
+- De oude `/cases/*`-URL's sturen permanent door.
+- Alle Linguix- en biotechcode en -content is verwijderd. Datashift staat wel nog in de git-historie (publieke repo). Op main blijft `/cases/linguix` live tot de merge; Klaas wil dat ook zo.
+
+**Controle:**
+- Een onafhankelijke reviewer scoorde vier rondes. De scores staan in de tabel hieronder.
+- Op de productiebuild en de dev-server zijn alle pagina's in vier modi 20 keer geladen, telkens zonder foutscherm. Het foutscherm dat de reviewer af en toe zag, kwam van HMR tijdens het bewerken.
+- typecheck, eslint en vitest (582 groen) zijn schoon.
+
+**Eindscore (onafhankelijke reviewer, ronde 8):** alles 9/10.
+
+| Onderdeel | Desktop licht | Desktop donker | Mobiel licht | Mobiel donker |
+|---|---|---|---|---|
+| Rust: home | 9 | 9 | 9 | 9 |
+| Rust: Nidus (incl. mockup) | 9 | 9 | 9 | 9 |
+| Rust: LOWI | 9 | 9 | 9 | 9 |
+| Rust: log | 9 | 9 | 9 | 9 |
+
+Boodschap voor klant, recruiter en vakgenoot: 9. CV vinden en contact vinden: 9. Copy: 9. Toegankelijkheid (axe 0 fouten in 15 combinaties, toetsenbord in orde): 9.
+
+Verloop: ronde 1 lag tussen 6 en 7,5 (Nidus, klant, copy, toegankelijkheid). Daarna kwamen er nog verbeterpunten op mobiel:
+- de camera wacht op het kaartje (`kaartAnker` in `useScrollCamera`);
+- het onderwerp staat in een strook boven het kaartje;
+- de Nidus-kaartjes plakken onder het object (`usePlakHoogte`).
+
+Verbeterpunten die niet onder 9 duwen:
+- op Nidus mobiel staat een vertrekkend kaartje even zonder object;
+- op 375×667 bedekken lange kaartjes hun object;
+- op home mobiel staat een korte lege band tussen de hero en het aanbod;
+- op LOWI desktop hebben de hoofdstuknummers geen zichtbare labels;
+- de contacthalte in donker heeft drie scherpe objecten.
+
+## Gewijzigde bestanden
+
+Nieuw:
+- `components/diorama/`: de bouwstenen (`Kamer.tsx`, `maat.ts`, `papier.tsx`, `Diorama.module.css`) en de gedeelde scène-layout (`Scene.module.css`).
+- `components/lowi-cel/PapierCel.tsx` en `.module.css`.
+- `components/nidus/huis/`: `Poppenhuis.tsx`, `NidusHuisScene.tsx` en hun CSS.
+- `components/home/dorp/`: `Dorp.tsx`, `DorpScene.tsx` en hun CSS.
+
+Aangepast:
+- `components/lowi-cel/LowiCelPagina.tsx` en `.module.css`: gebruiken nu `PapierCel`, met kaartjes en een grotere celkolom.
+- `components/lowi-cel/celFasen.ts`: `CAMERA`, `LABEL_ANKERS` en `LabelAnker` worden nu geëxporteerd. Dat is enkel een export; het gedrag blijft hetzelfde.
+- `components/routes/NidusRoute.tsx`: `NidusHuisScene` vervangt de intro en de architectuursectie.
+- `components/HomePage.tsx`: `DorpScene` vervangt de hero, het duo, "Wie ik ben" en "Ervaring".
+
+Niet aangeraakt: `components/kerst/*` (live, QR-kaart), het kerstspel, `NidusMockups`.
+
+Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `home/SystemSketch.tsx` (met de X-ray-labels in de hero), `nidus/NidusIntro.tsx`, `nidus/NidusArchitecture.tsx` en `NidusArchitectureLegend`, en `lowi-cel/CelTekening.tsx`. `CelTekening.module.css` wordt nog gebruikt voor het kader.
+
+## Testen
+
+- Lokaal: `npx next dev -p 3300` in de worktree. Screenshots met Playwright, desktop (1440×900) en mobiel (390×844), licht en donker, NL en EN.
+- `npm run typecheck` en `eslint` zijn schoon op de gewijzigde mappen.
+- `vitest`: 511 groen, 2 overgeslagen. De twee kerstspel-timeouts uit de eerste ronde (`banen.test.ts`) slagen nu: ze zijn wankel onder load.
+
+## Open
+
+- **Volgende sessie: een uitgebreide case over het kerstproject** (Obsidian/geheugen: kerstcase-portfolio). Beelden enkel waar Klaas op staat, of figuren die geen familie zijn (zoals Wolleke).
+- Testen op de telefoon met een productiebuild (`npm run build && ./node_modules/.bin/next start -p 3200 -H 0.0.0.0`), vooral in Safari.
+- Prestaties meten: aantal lagen en geheugen op mobiel.
+- Ongebruikte componenten opruimen. Na deze ronde zijn onder meer niet meer in gebruik: `Hero`, `HomeDuo`, `SystemSketch`, `XrayStackStrip`, `LowiSection`, `ProjectCard`, `ContactFooter`, `ExperienceTimeline`, `Skills`, `EducationLanguages`, `NidusIntro`, `NidusArchitecture`, `NidusPlaceholder` (verwijderd), `CelTekening`, `ControlStack`/`XrayToggle` en de X-ray-context. Ook `three` en `@react-three/*` hingen enkel nog aan het verwijderde biotechlabo.
+- `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting.
+- Bij de merge naar main: `/cases/linguix` gaat dan offline (redirect zit in deze branch).
