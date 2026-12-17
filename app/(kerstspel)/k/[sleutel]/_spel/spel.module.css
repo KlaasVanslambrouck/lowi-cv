@@ -370,3 +370,54 @@
   width: 96px;
   height: 112px;
 }
+
+/* ---------- de weg terug: kerstkaart en film ---------- */
+
+.uitweg {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.uitweg.boven {
+  margin: -6px 0 14px;
+}
+
+.uitweg a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: 3px;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #2a1a08;
+  background: #f3ead8;
+  box-shadow: 0 6px 12px -6px #000a;
+  transform: rotate(-1.5deg);
+  transition: transform 160ms ease;
+}
+
+.uitweg a:nth-child(2) {
+  transform: rotate(1.2deg);
+}
+
+.uitweg a:hover,
+.uitweg a:focus-visible {
+  transform: rotate(0deg) translateY(-1px);
+}
+
+.uitweg a:focus-visible {
+  outline: 2px solid var(--goud);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uitweg a {
+    transition: none;
+  }
+}

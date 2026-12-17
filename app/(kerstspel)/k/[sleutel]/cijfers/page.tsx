@@ -20,8 +20,8 @@ async function haalCijfers(): Promise<Cijfers | "geen" | "fout"> {
   const opslag = tellingOpslag();
   if (!opslag) return "geen";
   try {
-    const { bezoeken, potjes } = await opslag.lees();
-    return berekenCijfers(bezoeken, potjes);
+    const { bezoeken, potjes, film } = await opslag.lees();
+    return berekenCijfers(bezoeken, potjes, film);
   } catch {
     return "fout";
   }
@@ -78,6 +78,37 @@ function Inhoud({ c }: { c: Cijfers }) {
                   <td>{dag(d.dag)}</td>
                   <td>{d.toestellen}</td>
                   <td>{d.keren}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </section>
+
+      <section>
+        <h2>Kerstfilm</h2>
+        <div className={styles.getallen}>
+          <Getal waarde={c.film.toestellen} label="toestellen" />
+          <Getal waarde={c.film.gestart} label="keer gestart" />
+          <Getal waarde={c.film.uitgekeken} label="tot het einde" />
+        </div>
+        {c.film.perDag.length > 0 && (
+          <table>
+            <thead>
+              <tr>
+                <th>Dag</th>
+                <th>Toestellen</th>
+                <th>Gestart</th>
+                <th>Tot het einde</th>
+              </tr>
+            </thead>
+            <tbody>
+              {c.film.perDag.map((d) => (
+                <tr key={d.dag}>
+                  <td>{dag(d.dag)}</td>
+                  <td>{d.toestellen}</td>
+                  <td>{d.gestart}</td>
+                  <td>{d.uitgekeken}</td>
                 </tr>
               ))}
             </tbody>

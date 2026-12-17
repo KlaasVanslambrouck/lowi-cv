@@ -3,12 +3,19 @@
 // (bv. Klik_v01_site.mp4). Zonder die naam blijft de film "binnenkort", zodat de knop pas
 // verschijnt als het bestand er echt staat. Een nieuwe versie = enkel de env aanpassen.
 
+import { lokaleMap } from "./kerstspel/lokaleAssets";
+
 const FILM_NAAM = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.mp4$/;
 
 /** De bestandsnaam uit KERST_FILM, of null als ze ontbreekt of ongeldig is (geen paden). */
 export function kerstFilmNaam(env: Record<string, string | undefined> = process.env): string | null {
   const naam = env.KERST_FILM?.trim();
   return naam && FILM_NAAM.test(naam) && !naam.includes("..") ? naam : null;
+}
+
+/** Of de film hier te zien is: een geldige naam én een plek om hem te halen (bucket of lokale map). */
+export function kerstFilmBeschikbaar(): boolean {
+  return !!(kerstFilmNaam() && (process.env.KERSTSPEL_BUCKET || lokaleMap()));
 }
 
 export interface Bereik {

@@ -147,6 +147,50 @@
   transform: rotate(-3deg);
 }
 
+/* Na ?film: de film staat klaar, één tik start hem (met geluid). */
+.wacht {
+  position: absolute;
+  inset: 6px; /* binnen het papieren randje, zoals .einde */
+  border-radius: 3px;
+  display: grid;
+  place-items: center;
+  background: rgba(15, 18, 34, 0.35);
+}
+
+.speel {
+  padding: 16px 26px 15px;
+  border: 0;
+  border-radius: 2px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--inkt);
+  background: rgb(240 178 51);
+  box-shadow: 0 14px 24px -10px rgba(0, 0, 0, 0.7);
+  transform: rotate(-2deg);
+  cursor: pointer;
+  transition: transform 160ms ease;
+}
+
+.speel:hover,
+.speel:focus-visible {
+  transform: rotate(0deg) scale(1.04);
+}
+
+/* Klein, onder de twee grote knoppen op de eindkaart. */
+.terug {
+  margin-top: 2px;
+  padding: 10px 12px;
+  border: 0;
+  font: inherit;
+  font-size: 0.95rem;
+  color: #fff1d6;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 .melding {
   margin: 0;
   font-size: 1rem;
@@ -183,6 +227,8 @@
 
 .knop:focus-visible,
 .geluid:focus-visible,
+.speel:focus-visible,
+.terug:focus-visible,
 .sluit:focus-visible {
   outline: 2px solid #f6c453;
   outline-offset: 3px;
@@ -193,16 +239,16 @@
 .sluit {
   position: absolute;
   top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
-  width: 44px;
-  height: 44px;
+  left: max(10px, env(safe-area-inset-left));
+  min-height: 44px;
   display: grid;
   place-items: center;
-  padding: 0;
+  padding: 0 16px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 22px;
   font: inherit;
-  font-size: 1.9rem;
+  font-weight: 600;
+  font-size: 1rem;
   line-height: 1;
   color: #fbf6ec;
   background: rgba(255, 255, 255, 0.12);
@@ -213,7 +259,7 @@
   background: rgba(255, 255, 255, 0.22);
 }
 
-/* Op een gsm staat het kruisje over de film, rechtsboven in het papieren randje. */
+/* Op een gsm staat "← kerstkaart" over de film, linksboven in het papieren randje. */
 @media (max-aspect-ratio: 10 / 16) {
   .sluit {
     background: rgba(15, 18, 34, 0.55);
@@ -229,6 +275,7 @@
   }
 
   .knop,
+  .speel,
   .stil {
     transition: none;
   }

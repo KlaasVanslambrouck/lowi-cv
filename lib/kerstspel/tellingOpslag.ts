@@ -2,11 +2,11 @@ import "server-only";
 
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/server";
 import { lokaleMap } from "./lokaleAssets";
-import { type BezoekRij, geheugenTelling, maakToestelVan, type PotjeRij, type TellingOpslag } from "./telling";
+import { type BezoekRij, type FilmRij, type FilmSoort, geheugenTelling, maakToestelVan, type PotjeRij, type TellingOpslag } from "./telling";
 
 // Waar de telling staat:
-// - Supabase (kerst_bezoeken, kerstspel_potjes, via de functies uit de migratie kerst_telling,
-//   enkel met de service role) als die geconfigureerd is;
+// - Supabase (kerst_bezoeken, kerstspel_potjes, kerst_filmkijkers, via de functies uit de
+//   migraties kerst_telling en kerst_film, enkel met de service role) als die geconfigureerd is;
 // - anders, enkel bij lokaal ontwikkelen (lokale assetmodus), in het geheugen van de server;
 // - anders nergens: dan wordt er niet geteld.
 
@@ -50,8 +50,12 @@ function supabaseTelling(): TellingOpslag {
       });
       if (error) throw error;
     },
+    async telFilm(dag, toestel, soort) {
+      const { error } = await db.rpc("kerst_tel_film", { p_dag: dag, p_toestel: toestel, p_soort: soort });
+      if (error) throw error;
+    },
     async lees() {
-      const [bezoeken, potjes] = await Promise.all([
+      const [bezoeken, potjes, film] = await Promise.all([
         alles<BezoekRij>((van, tot) => db.from("kerst_bezoeken").select("dag, toestel, keren").order("dag").order("toestel").range(van, tot)),
         alles<PotjeRij>((van, tot) =>
           db
@@ -61,8 +65,13 @@ function supabaseTelling(): TellingOpslag {
             .order("id")
             .range(van, tot),
         ),
+        // Zonder de migratie kerst_film (nog niet uitgevoerd) bestaat de tabel niet: dan geen
+        // filmcijfers, maar de rest van de pagina blijft werken.
+        alles<FilmRij>((van, tot) =>
+          db.from("kerst_filmkijkers").select("dag, toestel, gestart, uitgekeken").order("dag").order("toestel").range(van, tot),
+        ).catch(() => []),
       ]);
-      return { bezoeken, potjes };
+      return { bezoeken, potjes, film };
     },
     async potje(id) {
       const { data, error } = await db.from("kerstspel_potjes").select(POTJE_KOLOMMEN).eq("id", id).maybeSingle();
@@ -92,6 +101,18 @@ export const toestelVan = maakToestelVan(() => {
   if (!opslag) throw new Error("Geen telling.");
   return opslag;
 });
+
+/** Telt een start of een einde van de kerstfilm. Faalt stil, net als telKerstBezoek. */
+export async function telFilm(kenmerkTekst: string, soort: FilmSoort, nu: number = Date.now()): Promise<void> {
+  const opslag = tellingOpslag();
+  if (!opslag) return;
+  try {
+    const { dag, toestel } = await toestelVan(nu, kenmerkTekst);
+    await opslag.telFilm(dag, toestel, soort);
+  } catch {
+    console.warn("Kerstteller niet beschikbaar");
+  }
+}
 
 /**
  * Telt een bezoek aan de kerstpagina. Faalt stil: de pagina wacht er niet op en mag er nooit

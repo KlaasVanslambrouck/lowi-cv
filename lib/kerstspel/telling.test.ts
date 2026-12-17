@@ -4,6 +4,7 @@ import {
   brusselsDag,
   geheugenTelling,
   kenmerk,
+  leesFilmSoort,
   leesMelding,
   maakToestelVan,
   type Melding,
@@ -227,5 +228,48 @@ describe("berekenCijfers", () => {
     const c = berekenCijfers([], []);
     expect(c.bezoek.toestellen).toBe(0);
     expect(c.spel.trechter).toEqual({ gestart: 0, etappes: [0, 0, 0], uitgespeeld: 0, oei: 0 });
+  });
+});
+
+describe("de kerstfilm", () => {
+  it("leest enkel start of einde", () => {
+    expect(leesFilmSoort("start")).toBe("start");
+    expect(leesFilmSoort(" einde\n")).toBe("einde");
+    for (const fout of ["", "Start", "oei", "start einde", '{"soort":"start"}']) expect(leesFilmSoort(fout)).toBeNull();
+  });
+
+  it("telt starts en eindes per toestel per dag", async () => {
+    const opslag = geheugenTelling();
+    await opslag.telFilm("2026-12-24", "a".repeat(32), "start");
+    await opslag.telFilm("2026-12-24", "a".repeat(32), "start");
+    await opslag.telFilm("2026-12-24", "a".repeat(32), "einde");
+    await opslag.telFilm("2026-12-24", "b".repeat(32), "start");
+    const { film } = await opslag.lees();
+    expect(film).toEqual([
+      { dag: "2026-12-24", toestel: "a".repeat(32), gestart: 2, uitgekeken: 1 },
+      { dag: "2026-12-24", toestel: "b".repeat(32), gestart: 1, uitgekeken: 0 },
+    ]);
+  });
+
+  it("maakt de filmcijfers, nieuwste dag eerst, en telt een toestel zonder start niet als kijker", () => {
+    const c = berekenCijfers([], [], [
+      { dag: "2026-12-24", toestel: "a".repeat(32), gestart: 2, uitgekeken: 1 },
+      { dag: "2026-12-24", toestel: "b".repeat(32), gestart: 1, uitgekeken: 1 },
+      { dag: "2026-12-25", toestel: "a".repeat(32), gestart: 1, uitgekeken: 0 },
+      { dag: "2026-12-25", toestel: "c".repeat(32), gestart: 0, uitgekeken: 1 },
+    ]);
+    expect(c.film).toEqual({
+      toestellen: 3,
+      gestart: 4,
+      uitgekeken: 3,
+      perDag: [
+        { dag: "2026-12-25", toestellen: 1, gestart: 1, uitgekeken: 1 },
+        { dag: "2026-12-24", toestellen: 2, gestart: 3, uitgekeken: 2 },
+      ],
+    });
+  });
+
+  it("werkt zonder filmgegevens (migratie nog niet uitgevoerd)", () => {
+    expect(berekenCijfers([], []).film).toEqual({ toestellen: 0, gestart: 0, uitgekeken: 0, perDag: [] });
   });
 });

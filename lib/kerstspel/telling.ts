@@ -101,6 +101,22 @@ export interface BezoekRij {
   keren: number;
 }
 
+/** De kerstfilm per toestel per dag: hoe vaak gestart en hoe vaak tot het einde bekeken. */
+export interface FilmRij {
+  dag: string;
+  toestel: string;
+  gestart: number;
+  uitgekeken: number;
+}
+
+export type FilmSoort = "start" | "einde";
+
+/** De melding van de bioscoop: enkel "start" of "einde", anders null. */
+export function leesFilmSoort(tekst: string): FilmSoort | null {
+  const t = tekst.trim();
+  return t === "start" || t === "einde" ? t : null;
+}
+
 export interface PotjeRij {
   id: string;
   dag: string;
@@ -122,7 +138,8 @@ export interface TellingOpslag {
   zout(dag: string): Promise<string>;
   telBezoek(dag: string, toestel: string): Promise<void>;
   meld(melding: Melding, dag: string, toestel: string): Promise<void>;
-  lees(): Promise<{ bezoeken: BezoekRij[]; potjes: PotjeRij[] }>;
+  telFilm(dag: string, toestel: string, soort: FilmSoort): Promise<void>;
+  lees(): Promise<{ bezoeken: BezoekRij[]; potjes: PotjeRij[]; film: FilmRij[] }>;
   /** Eén potje, of null als het (nog) niet bestaat. */
   potje(id: string): Promise<PotjeRij | null>;
   /** Bewaart het verhaaltje, enkel als het potje er nog geen heeft. */
@@ -164,6 +181,7 @@ export function geheugenTelling(nu: () => Date = () => new Date()): TellingOpsla
   const zouten = new Map<string, string>();
   const bezoeken = new Map<string, BezoekRij>();
   const potjes = new Map<string, PotjeRij>();
+  const film = new Map<string, FilmRij>();
   return {
     async zout(dag) {
       for (const d of zouten.keys()) if (d < dag) zouten.delete(d);
@@ -178,8 +196,17 @@ export function geheugenTelling(nu: () => Date = () => new Date()): TellingOpsla
     async meld(m, dag, toestel) {
       potjes.set(m.spel, pasToe(potjes.get(m.spel), m, dag, toestel, nu().toISOString()));
     },
+    async telFilm(dag, toestel, soort) {
+      const sleutel = `${dag}|${toestel}`;
+      const vorig = film.get(sleutel) ?? { dag, toestel, gestart: 0, uitgekeken: 0 };
+      film.set(sleutel, {
+        ...vorig,
+        gestart: Math.min(vorig.gestart + (soort === "start" ? 1 : 0), 10_000),
+        uitgekeken: Math.min(vorig.uitgekeken + (soort === "einde" ? 1 : 0), 10_000),
+      });
+    },
     async lees() {
-      return { bezoeken: [...bezoeken.values()], potjes: [...potjes.values()] };
+      return { bezoeken: [...bezoeken.values()], potjes: [...potjes.values()], film: [...film.values()] };
     },
     async potje(id) {
       return potjes.get(id) ?? null;
@@ -213,6 +240,13 @@ export interface Cijfers {
     keren: number;
     perDag: { dag: string; toestellen: number; keren: number }[];
   };
+  film: {
+    /** Toestellen die de film startten, opgeteld over de dagen (zoals bij het bezoek). */
+    toestellen: number;
+    gestart: number;
+    uitgekeken: number;
+    perDag: { dag: string; toestellen: number; gestart: number; uitgekeken: number }[];
+  };
   spel: {
     trechter: { gestart: number; etappes: number[]; uitgespeeld: number; oei: number };
     spelers: { naam: string; potjes: number; uitgespeeld: number; beste: number | null; laatst: string }[];
@@ -227,7 +261,11 @@ const MAX_VERHALEN = 30;
 
 const nieuwsteEerst = <T extends { dag: string }>(a: T, b: T) => b.dag.localeCompare(a.dag);
 
-export function berekenCijfers(bezoeken: readonly BezoekRij[], potjes: readonly PotjeRij[]): Cijfers {
+export function berekenCijfers(
+  bezoeken: readonly BezoekRij[],
+  potjes: readonly PotjeRij[],
+  film: readonly FilmRij[] = [],
+): Cijfers {
   const bezoekPerDag = new Map<string, { dag: string; toestellen: number; keren: number }>();
   for (const b of bezoeken) {
     const d = bezoekPerDag.get(b.dag) ?? { dag: b.dag, toestellen: 0, keren: 0 };
@@ -271,11 +309,26 @@ export function berekenCijfers(bezoeken: readonly BezoekRij[], potjes: readonly 
     potjesPerDag.set(p.dag, d);
   }
 
+  const filmPerDag = new Map<string, Cijfers["film"]["perDag"][number]>();
+  for (const f of film) {
+    const d = filmPerDag.get(f.dag) ?? { dag: f.dag, toestellen: 0, gestart: 0, uitgekeken: 0 };
+    if (f.gestart > 0) d.toestellen += 1;
+    d.gestart += f.gestart;
+    d.uitgekeken += f.uitgekeken;
+    filmPerDag.set(f.dag, d);
+  }
+
   return {
     bezoek: {
       toestellen: bezoeken.length,
       keren: bezoeken.reduce((som, b) => som + b.keren, 0),
       perDag: [...bezoekPerDag.values()].sort(nieuwsteEerst),
+    },
+    film: {
+      toestellen: film.filter((f) => f.gestart > 0).length,
+      gestart: film.reduce((som, f) => som + f.gestart, 0),
+      uitgekeken: film.reduce((som, f) => som + f.uitgekeken, 0),
+      perDag: [...filmPerDag.values()].sort(nieuwsteEerst),
     },
     spel: {
       trechter: {
