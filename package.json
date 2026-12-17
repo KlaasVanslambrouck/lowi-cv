@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "indexnow": "tsx --env-file-if-exists=.env.local scripts/indexnow.ts",
     "screenshots": "tsx scripts/screenshots.ts",
-    "kerstspel:rooktest": "tsx scripts/kerstspel-rooktest.ts"
+    "kerstspel:rooktest": "tsx scripts/kerstspel-rooktest.ts",
+    "log:versleutel": "tsx --env-file-if-exists=.env.local scripts/log-versleutel.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

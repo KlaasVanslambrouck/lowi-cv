@@ -1,0 +1,350 @@
+/* De leespagina onder de werkplaats (ProcesRoute) en de aanvullingen op
+   components/diorama/Scene.module.css voor de kaartjes (ProcesScene).
+   Typografie komt uit components/log/LogPost.module.css. */
+
+/* ---------- de scène ---------- */
+
+/* de titel is een zin, geen naam: kleiner dan op Nidus */
+h1.sceneTitel {
+  font-size: clamp(2rem, 3.8vw, 2.9rem);
+  line-height: 1.08;
+}
+
+.halteNummer {
+  margin-right: 10px;
+  color: var(--accent);
+}
+
+.verder {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  color: var(--teal);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.verder:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* ---------- het verhaal ---------- */
+
+.verhaal {
+  display: grid;
+  grid-template-columns: minmax(0, 680px);
+  justify-content: center;
+  padding: 72px 24px 112px;
+}
+
+.verhaal :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.artikel {
+  grid-column: 1;
+  gap: 56px;
+  /* "Lees verder" landt onder de sticky header, niet erachter */
+  scroll-margin-top: 104px;
+}
+
+.slot {
+  grid-column: 1;
+}
+
+.inleiding {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 8px;
+}
+
+.inleidingAlinea {
+  color: var(--ink);
+  font-size: clamp(1.2rem, 0.5vw + 1rem, 1.375rem);
+  line-height: 1.55;
+}
+
+.inleidingAlinea:first-child::first-letter {
+  float: left;
+  margin: 0.08em 0.1em 0 0;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 3.4em;
+  line-height: 0.8;
+}
+
+.cijfers {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 24px;
+  margin: -8px 0 0;
+  padding: 24px 0;
+  border-block: 2px dashed var(--rule);
+}
+
+.cijfers > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.cijfers dd {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 1.2vw + 1.3rem, 2.3rem);
+  line-height: 1.05;
+}
+
+.cijfers dt {
+  color: var(--ink2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.sectie {
+  scroll-margin-top: 104px;
+}
+
+.sectieNummer {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--accent);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+}
+
+.citaat {
+  margin: 12px 0;
+  padding: 4px 0 4px 24px;
+  border-left: 4px solid var(--accent);
+}
+
+.citaat p {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 1vw + 1.1rem, 1.8rem);
+  line-height: 1.3;
+}
+
+.kaartjes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kaartje {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 20px 22px;
+  border: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+  border-radius: 4px;
+  background-color: var(--card);
+}
+
+/* een oneven aantal: het laatste kaartje over de volle breedte */
+.kaartje:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.kaartjeNummer {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.12rem;
+}
+
+.kaartjeKop {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.kaartjeTekst {
+  color: var(--ink2);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+/* ---------- hoofdstukken, compact (smal en middel) ---------- */
+
+.inhoudKlein {
+  border-block: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+}
+
+.inhoudKlein summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+  cursor: pointer;
+  list-style: none;
+}
+
+.inhoudKlein summary::-webkit-details-marker {
+  display: none;
+}
+
+.inhoudKlein summary::after {
+  content: "+";
+  font-size: 1.25rem;
+  letter-spacing: 0;
+}
+
+.inhoudKlein[open] summary::after {
+  content: "\2212";
+}
+
+.inhoudKlein ol {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.inhoudKlein a {
+  display: flex;
+  gap: 12px;
+  min-height: 44px;
+  align-items: center;
+  color: var(--ink);
+  font-size: 1rem;
+  text-decoration: none;
+}
+
+.inhoudKlein a span {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- hoofdstukken (enkel breed) ---------- */
+
+.hoofdstukken {
+  display: none;
+}
+
+@media (min-width: 1240px) {
+  .verhaal {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
+    column-gap: 80px;
+  }
+
+  .artikel,
+  .slot {
+    grid-column: 2;
+  }
+
+  /* brede figuren blijven 20px weg van de inhoudstafel */
+  .artikel {
+    --breed: 800px;
+  }
+
+  .hoofdstukken {
+    display: block;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    justify-self: end;
+    width: min(100%, 200px);
+  }
+
+  .hoofdstukkenBinnen {
+    position: sticky;
+    top: 112px;
+  }
+
+  .inhoudKlein {
+    display: none;
+  }
+}
+
+.hoofdstukken ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* kop en lijst plakken samen */
+.hoofdstukkenKop {
+  margin-bottom: 10px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+}
+
+.hoofdstukken a {
+  display: flex;
+  gap: 10px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--rule);
+  color: var(--ink2);
+  font-size: 0.875rem;
+  line-height: 1.35;
+  text-decoration: none;
+  transition: color 160ms, border-color 160ms;
+}
+
+.hoofdstukken a span {
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
+}
+
+.hoofdstukken a:hover {
+  color: var(--ink);
+}
+
+/* enkel kleur en de streep: vet zou de lijst laten verspringen */
+.hoofdstukken a[aria-current] {
+  border-left-color: var(--accent);
+  color: var(--accent);
+}
+
+.hoofdstukken a[aria-current] span {
+  color: var(--accent);
+}
+
+@media (max-width: 760px) {
+  .verhaal {
+    padding: 48px 20px 80px;
+  }
+
+  .artikel {
+    gap: 44px;
+  }
+
+  .cijfers {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kaartjes {
+    grid-template-columns: 1fr;
+  }
+}
