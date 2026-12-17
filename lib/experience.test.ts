@@ -22,7 +22,7 @@ describe("loopbaanlijst per rolfase", () => {
 
     expect(current?.company).toBe(ROLE.previousRole.employer.name);
     expect(current?.endDate).toBeUndefined();
-    expect(current?.periodLabel?.nl).toBe("juni 2022 — heden");
+    expect(current?.periodLabel?.nl).toBe("sinds juni 2022");
     expect(current?.explanationId).toBe("current-experience");
     expect(newRole?.isCurrent).toBe(false);
     expect(newRole?.explanationId).toBeUndefined();
@@ -39,7 +39,7 @@ describe("loopbaanlijst per rolfase", () => {
     expect(current?.company).toBe(ROLE.employer.name);
     expect(current?.endDate).toBeUndefined();
     expect(previous?.endDate).toBe(ROLE.previousRole.endDate);
-    expect(previous?.periodLabel?.nl).toBe("juni 2022 — sep 2026");
+    expect(previous?.periodLabel?.nl).toBe("juni 2022–sep 2026");
     expect(previous?.explanationId).toBeUndefined();
   });
 

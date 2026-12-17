@@ -38,8 +38,8 @@ const copy = {
     en: "Ask Jarvis",
   },
   panelStatus: {
-    nl: "grounded Q&A",
-    en: "grounded Q&A",
+    nl: "antwoordt uit mijn site",
+    en: "answers from my site",
   },
   starterLabel: {
     nl: "Startvragen",

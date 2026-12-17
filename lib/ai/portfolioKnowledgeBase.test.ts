@@ -68,7 +68,7 @@ describe("getKnowledgeBase", () => {
     );
 
     expect(chunk).toBeDefined();
-    expect(chunk?.content.nl).toContain("2012 — 2016");
-    expect(chunk?.content.en).toContain("2012 — 2016");
+    expect(chunk?.content.nl).toContain("2012–2016");
+    expect(chunk?.content.en).toContain("2012–2016");
   });
 });

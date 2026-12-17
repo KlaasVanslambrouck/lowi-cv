@@ -87,12 +87,12 @@ export const NEW_ROLE_MOTIF: CareerMotif = "blueprint";
 // Periodeteksten per fase; de tijdlijn toont deze i.p.v. entry.period.
 export const NEW_ROLE_PERIOD: Record<RolePhase, Bilingual> = {
   incoming: { nl: "vanaf okt 2026", en: "from Oct 2026" },
-  current: { nl: "okt 2026 — heden", en: "Oct 2026 — present" },
+  current: { nl: "sinds okt 2026", en: "since Oct 2026" },
 };
 
 export const PREVIOUS_ROLE_PERIOD: Record<RolePhase, Bilingual> = {
-  incoming: { nl: "juni 2022 — heden", en: "June 2022 — present" },
-  current: { nl: "juni 2022 — sep 2026", en: "June 2022 — Sep 2026" },
+  incoming: { nl: "sinds juni 2022", en: "since June 2022" },
+  current: { nl: "juni 2022–sep 2026", en: "June 2022–Sep 2026" },
 };
 
 // Welke Jarvis-uitleg bij de huidige functie hoort, per fase. null = geen
@@ -192,7 +192,7 @@ export function ogSubtitleFor(language: Language): string {
 }
 
 export function ogAltFor(language: Language): string {
-  return `Klaas Vanslambrouck — ${ogSubtitleFor(language)}`;
+  return `Klaas Vanslambrouck, ${ogSubtitleFor(language)}`;
 }
 
 // Rol en werkgever zoals ze in JSON-LD mogen staan. In de "incoming"-fase is de
