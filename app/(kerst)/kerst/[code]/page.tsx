@@ -1,7 +1,6 @@
 import Aankondiging from "@/components/kerst/Aankondiging";
 import { kerstCode, kerstOndertekening } from "@/lib/kerst";
-import { kerstFilmNaam } from "@/lib/kerstFilm";
-import { lokaleMap } from "@/lib/kerstspel/lokaleAssets";
+import { kerstFilmBeschikbaar } from "@/lib/kerstFilm";
 
 // /kerst/<code>: de URL op de kerstkaart. Ze mag nooit veranderen.
 // Statisch gegenereerd voor precies één code (KERST_CODE, gelezen tijdens de
@@ -21,6 +20,6 @@ export default function KerstPage() {
   // Enkel een link als het spel op deze omgeving ingesteld is; anders "binnenkort".
   const spel = code && process.env.KERSTSPEL_SLEUTEL && process.env.KERSTSPEL_GEHEIM ? `/kerst/${code}/spel` : null;
   // De film enkel met een bestandsnaam (KERST_FILM) én een plek om hem te halen; anders "binnenkort".
-  const film = code && kerstFilmNaam() && (process.env.KERSTSPEL_BUCKET || lokaleMap()) ? `/kerst/${code}/film` : null;
+  const film = code && kerstFilmBeschikbaar() ? `/kerst/${code}/film` : null;
   return <Aankondiging ondertekening={kerstOndertekening()} spel={spel} film={film} />;
 }

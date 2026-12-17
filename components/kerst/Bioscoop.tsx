@@ -10,6 +10,12 @@ import styles from "./Bioscoop.module.css";
 // toch (bv. Safari na een tik op het huis), dan speelt de film gedempt met "tik voor geluid".
 // preload="none": wie niet kijkt, laadt niets (de bucket telt elke byte).
 // Na de film: nog eens kijken, of door naar het spelletje (de film eindigt bij de platenkast).
+// Navigatie (navigatie_v01.md): de kerstkaart is "thuis". Bij het openen komt er een stap in de
+// geschiedenis, zodat de terugknop van de gsm (of het veeggebaar) de film sluit in plaats van de
+// pagina te verlaten. Met ?film (de link "film" uit het spel) opent de bioscoop meteen, met een
+// grote ▶: geluid mag pas na een tik, en gedempte autoplay willen we niet.
+// Tellen: bij elke start en elk einde gaat er een beacon naar dezelfde route (POST), voor de
+// cijferpagina. Cookieloos, zoals het bezoek (lib/kerstspel/telling.ts).
 
 const OPEN = "kerst:film";
 const TIK = "kerst:tik"; // uit Orbit, bij een tik op een uitknipsel
@@ -30,7 +36,19 @@ export function FilmKnop({ className }: { className?: string }) {
   );
 }
 
-type Stand = "laden" | "speelt" | "gepauzeerd" | "einde" | "fout";
+type Stand = "wacht" | "laden" | "speelt" | "gepauzeerd" | "einde" | "fout";
+
+/** Onze stap in de geschiedenis: zolang die bovenaan staat, is de film open. */
+const STAP = "kerstFilm";
+const isOnzeStap = (state: unknown) => !!(state as Record<string, unknown> | null)?.[STAP];
+
+function meld(film: string, soort: "start" | "einde") {
+  try {
+    navigator.sendBeacon?.(film, soort);
+  } catch {
+    // tellen mag de film nooit hinderen
+  }
+}
 
 export default function Bioscoop({ film, spel }: { film: string; spel: string | null }) {
   const dialoog = useRef<HTMLDialogElement>(null);
@@ -39,6 +57,8 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
   const [stand, setStand] = useState<Stand>("laden");
   const [gedempt, setGedempt] = useState(false);
   const [oorsprong, setOorsprong] = useState({ x: 50, y: 50 });
+  // Of de start van deze vertoning al gemeld is (opnieuw bij elke opening en "nog eens kijken").
+  const gemeld = useRef(false);
 
   useEffect(() => {
     function speel() {
@@ -54,15 +74,47 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
       });
     }
 
-    function open({ x, y }: Detail) {
+    function toon(x: number, y: number) {
       const d = dialoog.current;
-      const v = video.current;
-      if (!d || !v || d.open) return;
+      if (!d || d.open) return false;
       setOorsprong({ x: (x / window.innerWidth) * 100, y: (y / window.innerHeight) * 100 });
+      gemeld.current = false;
+      d.showModal();
+      // Zelfde URL, enkel een extra stap: de terugknop sluit dan de film (zie popstate).
+      if (!isOnzeStap(history.state)) history.pushState({ ...(history.state ?? {}), [STAP]: true }, "");
+      return true;
+    }
+
+    function open({ x, y }: Detail) {
+      const v = video.current;
+      if (!v || !toon(x, y)) return;
       if (v.ended) v.currentTime = 0;
       setStand(v.readyState >= 3 ? "speelt" : "laden");
-      d.showModal();
       speel();
+    }
+
+    // De terugknop of het veeggebaar: onze stap is weg, dus de film dicht.
+    const terug = () => {
+      if (!isOnzeStap(history.state) && dialoog.current?.open) dialoog.current.close();
+    };
+    window.addEventListener("popstate", terug);
+
+    // Terug op een stap van een vorige keer (bv. film → spelletje → terugknop): de film is dicht,
+    // dus haal de vlag weg. Anders zou "← kerstkaart" straks history.back() doen en de pagina verlaten.
+    if (isOnzeStap(history.state) && !dialoog.current?.open) {
+      const rest = { ...(history.state as Record<string, unknown>) };
+      delete rest[STAP];
+      history.replaceState(rest, "");
+    }
+
+    // ?film (uit het spel): meteen de bioscoop, met een ▶ om te starten. De query gaat uit de URL,
+    // zodat herladen of delen gewoon de kerstkaart geeft.
+    const zoek = new URLSearchParams(window.location.search);
+    if (zoek.has("film")) {
+      zoek.delete("film");
+      const rest = zoek.toString();
+      history.replaceState(history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+      if (toon(window.innerWidth / 2, window.innerHeight / 2)) setStand("wacht");
     }
 
     const viaKnop = (e: Event) => open((e as CustomEvent<Detail>).detail);
@@ -75,22 +127,45 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
     return () => {
       window.removeEventListener(OPEN, viaKnop);
       window.removeEventListener(TIK, viaTik);
+      window.removeEventListener("popstate", terug);
     };
   }, []);
 
   // Na de film (of bij een fout) verdwijnen de bediening en de focus: zet die op de eerste knop.
   useEffect(() => {
-    if (stand === "einde" || stand === "fout") eindeRef.current?.querySelector<HTMLElement>("a, button")?.focus();
+    if (stand === "einde" || stand === "fout" || stand === "wacht") eindeRef.current?.querySelector<HTMLElement>("a, button")?.focus();
   }, [stand]);
 
   function sluit() {
     dialoog.current?.close();
   }
 
+  // Na elke manier van sluiten (knop, Escape, naast de film tikken): onze stap weer weg, zodat de
+  // terugknop daarna niet eerst "niets" doet. Bij de terugknop zelf is die stap al weg.
+  function gesloten() {
+    video.current?.pause();
+    if (isOnzeStap(history.state)) history.back();
+  }
+
+  /** De ▶ na ?film: dit is de tik die geluid toelaat. */
+  function start() {
+    const v = video.current;
+    if (!v) return;
+    setStand("laden");
+    v.muted = false;
+    v.play().catch((fout: unknown) => {
+      if ((fout as { name?: string })?.name !== "NotAllowedError") return;
+      v.muted = true;
+      setGedempt(true);
+      v.play().catch(() => setStand("gepauzeerd"));
+    });
+  }
+
   function opnieuw() {
     const v = video.current;
     if (!v) return;
     if (stand === "fout") v.load();
+    gemeld.current = false;
     v.currentTime = 0;
     setStand("laden");
     v.play().catch(() => setStand("gepauzeerd"));
@@ -111,6 +186,7 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
     const v = video.current as (HTMLVideoElement & { webkitDisplayingFullscreen?: boolean; webkitExitFullscreen?: () => void }) | null;
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     if (v?.webkitDisplayingFullscreen) v.webkitExitFullscreen?.();
+    meld(film, "einde");
     setStand("einde");
   }
 
@@ -122,7 +198,7 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
       className={styles.bioscoop}
       style={stijl}
       aria-label="Onze kerstfilm"
-      onClose={() => video.current?.pause()}
+      onClose={gesloten}
       onClick={(e) => {
         // Een tik naast de film (op het donker) sluit, net als Escape.
         if (e.target === e.currentTarget) sluit();
@@ -135,9 +211,15 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
           src={film}
           preload="none"
           playsInline
-          controls={stand !== "einde"}
-          onPlaying={() => setStand("speelt")}
-          onWaiting={() => setStand((s) => (s === "einde" ? s : "laden"))}
+          controls={stand !== "einde" && stand !== "wacht"}
+          onPlaying={() => {
+            setStand("speelt");
+            if (!gemeld.current) {
+              gemeld.current = true;
+              meld(film, "start");
+            }
+          }}
+          onWaiting={() => setStand((s) => (s === "einde" || s === "wacht" ? s : "laden"))}
           onPause={() => setStand((s) => (s === "einde" || s === "fout" ? s : "gepauzeerd"))}
           onEnded={afgelopen}
           onError={() => setStand("fout")}
@@ -145,6 +227,14 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
             if (!e.currentTarget.muted) setGedempt(false);
           }}
         />
+
+        {stand === "wacht" ? (
+          <div className={styles.wacht} ref={eindeRef}>
+            <button type="button" className={styles.speel} onClick={start}>
+              <span aria-hidden="true">▶</span> speel de film
+            </button>
+          </div>
+        ) : null}
 
         {stand === "laden" ? (
           <p className={styles.laden} role="status">
@@ -171,6 +261,9 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
             <button type="button" className={`${styles.knop} ${styles.stil}`} onClick={opnieuw}>
               nog eens kijken
             </button>
+            <button type="button" className={styles.terug} onClick={sluit}>
+              ← kerstkaart
+            </button>
           </div>
         ) : null}
 
@@ -184,8 +277,8 @@ export default function Bioscoop({ film, spel }: { film: string; spel: string | 
         ) : null}
       </div>
 
-      <button type="button" className={styles.sluit} onClick={sluit} aria-label="Sluit de film">
-        <span aria-hidden="true">×</span>
+      <button type="button" className={styles.sluit} onClick={sluit} aria-label="Sluit de film, terug naar de kerstkaart">
+        <span aria-hidden="true">← kerstkaart</span>
       </button>
     </dialog>
   );

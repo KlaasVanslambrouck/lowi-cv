@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { bewaard } from "./bewaard";
 import Scorelijst from "./Scorelijst";
 import { DEMO_ROUTES, ETAPPES, type Etappe } from "@/lib/kerstspel/runner/etappes";
@@ -19,13 +19,19 @@ import { laadProps, zetProps } from "./tekenen/props";
 import { laadWereld } from "./tekenen/wereld";
 import styles from "./spel.module.css";
 
+/** De weg terug naar de kerstkaart en de film; null als die hier niet ingesteld is. */
+export interface Uitwegen {
+  kaart: string | null;
+  film: string | null;
+}
+
 /** `?etappe=N` begint bij etappe N, zoals in het prototype (om te testen). */
 function startEtappe(): number {
   const n = Number(new URLSearchParams(window.location.search).get("etappe"));
   return Number.isInteger(n) && n >= 1 && n <= ETAPPES.length ? n - 1 : 0;
 }
 
-export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string }) {
+export default function Runner({ bron, sleutel, uitwegen }: { bron: Bron; sleutel: string; uitwegen: Uitwegen }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [sessie, setSessie] = useState<Sessie | null>(null);
@@ -90,13 +96,13 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
   return (
     <div ref={wrap} className={styles.spel}>
       <canvas ref={canvas} className={styles.canvas} />
-      {sessie && <Bovenlaag sessie={sessie} sleutel={sleutel} gezichten={gezichten} />}
+      {sessie && <Bovenlaag sessie={sessie} sleutel={sleutel} gezichten={gezichten} uitwegen={uitwegen} />}
       <Laadscherm voortgang={laden} klaar={klaar} />
     </div>
   );
 }
 
-function Bovenlaag({ sessie, sleutel, gezichten }: { sessie: Sessie; sleutel: string; gezichten: Gezichten }) {
+function Bovenlaag({ sessie, sleutel, gezichten, uitwegen }: { sessie: Sessie; sleutel: string; gezichten: Gezichten; uitwegen: Uitwegen }) {
   const ui = useSyncExternalStore(sessie.subscribe, sessie.getState, sessie.getState);
   const etappe = sessie.etappes[ui.etappe];
   const hudZichtbaar = ui.scherm !== "titel";
@@ -128,6 +134,7 @@ function Bovenlaag({ sessie, sleutel, gezichten }: { sessie: Sessie; sleutel: st
 
       {ui.scherm === "titel" && (
         <Kaart knop="Start ▶" onKnop={sessie.start}>
+          <Uitweg uitwegen={uitwegen} filmLabel="film" boven />
           <h1>De nacht na de foto</h1>
           <p>
             Iedereen slaapt. De kleine sok is van de platenkast gevallen en onder de zetel gerold.
@@ -155,13 +162,13 @@ function Bovenlaag({ sessie, sleutel, gezichten }: { sessie: Sessie; sleutel: st
         </Kaart>
       )}
       {ui.scherm === "oei" && (
-        <Kaart knop="Opnieuw" onKnop={sessie.opnieuw}>
+        <Kaart knop="Opnieuw" onKnop={sessie.opnieuw} onder={<Uitweg uitwegen={uitwegen} filmLabel="film nog eens" />}>
           <h1>Oei! 💫</h1>
           <p>Te veel gebotst. Nog eens proberen?</p>
         </Kaart>
       )}
       {ui.scherm === "einde" && ui.uitslag && (
-        <Kaart knop="Nog eens" onKnop={sessie.start}>
+        <Kaart knop="Nog eens" onKnop={sessie.start} onder={<Uitweg uitwegen={uitwegen} filmLabel="film nog eens" />}>
           <h1>Gelukt! 🧦</h1>
           <p>De kleine sok hangt terug aan de platenkast, naast de andere vier.</p>
           <div className={styles.score}>⭐ {ui.uitslag.punten}</div>
@@ -233,7 +240,7 @@ function Record({ niveau }: { niveau: number }) {
   );
 }
 
-function Kaart({ children, knop, onKnop }: { children: React.ReactNode; knop: string; onKnop: () => void }) {
+function Kaart({ children, knop, onKnop, onder }: { children: ReactNode; knop: string; onKnop: () => void; onder?: ReactNode }) {
   return (
     <div className={styles.kaart}>
       <div>
@@ -241,7 +248,27 @@ function Kaart({ children, knop, onKnop }: { children: React.ReactNode; knop: st
         <button type="button" onClick={onKnop}>
           {knop}
         </button>
+        {onder}
       </div>
     </div>
+  );
+}
+
+/**
+ * De weg terug: "← kerstkaart" en de film, als papiertjes. Bovenaan de titelkaart (zo zien ook wie
+ * via de spel-QR binnenkomt dat er een kaart en een film zijn), klein onder de knop op de eind- en
+ * oei-kaart. Nooit tijdens een run. Gewone links: de kerstpagina is een andere route.
+ */
+function Uitweg({ uitwegen, filmLabel, boven = false }: { uitwegen: Uitwegen; filmLabel: string; boven?: boolean }) {
+  if (!uitwegen.kaart && !uitwegen.film) return null;
+  return (
+    <nav className={`${styles.uitweg} ${boven ? styles.boven : ""}`} aria-label="Kerstkaart en film">
+      {uitwegen.kaart && <a href={uitwegen.kaart}>← kerstkaart</a>}
+      {uitwegen.film && (
+        <a href={uitwegen.film}>
+          <span aria-hidden="true">🎬</span> {filmLabel}
+        </a>
+      )}
+    </nav>
   );
 }

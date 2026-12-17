@@ -16,7 +16,7 @@ export function koppelInvoer(doel: HTMLElement, invoer: Invoer): () => void {
   let gebaar: { x: number; y: number; klaar: boolean; id: number } | null = null;
 
   const neer = (e: PointerEvent) => {
-    if ((e.target as Element).closest("button, input, form")) return;
+    if ((e.target as Element).closest("a, button, input, form")) return;
     gebaar = { x: e.clientX, y: e.clientY, klaar: false, id: e.pointerId };
   };
   const beweeg = (e: PointerEvent) => {
@@ -41,6 +41,8 @@ export function koppelInvoer(doel: HTMLElement, invoer: Invoer): () => void {
   const toets = (e: KeyboardEvent) => {
     // Typen in een veld (de bijnaam) is geen spelen.
     if (e.repeat || (e.target as Element | null)?.closest?.("input, textarea")) return;
+    // Enter op een link (kerstkaart, film) volgt die link, en is geen knop van de kaart.
+    if (e.key === "Enter" && (e.target as Element | null)?.closest?.("a")) return;
     const k = e.key.toLowerCase();
     if (["arrowleft", "a", "q"].includes(k)) invoer.onActie("links");
     else if (["arrowright", "d"].includes(k)) invoer.onActie("rechts");

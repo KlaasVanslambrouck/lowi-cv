@@ -3,10 +3,14 @@ import { stat } from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { notFound } from "next/navigation";
-import { NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { kerstCode } from "@/lib/kerst";
 import { kerstFilmNaam, leesBereik } from "@/lib/kerstFilm";
 import { lokaleMap } from "@/lib/kerstspel/lokaleAssets";
+import { maakLimiet } from "@/lib/kerstspel/scores";
+import { kenmerk, leesFilmSoort } from "@/lib/kerstspel/telling";
+import { telFilm } from "@/lib/kerstspel/tellingOpslag";
+import { clientIp } from "@/lib/kerstspel/toegang";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +43,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ code
   if (!url) notFound();
 
   return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "private, no-store" } });
+}
+
+// POST /kerst/<code>/film: de bioscoop meldt "start" of "einde" (navigator.sendBeacon), voor de
+// cijferpagina. Antwoordt altijd 204 zonder inhoud: de bioscoop wacht er niet op. Een gezin op één
+// wifi start de film hoogstens een paar keer per uur; de limiet houdt enkel overspoelen tegen.
+const magTellen = maakLimiet(60, 10 * 60 * 1000);
+
+export async function POST(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;
+  if (!kerstFilmNaam() || code !== kerstCode()) notFound();
+
+  const ip = clientIp(request.headers);
+  const tekst = await request.text().catch(() => "");
+  const soort = tekst.length <= 16 ? leesFilmSoort(tekst) : null;
+  if (soort && magTellen(ip)) await telFilm(kenmerk(ip, request.headers.get("user-agent")), soort);
+  return new Response(null, { status: 204 });
 }
 
 async function streamLokaal(bestand: string, range: string | null) {
