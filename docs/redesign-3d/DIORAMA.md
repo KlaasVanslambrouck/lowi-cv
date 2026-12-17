@@ -21,7 +21,7 @@ Een eerste poging werd afgewezen: een klein diorama naast de bestaande hero, met
 | LOWI `/lowi`, `/en/lowi` | **Papieren cel** (`components/lowi-cel/PapierCel.tsx`): elk deel is een vel papier op een eigen hoogte, met schaduw | Bij het laden ligt de tekening plat en vouwt ze open. Per hoofdstuk vliegt en kantelt de camera naar het organel, dat omhoog komt. Labels zijn speldjes met vlaggetjes. | De hoofdstuktekst staat op papieren kaartjes boven de cel. De cel is de grote sticky kolom en loopt ingezoomd onder de tekst door. |
 | Nidus `/nidus`, `/en/nidus` | **Opengewerkt poppenhuis** (`components/nidus/huis/`): het nest op de nok = AI, de zolder = client, de eerste verdieping = API (één deur), het gelijkvloers = data, het tuinhuis = edge (Pi) | Overzicht → nest → zolder → API → data → tuinhuis → huisregels | De intro en de architectuursectie worden één scène met kaartjes per laag: componenten, tech, hosting, rol en principes. Daarna volgen de interface (mockups), de beslissingen en de code, ongewijzigd. |
 
-Linguix en de biotech-case zijn nog niet aangepast. Ze hebben een eigen layout, staan op noindex en zijn pitchmateriaal. Dat is een aparte keuze voor later.
+De twee oude proefcases zijn sinds de bouwronde van 17/12 korte log-posts (`/log/...`, `content/logPosts.ts`): een rustige leespagina, zonder eigen diorama.
 
 ## Regels uit het UX-onderzoek
 
@@ -88,6 +88,108 @@ Wat de rust bracht:
 
 Gedeelde onderdelen die in deze ronde ook veranderden: `components/sketch/sketch.module.css` (markering in het donker), `styles/siteChrome.module.css` en `SiteHeader.tsx`/`XrayToggle.tsx` (header), en `components/jarvis/JarvisAsk.*` (zwevende knop).
 
+## Ronde 4: de boodschap (17/12, bouwronde)
+
+Volgt op het UX- en tekstonderzoek (Obsidian: `UX- en tekstonderzoek portfolio 2026-12-17`). Main (met PR #8) is eerst in de branch gemerged.
+
+**Beslist door Klaas:**
+- Klanten zijn de hoofddoelgroep, maar ook klanten willen de CV zien. Daarom staat "CV" overal op één klik.
+- De ene zin: "Ik help organisaties van AI-ambitie naar iets dat echt werkt.", met "Eerst begrijpen. Dan bouwen." als handtekening.
+- Linguix en biotech waren proefcases bij een sollicitatie. Ze worden vage log-posts, en Datashift wordt nergens vermeld.
+- X-ray verdwijnt.
+- Geen "Aanbod" in de navigatie.
+- Over het bureau: trajecten lopen normaal via In The Pocket, maar een klant mag ook via Klaas binnenkomen.
+- `NidusMockups` mag aangepast worden.
+
+**Home = rondleiding in zes haltes** (`components/home/dorp/`). De camera gaat overzicht → studio → huis → serre → pad → brievenbus:
+
+| Halte | Plek | Kaartje |
+|---|---|---|
+| `overzicht` | het eiland | rol, naam, de ene zin, handtekening, *Mail me* en *Bekijk mijn CV* |
+| `studio` | In The Pocket-studio en atelier | "Waarmee je bij mij terecht kunt" (uit `llms.txt`), de bureauzin en "Vertel me waar je staat" |
+| `nidus` | het poppenhuis | "Wat ik maakte": Nidus plus de twee log-posts (`LogLinks.tsx`) |
+| `lowi` | de serre | "Hoe ik werk", met LOWI als lab |
+| `pad` | het loopbaanpad | `Loopbaan.tsx`: CV in het kort (nieuwste eerst), opleiding en talen, PDF, en de volledige CV in een `<details>` |
+| `post` | de brievenbus | contact |
+
+- De vlakke CV-pagina na de scène is weg, net als de X-ray-strook.
+- Ankers: `#werk`, `#cv` (ook `#experience`), `#contact`.
+- Sectie-id's voor analytics: `hero`, `aanbod`, `werk`, `werkwijze`, `experience`, `contact`.
+
+**Overal:**
+- **Header:** Werk · LOWI · Nidus · CV · Contact. Op mobiel staat "CV" naast de menuknop. Er is een skip-link "Naar de inhoud" (`#inhoud`).
+- **Footer:** mailadres, CV (PDF), LinkedIn en de privacyzin, op elke pagina.
+- **Tekst:**
+  - Geen em dashes in de zichtbare tekst en de paginatitels.
+  - LOWI heet overal "lab".
+  - Eén tagline voor Nidus: "Het digitale zenuwstelsel van ons huis".
+  - De themaknoppen heten DONKER/LICHT, met het aria-label "Licht thema" en `aria-pressed`.
+  - Het Jarvis-label is "antwoordt uit mijn site".
+
+**Nidus:**
+- Nieuwe intro en titel "Nidus: case study".
+- De sectie "Code" is vervangen door een slot met een mailknop (`NidusSlot.tsx`).
+- De koppen heten "Interface" en "Beslissingen".
+- Bij elke beslissing staat één regel "Voor een organisatie:" (veld `les`).
+- Geen markeerstift meer per beslissing.
+
+**`NidusMockups`:**
+- In donker gedimd.
+- Op schermen onder 600 px start de mockup in "Mobiel".
+- De Web/Mobiel-knoppen staan in een `role="group"`.
+- De scrollvlakken zijn focusbaar.
+- Er staan geen koppen meer in de paginastructuur.
+- Het contrast is verbeterd (aparte tekstvarianten voor amber, terra en sage).
+- Niet-werkende menu-items zijn echt grijs, met een uitleg eronder.
+
+**LOWI:**
+- De brugzin staat in het slot.
+- "Één lab" is verbeterd.
+- Op mobiel staat de tekst in het eerste scherm.
+- In de stand "membraan" is de vulling een doorschijnend vlies in plaats van een volle teal vlek.
+- De projectkaartjes zijn zacht, zonder harde gekleurde schaduw.
+- De pijlen lopen niet meer over de tekst.
+- Onderaan staat ook "Contact opnemen".
+
+**Rust:**
+- Overdag zakt wat uit focus is weg tot ongeveer 7% (`--vaag-sterkte: 0.93`).
+- 's Nachts blijven de bomen rond de brievenbus staan.
+- Op mobiel begint elk kaartje na de eerste halte onder een strook scène (30svh).
+
+**Log** (`content/logPosts.ts`, `components/log/`):
+- Twee posts: `/log/tweede-corrector` en `/log/agents-in-het-lab`.
+- Ze zijn vaag gehouden, zonder klant, werkgever of sollicitatie. Het label is "Proefcase".
+- De oude `/cases/*`-URL's sturen permanent door.
+- Alle Linguix- en biotechcode en -content is verwijderd. Datashift staat wel nog in de git-historie (publieke repo). Op main blijft `/cases/linguix` live tot de merge; Klaas wil dat ook zo.
+
+**Controle:**
+- Een onafhankelijke reviewer scoorde vier rondes. De scores staan in de tabel hieronder.
+- Op de productiebuild en de dev-server zijn alle pagina's in vier modi 20 keer geladen, telkens zonder foutscherm. Het foutscherm dat de reviewer af en toe zag, kwam van HMR tijdens het bewerken.
+- typecheck, eslint en vitest (582 groen) zijn schoon.
+
+**Eindscore (onafhankelijke reviewer, ronde 8):** alles 9/10.
+
+| Onderdeel | Desktop licht | Desktop donker | Mobiel licht | Mobiel donker |
+|---|---|---|---|---|
+| Rust: home | 9 | 9 | 9 | 9 |
+| Rust: Nidus (incl. mockup) | 9 | 9 | 9 | 9 |
+| Rust: LOWI | 9 | 9 | 9 | 9 |
+| Rust: log | 9 | 9 | 9 | 9 |
+
+Boodschap voor klant, recruiter en vakgenoot: 9. CV vinden en contact vinden: 9. Copy: 9. Toegankelijkheid (axe 0 fouten in 15 combinaties, toetsenbord in orde): 9.
+
+Verloop: ronde 1 lag tussen 6 en 7,5 (Nidus, klant, copy, toegankelijkheid). Daarna kwamen er nog verbeterpunten op mobiel:
+- de camera wacht op het kaartje (`kaartAnker` in `useScrollCamera`);
+- het onderwerp staat in een strook boven het kaartje;
+- de Nidus-kaartjes plakken onder het object (`usePlakHoogte`).
+
+Verbeterpunten die niet onder 9 duwen:
+- op Nidus mobiel staat een vertrekkend kaartje even zonder object;
+- op 375×667 bedekken lange kaartjes hun object;
+- op home mobiel staat een korte lege band tussen de hero en het aanbod;
+- op LOWI desktop hebben de hoofdstuknummers geen zichtbare labels;
+- de contacthalte in donker heeft drie scherpe objecten.
+
 ## Gewijzigde bestanden
 
 Nieuw:
@@ -114,12 +216,9 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 
 ## Open
 
-- Testen op de telefoon met een productiebuild (`npm run build && npx next start -p 3200 -H 0.0.0.0`), vooral in Safari, dat CSS-3D anders rendert.
+- **Volgende sessie: een uitgebreide case over het kerstproject** (Obsidian/geheugen: kerstcase-portfolio). Beelden enkel waar Klaas op staat, of figuren die geen familie zijn (zoals Wolleke).
+- Testen op de telefoon met een productiebuild (`npm run build && ./node_modules/.bin/next start -p 3200 -H 0.0.0.0`), vooral in Safari.
 - Prestaties meten: aantal lagen en geheugen op mobiel.
-- De ongebruikte componenten hierboven opruimen zodra de richting vastligt.
-- X-ray: de hero-schets met X-ray-labels is weg. Moet de blauwdrukmodus de scènes zelf gaan tonen?
-- De bestaande contrastproblemen (statuslabels, `NidusMockups`) oplossen, los van deze branch.
-- De Nidus-tekst "Inhoud volgt binnenkort" is volgens de reviewer het zwakste element voor recruiters. Dat is een inhoudelijke keuze van Klaas.
-- Eventueel 's nachts een lichte radiale verloop op het eiland, voor diepte.
-- Linguix en biotech: een eigen diorama of niet?
-- `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting voor de pagina's.
+- Ongebruikte componenten opruimen. Na deze ronde zijn onder meer niet meer in gebruik: `Hero`, `HomeDuo`, `SystemSketch`, `XrayStackStrip`, `LowiSection`, `ProjectCard`, `ContactFooter`, `ExperienceTimeline`, `Skills`, `EducationLanguages`, `NidusIntro`, `NidusArchitecture`, `NidusPlaceholder` (verwijderd), `CelTekening`, `ControlStack`/`XrayToggle` en de X-ray-context. Ook `three` en `@react-three/*` hingen enkel nog aan het verwijderde biotechlabo.
+- `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting.
+- Bij de merge naar main: `/cases/linguix` gaat dan offline (redirect zit in deze branch).
