@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { GESLOTEN_TEASERS } from "@/content/gesloten/openbaar";
 import { LOG_LIJST } from "@/content/logPosts";
 import { useLanguage } from "@/hooks/useLanguage";
 import { localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
 import styles from "./DorpScene.module.css";
 
-// De twee log-posts onder Nidus op de halte "werk": een titel en één zin,
-// rustig, zonder knoppen (de oude proefcases, vaag gehouden).
+// De log-posts onder Nidus op de halte "werk": een titel en één zin, rustig,
+// zonder knoppen. Bovenaan de gesloten posts (content/gesloten): enkel de
+// publieke titel en zin, met nofollow; bots krijgen op die pagina een 404.
 export default function LogLinks({ kop }: { kop: Bilingual }) {
   const { language, t } = useLanguage();
 
@@ -16,6 +18,14 @@ export default function LogLinks({ kop }: { kop: Bilingual }) {
     <div className={styles.log}>
       <h3 className={styles.logKop}>{t(kop)}</h3>
       <ul className={styles.logLijst}>
+        {GESLOTEN_TEASERS.map((post) => (
+          <li key={post.slug}>
+            <Link className={styles.logLink} href={localizedPath(post.basePath, language)} rel="nofollow" prefetch={false}>
+              {t(post.titel)}
+            </Link>
+            <p className={styles.logZin}>{t(post.samenvatting)}</p>
+          </li>
+        ))}
         {LOG_LIJST.map((post) => (
           <li key={post.slug}>
             <Link className={styles.logLink} href={localizedPath(post.href, language)}>
