@@ -19,9 +19,9 @@ const OOK_GEEN_MENS =
   /\+https?:\/\/|\bGoogleOther\b|\bGoogle-[A-Z]|\bStorebot\b|\bEmbedly\b|\bIframely\b|\bpreview\b|\bfetcher\b|\bMastodon\b|\bPinterest\b|\bredditbot\b|\bSnap URL Preview\b|\bSkypeUriPreview\b|\bViber\b|\bMicrosoft Office\b|\bTeams\//i;
 
 // Uitzondering (keuze van Klaas, 17/12, voor de digitale kaart): de linkvoorbeelden van de apps
-// waarin hij de link deelt. Enkel deze, en enkel voor de kerstpagina, de kaart en het
-// voorbeeldkaartje (lib/kerst.ts, linkvoorbeeldDoel). Ze zien een lege pagina met titel,
-// beschrijving en og:image: geen namen, geen film, geen spel.
+// waarin hij de link deelt. Enkel deze, en enkel voor de kerstpagina en de kaart
+// (lib/kerst.ts, linkvoorbeeldDoel). Ze zien een lege pagina met titel, beschrijving en og:image:
+// geen namen, geen film, geen spel. Het voorbeeldkaartje zelf krijgt iedereen met de URL (proxy.ts).
 // - WhatsApp (de app van de verzender haalt het voorbeeld zelf op)
 // - facebookexternalhit/Facebot: Messenger, Instagram en ook iMessage (dat zich zo noemt)
 // - Slackbot-LinkExpanding (de pagina) en Slack-ImgProxy (het beeld)
