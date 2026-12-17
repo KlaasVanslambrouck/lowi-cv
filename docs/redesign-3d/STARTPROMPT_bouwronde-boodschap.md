@@ -25,8 +25,8 @@ Beslist door mij (17/12):
   de scène verdwijnt.
 - Contact: rechtstreeks via hello@klaasvanslambrouck.dev (al in PR #8 naar main).
 - Nidus: intro herschrijven, sectie "Code" weg, eindigen met een knop naar contact.
-- Linguix en biotech worden publieke cases (context, rol, resultaat), zonder
-  presentatornotities, onder "Werk".
+- De twee oude proefcases worden korte log-posts, zonder presentatornotities,
+  onder "Werk".
 
 Volgorde:
 1. Merge main (met PR #8, als die gemerged is) in de branch.
@@ -44,8 +44,7 @@ duidelijkheid van de boodschap per doelgroep.
 Open vragen aan mij:
 - LOWI-brugzin: "Dezelfde gewoonte neem ik mee naar mijn werk: eerst begrijpen, dan
   bouwen, dan bruikbaar maken." Klopt dat?
-- Linguix: wat mag publiek (klant, context, Datashift, resultaat)? [INPUT NODIG]
-- Biotech: voor wie en waarom gemaakt, en wat leverde het op? [INPUT NODIG]
+- De twee proefcases: wat mag publiek? Beslist: zo vaag mogelijk, als log-post.
 - X-ray: weglaten tot de blauwdrukmodus er is?
 
 Tips: start lokaal met ./node_modules/.bin/next dev -p 3300 (npx liep in een

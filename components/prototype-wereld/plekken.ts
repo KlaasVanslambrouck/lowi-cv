@@ -45,12 +45,12 @@ export const PLEKKEN: Plek[] = [
   },
   {
     id: "cases",
-    naam: "Cases",
+    naam: "Log",
     vorm: "atelier",
     kleur: "#e08e79",
     pos: [-2.5, -1.4],
-    kort: "Linguix en de biotech-case: problemen die ik uitwerkte van analyse tot prototype.",
-    href: "/cases/linguix",
+    kort: "Twee oude proefcases: problemen die ik uitwerkte van analyse tot prototype.",
+    href: "/log/tweede-corrector",
   },
   {
     id: "ai",

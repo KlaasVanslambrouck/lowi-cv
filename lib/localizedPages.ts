@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LOG_POSTS, logPost, type LogSlug } from "@/content/logPosts";
 import { lowiCelMeta } from "@/content/lowiCellContent";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { siteDescriptionFor } from "@/content/role";
@@ -51,12 +52,29 @@ export function lowiMetadata(language: Language): Metadata {
   return caseStudyMetadata(lowiPage(language), lowiCelMeta);
 }
 
+export function logPostPage(slug: LogSlug, language: Language): PageLocation {
+  return { basePath: logPost(slug).basePath, language };
+}
+
+// Een log-post: titel en description uit content/logPosts.ts.
+export function logPostMetadata(slug: LogSlug, language: Language): Metadata {
+  const post = logPost(slug);
+  return caseStudyMetadata(logPostPage(slug, language), {
+    title: post.titel,
+    description: post.samenvatting,
+  });
+}
+
 // Alle tweetalige pagina's, voor de tests. PUBLIC_ROUTES (sitemap) en deze
 // lijst moeten dezelfde paden bevatten; lib/localizedPages.test.ts bewaakt dat.
 export const LOCALIZED_PAGES = [
   { basePath: "/", metadata: homeMetadata },
   { basePath: "/nidus", metadata: nidusMetadata },
   { basePath: "/lowi", metadata: lowiMetadata },
+  ...LOG_POSTS.map((post) => ({
+    basePath: post.basePath,
+    metadata: (language: Language) => logPostMetadata(post.slug, language),
+  })),
 ] as const satisfies readonly {
   basePath: `/${string}`;
   metadata: (language: Language) => Metadata;

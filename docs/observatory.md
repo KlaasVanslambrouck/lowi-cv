@@ -185,9 +185,7 @@ Run `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`.
 Rollback-only SQL integration checks are in `supabase/tests/portfolio_observatory.sql`.
 The implementation was checked with the production server, actual browser events,
 declared crawler HTTP requests, database readback, deduplication and dashboard auth
-redirects. QA browser/API sessions are marked internal. Repository-wide lint has an
-unrelated existing `react-hooks/set-state-in-effect` error at
-`components/linguix/SchrijfScorer.tsx:408`; changed-file lint passes.
+redirects. QA browser/API sessions are marked internal. Changed-file lint passes.
 
 ## Privacy and limitations
 

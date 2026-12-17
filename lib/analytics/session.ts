@@ -23,9 +23,9 @@ const ROUTE_PATHS = new Set(
 );
 
 // Waarneembaar, maar geen sitemap-entry: machinebestanden zonder eigen route in
-// PUBLIC_ROUTES, en de noindex-cases.
+// PUBLIC_ROUTES, en de projectpaden.
 const EXTRA_PATHS = new Set(["/robots.txt", "/sitemap.xml", "/llms.txt"]);
-const CASE_PATH = /^\/(?:cases|projects)\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/;
+const CASE_PATH = /^\/projects\/[a-z0-9-]+(?:\/[a-z0-9-]+)?$/;
 
 // Only public routes; do not persist arbitrary URLs, query strings or fragments.
 export function publicPath(value: unknown): string | null {

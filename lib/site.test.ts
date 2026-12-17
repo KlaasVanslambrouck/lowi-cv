@@ -46,7 +46,7 @@ describe("basePathOf", () => {
   it("laat Nederlandse paden ongemoeid", () => {
     expect(basePathOf("/")).toBe("/");
     expect(basePathOf("/nidus")).toBe("/nidus");
-    expect(basePathOf("/cases/linguix")).toBe("/cases/linguix");
+    expect(basePathOf("/beheer/dashboard")).toBe("/beheer/dashboard");
   });
 
   it("ziet een pad dat alleen met 'en' begint niet als Engels", () => {
@@ -70,7 +70,7 @@ describe("isLocalizedPath", () => {
   });
 
   it("is onwaar voor NL-only routes en machinebestanden", () => {
-    expect(isLocalizedPath("/cases/linguix")).toBe(false);
+    expect(isLocalizedPath("/beheer/dashboard")).toBe(false);
     expect(isLocalizedPath("/beheer")).toBe(false);
     expect(isLocalizedPath("/cv.json")).toBe(false);
     expect(isLocalizedPath("/cv.pdf")).toBe(false);
@@ -93,7 +93,7 @@ describe("languageOfPath", () => {
   it("leidt de taal af uit het pad", () => {
     expect(languageOfPath("/")).toBe("nl");
     expect(languageOfPath("/nidus")).toBe("nl");
-    expect(languageOfPath("/cases/linguix")).toBe("nl");
+    expect(languageOfPath("/beheer/dashboard")).toBe("nl");
     expect(languageOfPath("/en")).toBe("en");
     expect(languageOfPath("/en/nidus")).toBe("en");
   });

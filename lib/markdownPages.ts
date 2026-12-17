@@ -4,6 +4,7 @@ import {
   lowiCelMeta,
   lowiCelSlot,
 } from "@/content/lowiCellContent";
+import { logPost, type LogSlug } from "@/content/logPosts";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { placeholderContent } from "@/content/placeholderContent";
 import { ROLE_PHASE, aboutBodyFor, roleTagline } from "@/content/role";
@@ -296,6 +297,38 @@ export function lowiMarkdown(language: Language): string {
   return `${lines.join("\n")}\n`;
 }
 
+// Een log-post (content/logPosts.ts): dezelfde tekst als de HTML-pagina.
+export function logPostMarkdown(slug: LogSlug, language: Language): string {
+  const post = logPost(slug);
+  const body = post.secties.flatMap((sectie) => [
+    `## ${sectie.kop[language]}`,
+    "",
+    ...sectie.blokken.flatMap((blok) =>
+      blok.soort === "alinea"
+        ? [blok.tekst[language], ""]
+        : [
+            ...blok.items.map((item, index) =>
+              blok.genummerd ? `${index + 1}. ${item[language]}` : `- ${item[language]}`,
+            ),
+            "",
+          ],
+    ),
+  ]);
+
+  const lines = [
+    `# ${post.titel[language]}`,
+    "",
+    `${post.soort[language]}`,
+    "",
+    post.lead[language],
+    "",
+    ...body,
+    ...footer(post.basePath, language),
+  ];
+
+  return `${lines.join("\n")}\n`;
+}
+
 export function markdownFor(slug: MarkdownPageSlug, language: Language): string {
   switch (slug) {
     case "home":
@@ -304,6 +337,10 @@ export function markdownFor(slug: MarkdownPageSlug, language: Language): string 
       return nidusMarkdown(language);
     case "lowi":
       return lowiMarkdown(language);
+    case "log-tweede-corrector":
+      return logPostMarkdown("tweede-corrector", language);
+    case "log-agents-in-het-lab":
+      return logPostMarkdown("agents-in-het-lab", language);
   }
 }
 

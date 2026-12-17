@@ -86,9 +86,9 @@ describe("publicPath laat alleen bekende publieke paden door", () => {
     ["/robots.txt", "/robots.txt"],
     ["/sitemap.xml", "/sitemap.xml"],
     ["/llms.txt", "/llms.txt"],
-    // Noindex-cases, met en zonder subpad.
-    ["/cases/linguix", "/cases/linguix"],
-    ["/cases/biotech-case/the-experiment", "/cases/biotech-case/the-experiment"],
+    // De log, in beide talen.
+    ["/log/tweede-corrector", "/log/tweede-corrector"],
+    ["/en/log/agents-in-het-lab", "/en/log/agents-in-het-lab"],
     ["/projects/nidus", "/projects/nidus"],
     // Genormaliseerd: trailing slash, query en fragment verdwijnen.
     ["/nidus/", "/nidus"],
@@ -104,7 +104,8 @@ describe("publicPath laat alleen bekende publieke paden door", () => {
     "/en/bestaat-niet",
     "/bestaat-niet",
     "/api/track",
-    "/cases/Hoofdletters",
+    "/projects/Hoofdletters",
+    "/cases/oud",
     "https://example.com/nidus",
     `/${"a".repeat(201)}`,
   ])("weigert %s", (input) => {
@@ -174,7 +175,7 @@ describe("active dwell boundaries", () => {
 });
 
 describe("request observation", () => {
-  it.each(["/", "/en", "/nidus", "/lowi", "/cases/linguix/notities", "/projects/nidus", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json"])("includes %s", (path) => {
+  it.each(["/", "/en", "/nidus", "/lowi", "/log/tweede-corrector", "/projects/nidus", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json"])("includes %s", (path) => {
     expect(requestObservation(new URL(`https://site.test${path}?token=private`), "GET", new Headers({ "user-agent": "Claude-User" }))).toMatchObject({ path, automation_type: "ai_user_fetch", confidence: "declared" });
   });
   it.each(["/_next/static/chunk.js", "/photo.png", "/font.woff2", "/favicon.ico", "/api/track", "/health", "/beheer/dashboard", "/en/foo.js"])("excludes %s", (path) => {

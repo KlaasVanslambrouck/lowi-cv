@@ -31,7 +31,7 @@ export function rootMetadata(language: Language): Metadata {
     creator: SITE_NAME,
     // Geen alternates hier: canonical en hreflang staan per pagina
     // (lib/pageMetadata.ts). Deze openGraph geldt dus alleen nog voor routes
-    // zonder eigen metadata (/cases/*, /beheer/*): die hebben geen vertaling,
+    // zonder eigen metadata (/beheer/*): die hebben geen vertaling,
     // vandaar geen alternateLocale.
     openGraph: {
       ...sharedOpenGraph(language, false),

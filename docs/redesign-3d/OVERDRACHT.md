@@ -19,7 +19,7 @@ Lees in deze volgorde:
 |---|---|
 | Concept | Het schetsboek slaat open, de camera duikt erin, **de pagina wordt een landschap**. Het boek verdwijnt na de opening. |
 | Stijl | **D: schemer + inkt.** Zacht belichte low-poly zoals Believin (lavendel/blauwe schemer, sneeuwachtig papier, warme gloed) met een **donkere inktcontour** (inverted hull) en een stippenraster. Dag = warm papier met dezelfde contour. |
-| Plekken | Zes: **jij/CV** (midden), **LOWI**, **Nidus**, **Cases** (Linguix + biotech), **AI playground**, **Contact**. Elk op een rond plateau met lichtsnoer en gloeiende rand. |
+| Plekken | Zes: **jij/CV** (midden), **LOWI**, **Nidus**, **Cases** (de twee log-posts), **AI playground**, **Contact**. Elk op een rond plateau met lichtsnoer en gloeiende rand. |
 | Navigatie | Scrollen = begeleide tour langs de plekken. Daarnaast vrij draaien (slepen) en een plek aantikken: de camera vliegt erheen en er opent een paneel (HTML) met link naar de volledige pagina. Elke plek heeft een URL/anker. |
 | Recruiters | De CV-samenvatting (naam, rol, kernvaardigheden, contact, PDF) staat altijd meteen in beeld als HTML. Vaste CV-knop. Schakelaar "rustige weergave" (geen 3D). |
 | Tekst | Drie lagen: kort zichtbaar, volledig uitklapbaar in de DOM, volledig in `/llms.txt`, `/cv.json`, JSON-LD. |
@@ -94,7 +94,7 @@ Geen betaalde generaties in serie zonder akkoord: toon Klaas eerst het eerste mo
 - **Telefoontest altijd op een productiebuild:** `npm run build && npx next start -p 3200 -H 0.0.0.0`, dan `http://<lan-ip>:3200/prototype/...`. De Next 16 dev-server blokkeert JavaScript naar andere toestellen (`allowedDevOrigins`).
 - Screenshots headless kunnen met Playwright via de geïnstalleerde Chrome (`channel: "chrome"`, args `--use-angle=swiftshader --enable-unsafe-swiftshader`). Fps in die screenshots is betekenisloos (software-rendering).
 - Lint (React Compiler-regels) faalt op het muteren van three-objecten uit props of hooks: zet ze in een ref met een naam die op `Ref` eindigt, gebruik `get()` uit `useThree` in effects, of `material.setValues(...)`.
-- Na elke wijziging: `npm run typecheck`, `npm run lint`, `npm test`. Bekende bestaande lintfouten die niet uit dit werk komen: `components/linguix/SchrijfScorer.tsx:408` (zie ARCHITECTURE.md) en de git-genegeerde werkmap `.kerstspel/` van de kerstspel-branch. Lint gericht met `npx eslint components/prototype-wereld app`.
+- Na elke wijziging: `npm run typecheck`, `npm run lint`, `npm test`. Bekende bestaande lintfouten die niet uit dit werk komen: de git-genegeerde werkmap `.kerstspel/` van de kerstspel-branch. Lint gericht met `npx eslint components/prototype-wereld app`.
 - Commits: Conventional Commits, één logische wijziging per commit, niet pushen zonder vraag.
 - Blender: werk nooit over een bestand dat Klaas open heeft zonder te checken of het niet-bewaarde wijzigingen heeft (`bpy.data.is_dirty`).
 

@@ -19,7 +19,7 @@ Het is mijn portfolio, dus de kernvraag is: hoe duidelijk is de boodschap?
   ("mijn ene zin" staat nog open)?
 - Doelgroepen: recruiters, (potentiële) klanten en vakgenoten. Wat zoekt elk van
   hen, en vinden ze het binnen 10 seconden?
-- Per pagina (home, LOWI, Nidus, plus de cases Linguix en biotech): de boodschap,
+- Per pagina (home, LOWI, Nidus, plus de twee proefcases die nu log-posts zijn): de boodschap,
   de hiërarchie, de navigatie, de CTA's, en hoe de papieren scènes de boodschap
   helpen of in de weg zitten. Desktop en mobiel, licht en donker.
 - Toegankelijkheid en de basis van SEO/GEO/agent-readiness: blijft de boodschap

@@ -1,3 +1,4 @@
+import { LOG_POSTS } from "@/content/logPosts";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { placeholderContent } from "@/content/placeholderContent";
 import { ROLE, ROLE_PHASE, resumeLabelFor, roleTagline } from "@/content/role";
@@ -123,6 +124,12 @@ export function buildLlmsTxt(phase: RolePhase = ROLE_PHASE): string {
       "the lab itself, told as a scroll-driven story about a cell.",
     ),
     "",
+    "## Log",
+    "",
+    ...LOG_POSTS.map((post) =>
+      pageLine(post.titel.en, post.basePath, post.voorAgents),
+    ),
+    "",
     "## Machine-readable",
     "",
     `- ${markdownLink("CV in JSON Resume format", "/cv.json")}: the full CV as structured JSON (jsonresume.org schema v1).`,
@@ -138,7 +145,6 @@ export function buildLlmsTxt(phase: RolePhase = ROLE_PHASE): string {
     "## Contact",
     "",
     `- [${contact.email}](mailto:${contact.email}): direct email; the fastest way to reach ${hero.name}.`,
-    // Een "## Optional"-sectie met /blog volgt zodra die route bestaat.
     "",
   ];
 

@@ -1,0 +1,185 @@
+/* Leespagina voor de log: één kolom, papier, rustige typografie. */
+
+.page {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.main {
+  padding: 96px max(24px, calc((100% - 680px) / 2)) 112px;
+}
+
+.main :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.artikel {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+.kop {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding-bottom: 40px;
+  border-bottom: 2px dashed var(--rule);
+}
+
+.eyebrow {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.1625rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+/* overschrijft de h1-regel uit app/globals.css (Fraunces 500) */
+.titel {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 4vw + 1rem, 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.5px;
+}
+
+.lead {
+  color: var(--ink);
+  font-size: clamp(1.2rem, 0.6vw + 1rem, 1.4rem);
+  line-height: 1.5;
+}
+
+.sectie {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sectieKop {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 1vw + 1.2rem, 2rem);
+  line-height: 1.15;
+}
+
+.alinea,
+.lijst {
+  color: var(--ink2);
+  font-size: 1.125rem;
+  line-height: 1.65;
+}
+
+.lijst {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: disc;
+}
+
+ol.lijst {
+  list-style: decimal;
+}
+
+.lijst li {
+  display: list-item;
+  padding-left: 0.2em;
+}
+
+.lijst li::marker {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  margin-top: 64px;
+  padding-top: 40px;
+  border-top: 2px dashed var(--rule);
+}
+
+.vraag {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  color: var(--ink);
+  font-size: 1.25rem;
+  line-height: 1.45;
+}
+
+.ander {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.anderLijst {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anderLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  line-height: 1.2;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.anderLink:hover,
+.terug:hover {
+  color: var(--accent);
+}
+
+.anderZin {
+  max-width: 58ch;
+  color: var(--ink2);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.terug {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding-top: 56px;
+    padding-bottom: 80px;
+  }
+
+  .artikel {
+    gap: 40px;
+  }
+
+  .alinea,
+  .lijst {
+    font-size: 1.0625rem;
+  }
+}

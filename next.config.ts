@@ -117,6 +117,18 @@ const nextConfig: NextConfig = {
         destination: "/",
         permanent: false,
       },
+      // De oude proefcases onder /cases zijn nu log-posts. Eerst de
+      // life-sciences-case, daarna vangt de algemene regel de rest op.
+      {
+        source: "/cases/biotech-case/:pad*",
+        destination: "/log/agents-in-het-lab",
+        permanent: true,
+      },
+      {
+        source: "/cases/:pad*",
+        destination: "/log/tweede-corrector",
+        permanent: true,
+      },
     ];
   },
   async headers() {

@@ -283,7 +283,7 @@ export function lowiSchema(): OrganizationNode {
   return {
     "@type": "Organization",
     "@id": LOWI_ID,
-    name: "LOWI — Lab of Wonder and Imagination",
+    name: "LOWI, Lab of Wonder and Imagination",
     alternateName: ["LOWI", "Lab of Wonder and Imagination"],
     url: absoluteUrl("/lowi"),
     // Afgeleid van placeholderContent.lowi.intro (en).
@@ -355,7 +355,7 @@ export function lowiRef(): OrganizationRefNode {
   return {
     "@type": "Organization",
     "@id": LOWI_ID,
-    name: "LOWI — Lab of Wonder and Imagination",
+    name: "LOWI, Lab of Wonder and Imagination",
     url: absoluteUrl("/lowi"),
   };
 }
@@ -372,7 +372,7 @@ export function nidusSchema(): SoftwareApplicationNode {
     url: absoluteUrl("/nidus"),
     // Afgeleid van placeholderContent.lowi.projects (Nidus, en).
     description:
-      "A personal operating system that brings together data from family, home and daily routines — energy usage, location data, automations, dashboards, Raspberry Pi workers, Supabase and mobile interfaces — with Jarvis as an AI layer on top.",
+      "A personal operating system that brings together data from family, home and daily routines (energy usage, location data, automations, dashboards, Raspberry Pi workers, Supabase and mobile interfaces), with Jarvis as an AI layer on top.",
     applicationCategory: "LifestyleApplication",
     author: nodeRef(PERSON_ID),
     creator: nodeRef(PERSON_ID),
@@ -424,7 +424,7 @@ export function homeGraph(language: Language): readonly StructuredDataNode[] {
 
 export function nidusGraph(language: Language): readonly StructuredDataNode[] {
   return [
-    webPageSchema("/nidus", language, "Nidus — case study", NIDUS_ID),
+    webPageSchema("/nidus", language, "Nidus: case study", NIDUS_ID),
     nidusSchema(),
     // Nidus verwijst naar LOWI en naar de persoon; beide krijgen een korte
     // node, zodat de graaf van deze pagina geen losse @id's bevat.
@@ -439,7 +439,7 @@ export function lowiGraph(language: Language): readonly StructuredDataNode[] {
     webPageSchema(
       "/lowi",
       language,
-      "LOWI — Lab of Wonder and Imagination",
+      "LOWI, Lab of Wonder and Imagination",
       LOWI_ID,
     ),
     lowiSchema(),
@@ -447,4 +447,14 @@ export function lowiGraph(language: Language): readonly StructuredDataNode[] {
     personRef(),
     websiteRef(),
   ];
+}
+
+// Een log-post (content/logPosts.ts): de pagina gaat over Klaas zelf, het is
+// zijn eigen bericht.
+export function logPostGraph(
+  basePath: `/${string}`,
+  language: Language,
+  name: string,
+): readonly StructuredDataNode[] {
+  return [webPageSchema(basePath, language, name, PERSON_ID), personRef(), websiteRef()];
 }
