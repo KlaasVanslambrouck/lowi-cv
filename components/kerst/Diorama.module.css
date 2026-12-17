@@ -48,13 +48,18 @@
   transform-style: preserve-3d;
   animation:
     binnen 1200ms cubic-bezier(0.2, 0.8, 0.2, 1) 1000ms both,
-    wiegen 18s ease-in-out 2.4s infinite alternate;
+    wiegen 18s ease-in-out 2.2s infinite alternate;
 }
 
-/* Enkel transform: een opacity-animatie maakt in Chrome de 3D-ruimte plat. */
+/* Enkel transform: een opacity-animatie maakt in Chrome de 3D-ruimte plat.
+   `binnen` eindigt precies waar `wiegen` begint (-8deg, op 2,2 s, allebei
+   stil op dat moment). Anders springt de kamer bij de overgang 8° terug. */
 @keyframes binnen {
   from {
     transform: translateY(calc(60 * var(--u))) rotateY(-40deg) scale3d(0.85, 0.85, 0.85);
+  }
+  to {
+    transform: translateY(0) rotateY(-8deg) scale3d(1, 1, 1);
   }
 }
 
