@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import { AANTAL_ETAPPES, berekenCijfers, type Cijfers } from "@/lib/kerstspel/telling";
 import { tellingOpslag } from "@/lib/kerstspel/tellingOpslag";
 import { CIJFERS_COOKIE, cijfersEnv, heeftCijferToegang, sleutelKlopt } from "@/lib/kerstspel/toegang";
+import { wensOpslag } from "@/lib/kerstspel/wensOpslag";
+import { kerstWensenAan, type WensRij } from "@/lib/kerstspel/wensen";
 import Wachtwoordscherm from "../_toegang/Wachtwoordscherm";
-import { meldAf } from "./acties";
+import { meldAf, toonWens, verbergWens } from "./acties";
 import styles from "./cijfers.module.css";
 
 // /k/<sleutel>/cijfers: wie de kerstpagina bezocht en wie het spel speelde, achter een eigen
@@ -27,12 +29,23 @@ async function haalCijfers(): Promise<Cijfers | "geen" | "fout"> {
   }
 }
 
+// Zonder de migratie kerst_wensen bestaat de tabel niet: dan "fout", de rest van de pagina werkt.
+async function haalWensen(): Promise<WensRij[] | "uit" | "fout"> {
+  const opslag = kerstWensenAan() ? wensOpslag() : null;
+  if (!opslag) return "uit";
+  try {
+    return await opslag.alle();
+  } catch {
+    return "fout";
+  }
+}
+
 export default async function CijfersPagina({ params }: Readonly<{ params: Promise<{ sleutel: string }> }>) {
   const { sleutel } = await params;
   if (!sleutelKlopt(sleutel) || !cijfersEnv()) notFound();
   if (!heeftCijferToegang((await cookies()).get(CIJFERS_COOKIE)?.value)) return <Wachtwoordscherm sleutel={sleutel} voor="cijfers" />;
 
-  const cijfers = await haalCijfers();
+  const [cijfers, wensen] = await Promise.all([haalCijfers(), haalWensen()]);
   return (
     <main className={styles.pagina}>
       <header className={styles.kop}>
@@ -41,6 +54,7 @@ export default async function CijfersPagina({ params }: Readonly<{ params: Promi
           <button type="submit">Afmelden</button>
         </form>
       </header>
+      {wensen !== "uit" && <Wensen wensen={wensen} sleutel={sleutel} />}
       {cijfers === "geen" && <p>Er is geen telling ingesteld (geen Supabase).</p>}
       {cijfers === "fout" && <p>De cijfers zijn even niet beschikbaar. Probeer straks opnieuw.</p>}
       {typeof cijfers === "object" && <Inhoud c={cijfers} />}
@@ -249,6 +263,64 @@ function Inhoud({ c }: { c: Cijfers }) {
         bijnaam is wat spelers zelf invullen; zonder login kan iedereen elke naam typen.
       </p>
     </>
+  );
+}
+
+const STATUS_LABEL = { wacht: "wacht op jou", getoond: "op de muur", verborgen: "verborgen" } as const;
+const VOLGORDE = { wacht: 0, getoond: 1, verborgen: 2 } as const;
+
+/** De kerstwensen: wat wacht eerst, daarna de nieuwste. Toon of verberg met één tik. */
+function Wensen({ wensen, sleutel }: { wensen: WensRij[] | "fout"; sleutel: string }) {
+  if (wensen === "fout") {
+    return (
+      <section id="kerstwensen">
+        <h2>Kerstwensen</h2>
+        <p>De wensen zijn even niet beschikbaar (of de migratie kerst_wensen is nog niet uitgevoerd).</p>
+      </section>
+    );
+  }
+  const tel = (s: WensRij["status"]) => wensen.filter((w) => w.status === s).length;
+  const lijst = [...wensen].sort((a, b) => VOLGORDE[a.status] - VOLGORDE[b.status] || b.gemaakt.localeCompare(a.gemaakt));
+  const toon = toonWens.bind(null, sleutel);
+  const verberg = verbergWens.bind(null, sleutel);
+  return (
+    <section id="kerstwensen">
+      <h2>Kerstwensen</h2>
+      <div className={styles.getallen}>
+        <Getal waarde={tel("wacht")} label="wachten op jou" />
+        <Getal waarde={tel("getoond")} label="op de muur" />
+        <Getal waarde={tel("verborgen")} label="verborgen" />
+      </div>
+      {lijst.length === 0 ? (
+        <p className={styles.klein}>Nog geen wensen.</p>
+      ) : (
+        <ul className={styles.wensen}>
+          {lijst.map((w) => (
+            <li key={w.id} className={styles[`wens_${w.status}`]}>
+              <div className={styles.verhaalKop}>
+                <b>{STATUS_LABEL[w.status]}</b> · {w.van ?? "zonder naam"} · {tijdFormaat.format(new Date(w.gemaakt))}
+              </div>
+              <p>{w.tekst}</p>
+              {w.reden ? <div className={styles.reden}>keuring: {w.reden}</div> : null}
+              <div className={styles.wensKnoppen}>
+                {w.status !== "getoond" && (
+                  <form action={toon}>
+                    <input type="hidden" name="id" value={w.id} />
+                    <button type="submit">toon</button>
+                  </form>
+                )}
+                {w.status !== "verborgen" && (
+                  <form action={verberg}>
+                    <input type="hidden" name="id" value={w.id} />
+                    <button type="submit">verberg</button>
+                  </form>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }
 
