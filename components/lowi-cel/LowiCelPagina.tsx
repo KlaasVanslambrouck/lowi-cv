@@ -169,7 +169,7 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
     return <a key={hoofdstuk.id} href={`#${lowiCelSectieId(hoofdstuk.id)}`}
       aria-current={index === actiefHoofdstukIndex ? 'step' : undefined}
       aria-label={kort ? `${nummer} · ${t(hoofdstuk.titel)}` : undefined}>
-      {kort ? nummer : <><b>{nummer}</b>{t(hoofdstukKort[hoofdstuk.id])}</>}
+      {kort ? nummer : <><b>{nummer}</b><span className={styles.balkNaam}>{t(hoofdstukKort[hoofdstuk.id])}</span></>}
     </a>;
   });
 

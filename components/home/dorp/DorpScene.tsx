@@ -16,7 +16,6 @@ import { useSketchReveal } from "@/hooks/useSketchReveal";
 import { experienceFor } from "@/lib/experience";
 import type { Bilingual, PortfolioContent } from "@/types/content";
 import scene from "@/components/diorama/Scene.module.css";
-import BewegingKnop from "@/components/diorama/BewegingKnop";
 import { useBeweging } from "@/hooks/useBeweging";
 import { useScrollCamera } from "@/hooks/useScrollCamera";
 import Dorp, { CAMERA, rigTransform, type DorpStand } from "./Dorp";
@@ -35,8 +34,8 @@ interface DorpSceneProps {
 }
 
 const TEKST = {
-  nidusPlek: { nl: "Rechts achteraan: het huis met het nest", en: "Back right: the house with the nest" },
-  lowiPlek: { nl: "Links achteraan: de serre met de cel", en: "Back left: the greenhouse with the cell" },
+  nidusPlek: { nl: "Rechts achteraan", en: "Back right" },
+  lowiPlek: { nl: "Links achteraan", en: "Back left" },
   nu: { nl: "nu", en: "now" },
 } satisfies Record<string, Bilingual>;
 
@@ -54,7 +53,7 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
   const { actieveFase } = useScrollVoortgang(containerRef);
   const stand = (actieveFase ?? "overzicht") as DorpStand;
   const rigRef = useRef<HTMLDivElement>(null);
-  const [beweging, wisselBeweging] = useBeweging();
+  const [beweging] = useBeweging();
   useScrollCamera(containerRef, {
     camera: (fase) => CAMERA[fase as DorpStand] ?? CAMERA.overzicht,
     schrijf: (camera) => {
@@ -78,7 +77,6 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
     <section ref={containerRef} className={scene.scene} aria-labelledby="hero-naam">
       <div className={scene.podiumPlek}>
         <Dorp stand={stand} rigRef={rigRef} jaren={{ mengtafel: "2010", podium: "2012", analyse: "2021", nu: `2026 · ${t(TEKST.nu)}` }} />
-        <BewegingKnop aan={beweging} wissel={wisselBeweging} />
       </div>
 
       <div className={scene.kaarten}>
@@ -106,14 +104,6 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
                 </a>
                 {hero.liveLabel ? <Stamp delay={4}>{t(hero.liveLabel)}</Stamp> : null}
               </div>
-              <p className={scene.tekst}>{t(hero.identityLine)}</p>
-              <ul className={styles.chips} aria-label="Focus areas">
-                {hero.focusAreas.map((focusArea) => (
-                  <li key={focusArea} className={styles.chip}>
-                    {focusArea}
-                  </li>
-                ))}
-              </ul>
             </SketchScope>
           </header>
         </div>
@@ -153,6 +143,14 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
               <p className={scene.tekst}>
                 <HighlightPhrase text={t(content.aboutMe.body)} phrase={t(HOME_HIGHLIGHTS.about)} delay={2} />
               </p>
+              <p className={scene.tekst}>{t(hero.identityLine)}</p>
+              <ul className={styles.chips} aria-label="Focus areas">
+                {hero.focusAreas.map((focusArea) => (
+                  <li key={focusArea} className={styles.chip}>
+                    {focusArea}
+                  </li>
+                ))}
+              </ul>
               <NidusCta interactionId="nidus_cta_about" variant="link" arrow>
                 {t(ctaLabels.about)}
               </NidusCta>
@@ -166,7 +164,7 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
             <SketchScope state={experienceState}>
               <p className={scene.eyebrow}>{t(numbered("02", content.sectionTitles.experience))}</p>
               <h2 id="experience-titel" className={scene.kop}>{t(copy.experienceHeading)}</h2>
-              <p className={styles.route}>{t(copy.experienceRoute)}</p>
+              <p className={scene.tekst}>{t(copy.experienceRoute)}</p>
               <MarginNote as="p" rotate={-3} delay={2}>
                 {t(copy.experienceNote)}
               </MarginNote>

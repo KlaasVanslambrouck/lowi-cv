@@ -6,6 +6,20 @@ import styles from "./Diorama.module.css";
 // (geen hooks); ze worden in een preserve-3d-rig gezet (Poppenhuis, Dorp). Coördinaten in u:
 // x naar rechts, z naar de kijker (negatief = achteraan), hoogte omhoog.
 
+/**
+ * Groep objecten die samen uit focus kunnen gaan (luchtperspectief): met
+ * `vaag` worden ze lichter, zodat enkel de plek van het huidige kaartje
+ * scherp staat. Zet enkel een CSS-variabele; de bladeren lezen ze (opacity
+ * op een preserve-3d-groep zou de ruimte plat maken).
+ */
+export function Regio({ vaag = false, children }: { vaag?: boolean; children: ReactNode }) {
+  return (
+    <div className={styles.regio} style={{ "--vaag": vaag ? 1 : 0 } as Stijl}>
+      {children}
+    </div>
+  );
+}
+
 /** Ronde vloer met papierdikte (drie schijven). */
 export function Vloer({ r, dikte = 14, children }: { r: number; dikte?: number; children?: ReactNode }) {
   return (
@@ -77,7 +91,6 @@ export function Uitknip({
   w,
   h,
   y = 0,
-  vertraging = 0,
   tik,
   beweging,
   schaduw = true,
@@ -90,7 +103,6 @@ export function Uitknip({
   h: number;
   /** hoogte boven de vloer (bv. op een tafel) */
   y?: number;
-  vertraging?: number;
   /** naam voor tikken (data-tik) */
   tik?: string;
   beweging?: "hup" | "wiebel";
@@ -119,7 +131,7 @@ export function Uitknip({
           transform: `translate3d(${u(x - w / 2)}, ${u(-h - y)}, ${u(z)})${draai ? ` rotateY(${draai}deg)` : ""}`,
         }}
       >
-        <div className={styles.recht} style={{ "--op": `${vertraging}ms` } as Stijl} data-tik={tik} data-beweging={beweging}>
+        <div className={styles.recht} data-tik={tik} data-beweging={beweging}>
           {children}
         </div>
       </div>

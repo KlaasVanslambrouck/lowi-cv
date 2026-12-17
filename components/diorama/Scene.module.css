@@ -14,18 +14,64 @@
   height: calc(100vh - 76px);
   height: calc(100svh - 76px);
   overflow: hidden;
-  background: linear-gradient(180deg, var(--d-lucht-boven, #cfe1de) 0%, var(--paper) 78%);
+  /* naadloze lucht die overgaat in het papier van de pagina */
+  background: linear-gradient(180deg, var(--d-lucht-boven) 0%, var(--paper) 72%);
+  --d-lucht-boven: #dbe8e4;
 }
 
 :global(html[data-cv-theme="dark"]) .podiumPlek,
 :global(html:not([data-cv-theme])) .podiumPlek {
-  --d-lucht-boven: #0b2230;
+  --d-lucht-boven: #0a1f2a;
 }
 
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .podiumPlek {
-    --d-lucht-boven: #cfe1de;
+    --d-lucht-boven: #dbe8e4;
   }
+}
+
+/* 's nachts: een maan en een handvol sterren, plat en stil */
+.podiumPlek::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 78% 16%, #f3ecd2 0 26px, transparent 27px),
+    radial-gradient(circle at 76.6% 14.6%, var(--d-lucht-boven) 0 24px, transparent 25px),
+    radial-gradient(circle at 62% 9%, #fff3cf 0 1.4px, transparent 2px),
+    radial-gradient(circle at 88% 30%, #fff3cf 0 1.2px, transparent 2px),
+    radial-gradient(circle at 54% 24%, #fff3cf 0 1px, transparent 1.6px),
+    radial-gradient(circle at 93% 8%, #fff3cf 0 1.4px, transparent 2px),
+    radial-gradient(circle at 70% 34%, #fff3cf 0 1px, transparent 1.6px);
+}
+
+:global(html[data-cv-theme="dark"]) .podiumPlek::before,
+:global(html:not([data-cv-theme])) .podiumPlek::before {
+  opacity: 1;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podiumPlek::before {
+    opacity: 0;
+  }
+}
+
+/* Rust achter de kaartjes: het papier van de pagina loopt zacht over de
+   linkerkant van de scène, zodat tekst nooit op een drukke tekening ligt. */
+.podiumPlek::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--paper) 0%,
+    color-mix(in srgb, var(--paper) 88%, transparent) calc(max(96px, (100% - 1248px) / 2) + 400px),
+    transparent calc(max(96px, (100% - 1248px) / 2) + 640px)
+  );
 }
 
 /* het huis staat rechts van de kaartjes */
@@ -55,21 +101,20 @@
   min-height: calc(100vh - 76px);
 }
 
+/* Licht kaartje: de scrim doet het zware werk, dus geen blur en een zachte
+   schaduw. */
 .kaart {
   pointer-events: auto;
-  width: min(100%, 470px);
+  width: min(100%, 440px);
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 30px 32px 32px;
+  padding: 28px 30px 30px;
+  border: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
   border-radius: 4px;
-  background-color: color-mix(in srgb, var(--card) 95%, transparent);
+  background-color: var(--card);
   color: var(--ink);
-  box-shadow:
-    0 2px 0 rgb(29 63 78 / 0.12),
-    0 22px 48px rgb(10 30 40 / 0.2);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 30px rgb(10 30 40 / 0.08);
   scroll-margin-top: 120px;
 }
 
@@ -88,17 +133,20 @@
   color: var(--ink);
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(4rem, 7vw, 7rem);
+  font-size: clamp(3.5rem, 6vw, 6rem);
   line-height: 0.95;
   letter-spacing: -1px;
 }
 
 .titelRest {
   display: block;
-  margin-top: 8px;
+  margin-top: 10px;
   color: var(--teal);
-  font-size: 0.3em;
-  letter-spacing: 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
 }
 
 .ondertitel {
@@ -158,27 +206,20 @@
   text-transform: uppercase;
 }
 
-.laag {
-  display: inline-block;
-  margin-right: 6px;
-  padding: 2px 8px;
-  border-radius: 3px;
-  background: var(--ink);
-  color: var(--paper);
-  letter-spacing: 0.08rem;
-}
-
+/* Eén display-element per kaartje: de kop. De rest is gewone tekst. */
 .kop {
   font-family: var(--font-display);
   font-weight: 400;
-  font-size: clamp(2.25rem, 3vw, 3.25rem);
-  line-height: 1;
+  font-size: clamp(1.9rem, 2.4vw, 2.6rem);
+  line-height: 1.05;
 }
 
 .zin {
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 1.2vw + 0.9rem, 1.75rem);
-  line-height: 1.2;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1.1875rem;
+  line-height: 1.45;
 }
 
 .delen {
@@ -200,10 +241,11 @@
 
 .deelTech {
   margin: 2px 0 4px;
-  color: var(--accent);
-  font-family: var(--font-note);
-  font-size: 1.25rem;
-  line-height: 1.2;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04rem;
+  line-height: 1.3;
 }
 
 .principes {
@@ -219,7 +261,6 @@
 
 .principes li::marker {
   color: var(--accent);
-  font-family: var(--font-note);
   font-weight: 700;
 }
 
@@ -236,9 +277,16 @@
 
 /* Mobiel: het huis vult het scherm, de kaartjes schuiven er onderaan over. */
 @media (max-width: 760px) {
+  /* Mobiel: de bühne breder dan het scherm (alles groter) en het onderwerp
+     in de bovenste helft; het kaartje schuift er onderaan over. */
   .podiumPlek > :first-child {
-    inset: 0;
-    width: 100%;
+    --rig-top: 34%;
+    inset: 0 auto 0 -32%;
+    width: 164%;
+  }
+
+  .podiumPlek::after {
+    background: linear-gradient(0deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 70%, transparent) 30%, transparent 55%);
   }
 
   .kaarten {
@@ -258,53 +306,4 @@
   .kaart {
     padding: 22px 20px 24px;
   }
-}
-
-/* ---------- knop: beweging aan/uit (BewegingKnop) ---------- */
-
-.bewegingKnop {
-  position: absolute;
-  top: 14px;
-  right: max(16px, calc((100% - 1248px) / 2));
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 92%, transparent);
-  color: var(--ink);
-  font: inherit;
-  font-weight: 700;
-  font-size: 0.8125rem;
-  cursor: pointer;
-  pointer-events: auto;
-}
-
-.bewegingKnop svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 2;
-}
-
-.bewegingKnop:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.bewegingKnop:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 3px;
-}
-
-.bewegingStand {
-  color: var(--accent);
-}
-
-.bewegingKnop:hover .bewegingStand {
-  color: inherit;
 }

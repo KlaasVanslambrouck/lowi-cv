@@ -78,13 +78,6 @@
   text-transform: uppercase;
 }
 
-.route {
-  color: var(--accent);
-  font-family: var(--font-note);
-  font-size: 1.5rem;
-  line-height: 1.2;
-}
-
 /* de tijdlijn is lang: het kaartje mag breder en hoeft niet te centreren */
 .lang {
   align-items: flex-start;

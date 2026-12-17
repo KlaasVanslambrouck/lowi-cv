@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 import { useBeweging } from "@/hooks/useBeweging";
 import { useScrollCamera } from "@/hooks/useScrollCamera";
 import { celLabels, celStandTekst, celTekst } from "@/content/lowiCelTekst";
@@ -23,7 +23,8 @@ import styles from "./PapierCel.module.css";
 // - Per stand vliegt en kantelt de camera naar het organel; dat organel komt
 //   omhoog uit het papier, de rest zakt weg (laagOpaciteit).
 // - Labels staan als speldjes met een papieren vlaggetje in de cel.
-// - De muis kantelt de cel licht (parallax); de pauzeknop zet alle beweging stil.
+// - Geen zweven of muisparallax (rust); de knop "Beweging" in de header zet
+//   ook het openvouwen en het glijden uit.
 // Server-side en zonder JS: de vlakke cel in de meegegeven stand.
 
 type Groep = "membraan" | "cytosol" | "ruwER" | "kern" | "mito" | "golgi" | "deling";
@@ -104,13 +105,11 @@ function Vel({
   z,
   opacity,
   className,
-  zweef = 0,
   children,
 }: {
   z: number;
   opacity: number;
   className?: string;
-  zweef?: number;
   children: ReactNode;
 }) {
   return (
@@ -119,7 +118,7 @@ function Vel({
       viewBox="0 0 800 800"
       aria-hidden="true"
       focusable="false"
-      style={{ "--z": z.toFixed(2), opacity, "--zweef": `${zweef}s` } as CSSProperties}
+      style={{ "--z": z.toFixed(2), opacity } as CSSProperties}
     >
       {children}
     </svg>
@@ -134,7 +133,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   const rigRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(stil);
   const [vouwt, setVouwt] = useState(!stil);
-  const [beweging, wisselBeweging] = useBeweging();
+  const [beweging] = useBeweging();
   const gepauzeerd = !beweging;
   const [breedte, setBreedte] = useState(560);
 
@@ -171,19 +170,6 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
     return () => observer.disconnect();
   }, []);
 
-  function kijk(e: PointerEvent<HTMLDivElement>) {
-    if (stil || gepauzeerd || e.pointerType !== "mouse") return;
-    const box = e.currentTarget.getBoundingClientRect();
-    const dx = (e.clientX - box.left) / box.width - 0.5;
-    const dy = (e.clientY - box.top) / box.height - 0.5;
-    e.currentTarget.style.setProperty("--kijk-x", `${(dx * 10).toFixed(2)}deg`);
-    e.currentTarget.style.setProperty("--kijk-y", `${(-dy * 8).toFixed(2)}deg`);
-  }
-
-  function rust(e: PointerEvent<HTMLDivElement>) {
-    e.currentTarget.style.setProperty("--kijk-x", "0deg");
-    e.currentTarget.style.setProperty("--kijk-y", "0deg");
-  }
 
   const o = laagOpaciteit(fase);
   const mitos = mitoTransformen(fase);
@@ -221,7 +207,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   const rig = rigStijl(scrollContainer ? cameraVoor("overzicht", false) : cameraVoor(fase, open));
 
   return (
-    <div ref={ref} className={rootClassName} data-fase={fase} onPointerMove={kijk} onPointerLeave={rust}>
+    <div ref={ref} className={rootClassName} data-fase={fase}>
       <div className={styles.licht} aria-hidden="true" />
       <div className={styles.ruimte} role="img" aria-label={`${t(bijschrift)} — ${stand}`}>
         <div className={styles.kijk}>
@@ -274,21 +260,21 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
             </Vel>
 
             {/* blaasjes en lysosomen */}
-            <Vel z={dimHoogte(18, "cytosol")} opacity={o.blaasjes} className={styles.blaasjesVel} zweef={-1}>
+            <Vel z={dimHoogte(18, "cytosol")} opacity={o.blaasjes} className={styles.blaasjesVel}>
               {T.BLAASJES.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r + 1} className={styles.blaasje} />)}
               {T.LYSOSOMEN.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} className={styles.lysosoom} />)}
               {T.TRANSPORTBLAASJES.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r + 0.5} className={styles.transport} />)}
             </Vel>
 
             {/* ruw ER met ribosomen */}
-            <Vel z={dimHoogte(22, "ruwER")} opacity={o.ruwER} className={styles.ruwERVel} zweef={-2}>
+            <Vel z={dimHoogte(22, "ruwER")} opacity={o.ruwER} className={styles.ruwERVel}>
               <g className={styles.ruwER}>{T.RUW_ER.map((d) => <path key={d} d={d} />)}</g>
               <path className={styles.ruwERAansluiting} d={T.RUW_ER_AANSLUITING} />
               <g className={styles.ribosomen}>{T.RUW_ER_RIBOSOMEN.map((d) => <path key={d} d={d} />)}</g>
             </Vel>
 
             {/* mitochondriën */}
-            <Vel z={dimHoogte(24, "mito")} opacity={o.mito} className={styles.mitoVel} zweef={-3}>
+            <Vel z={dimHoogte(24, "mito")} opacity={o.mito} className={styles.mitoVel}>
               {mitos.map((transform, i) => (
                 <g key={i} className={styles.mitoPlaats} style={{ transform }}>
                   <path className={styles.mitoBuiten} d={T.MITO_BUITEN} />
@@ -299,7 +285,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
             </Vel>
 
             {/* golgi */}
-            <Vel z={dimHoogte(26, "golgi")} opacity={o.golgi} className={styles.golgiVel} zweef={-4}>
+            <Vel z={dimHoogte(26, "golgi")} opacity={o.golgi} className={styles.golgiVel}>
               {T.GOLGI.map((d, i) => <path key={d} d={d} className={i % 2 ? styles.golgiDonker : styles.golgi} />)}
             </Vel>
 
@@ -368,14 +354,6 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
             {isDeling(fase) ? <span className={celStyles.stempel}>{t(celTekst.vereenvoudigd)}</span> : null}
           </div>
           <p className={celStyles.bijschrift}>{t(bijschrift)}</p>
-          {!kleinBeeld ? (
-            <button type="button" className={celStyles.pauze} aria-pressed={gepauzeerd} onClick={wisselBeweging}>
-              <svg viewBox="0 0 14 14" aria-hidden="true" focusable="false">
-                <path d={gepauzeerd ? "M4 2 L12 7 L4 12 Z" : "M4 2 V12 M10 2 V12"} />
-              </svg>
-              {t(gepauzeerd ? celTekst.hervat : celTekst.pauzeer)}
-            </button>
-          ) : null}
         </>
       ) : null}
     </div>

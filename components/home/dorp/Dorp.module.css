@@ -16,9 +16,6 @@
   --d-gloed: rgb(240 178 51 / 0);
   --d-svg-filter: none;
   --raam: #f6d98f;
-  --wolk: #fbf6ea;
-  --hemel: #f6c75a;
-  --maan: transparent;
   --glas: rgb(214 236 238 / 0.28);
   --lamp: rgb(255 214 120 / 0);
   position: relative;
@@ -40,9 +37,6 @@
   --d-schaduw: rgb(5 20 28 / 0.4);
   --d-gloed: rgb(255 196 105 / 0.42);
   --raam: #ffd36b;
-  --wolk: #3c5f6c;
-  --hemel: #f3ecd2;
-  --maan: #0f2b38;
   --glas: rgb(255 226 160 / 0.2);
   --lamp: rgb(255 214 120 / 0.55);
 }
@@ -59,10 +53,7 @@
     --d-schaduw: rgb(29 63 78 / 0.22);
     --d-gloed: rgb(240 178 51 / 0);
     --raam: #f6d98f;
-    --wolk: #fbf6ea;
-    --hemel: #f6c75a;
-    --maan: transparent;
-    --glas: rgb(214 236 238 / 0.28);
+          --glas: rgb(214 236 238 / 0.28);
     --lamp: rgb(255 214 120 / 0);
   }
 }
@@ -77,17 +68,17 @@
 .rig {
   position: absolute;
   left: 50%;
-  top: 58%;
+  top: var(--rig-top, 58%);
   width: 0;
   height: 0;
   transform-style: preserve-3d;
   /* geen transition: useScrollCamera schrijft de camera per frame */
-  animation: binnen 1600ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
+  animation: binnen 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
 }
 
 @keyframes binnen {
   from {
-    transform: scale3d(0.72, 0.72, 0.72) rotateX(-8deg) rotateY(-70deg) translate3d(0, calc(40 * var(--u)), 0);
+    transform: scale3d(0.86, 0.86, 0.86) rotateX(-14deg) rotateY(-22deg) translate3d(0, calc(24 * var(--u)), 0);
   }
 }
 
@@ -102,8 +93,10 @@
   transform-style: preserve-3d;
 }
 
+/* vlakken (muren, vloeren, glas): blad in de ruimte, gaat mee uit focus */
 .vlak {
-  transform-style: preserve-3d;
+  opacity: calc(1 - var(--vaag, 0) * 0.62);
+  transition: opacity 600ms ease;
 }
 
 /* ---------- serre ---------- */
@@ -172,18 +165,6 @@
   fill: rgb(240 178 51 / 0.32);
 }
 
-.wolk {
-  fill: var(--wolk);
-}
-
-.hemellicht {
-  fill: var(--hemel);
-}
-
-.maanschaduw {
-  fill: var(--maan);
-}
-
 .gloed {
   border-radius: 50%;
   background: radial-gradient(closest-side, var(--d-gloed), transparent);
@@ -192,6 +173,10 @@
 /* Beweging uit (knop of systeeminstelling, zie hooks/useBeweging). */
 :global(html[data-beweging="uit"]) .rig {
   animation: none;
+}
+
+:global(html[data-beweging="uit"]) .vlak {
+  transition: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

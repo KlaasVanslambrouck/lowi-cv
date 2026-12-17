@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode, RefObject } from "react";
-import { OpDeVloer, RuimteTekst, Uitknip, Vloer, Wand, WandSter } from "@/components/diorama/Kamer";
+import { OpDeVloer, Regio, RuimteTekst, Uitknip, Vloer } from "@/components/diorama/Kamer";
 import { r2, u } from "@/components/diorama/maat";
 import { INKT, PALET } from "@/components/diorama/papier";
 import * as C from "@/components/lowi-cel/celVormen";
@@ -17,7 +17,7 @@ export type DorpStand = "overzicht" | "nidus" | "lowi" | "atelier" | "pad";
 
 // [focus x, focus hoogte, focus z, rotateX, rotateY, zoom]
 export const CAMERA: Record<DorpStand, readonly [number, number, number, number, number, number]> = {
-  overzicht: [34, 34, -24, -24, 8, 0.62],
+  overzicht: [34, 14, -24, -24, 8, 0.7],
   nidus: [104, 40, -72, -12, -24, 2.1],
   lowi: [-104, 34, -70, -16, 22, 2.35],
   atelier: [2, 26, 30, -14, 10, 2.5],
@@ -99,17 +99,17 @@ function Serre() {
       <Vlak x={-L} y={H + nok + (D + 6) / 2} z={0} w={L} h={D + 6} na={`rotateZ(${-hoek}deg) rotateX(90deg)`} className={`${styles.glas} ${styles.glasdak} ${styles.oorsprongRechts}`} />
       <Vlak x={0} y={H + nok + (D + 6) / 2} z={0} w={L} h={D + 6} na={`rotateZ(${hoek}deg) rotateX(90deg)`} className={`${styles.glas} ${styles.glasdak} ${styles.oorsprongLinks}`} />
       {/* tafel met de cel erop, op een standaard */}
-      <Uitknip x={0} z={-6} w={56} h={18} vertraging={700}>
+      <Uitknip x={0} z={-6} w={56} h={18}>
         <svg viewBox="0 0 56 18" style={svgVol}>
           <rect x="2" y="0" width="52" height="5" rx="1" fill="#a77b52" {...lijn} strokeWidth="1.1" />
           <path d="M8 5 V18 M48 5 V18" stroke="#7d5838" strokeWidth="2.6" />
         </svg>
       </Uitknip>
-      <Uitknip x={0} z={-8} y={18} w={44} h={40} vertraging={860} tik="cel" beweging="hup" schaduw={false}>
+      <Uitknip x={0} z={-8} y={18} w={44} h={40} tik="cel" beweging="hup" schaduw={false}>
         <div className={styles.celKaart}><Cel /></div>
       </Uitknip>
-      <Uitknip x={-34} z={18} w={14} h={18} vertraging={900}><Plantje /></Uitknip>
-      <Uitknip x={32} z={20} w={12} h={16} vertraging={940}><Plantje kleur="#7eae7c" /></Uitknip>
+      <Uitknip x={-34} z={18} w={14} h={18}><Plantje /></Uitknip>
+      <Uitknip x={32} z={20} w={12} h={16}><Plantje kleur="#7eae7c" /></Uitknip>
     </>
   );
 }
@@ -265,76 +265,69 @@ function Boom({ kleur }: { kleur: string }) {
   );
 }
 
-function Wolk() {
-  return (
-    <svg viewBox="0 0 60 30" style={svgVol}>
-      <path className={styles.wolk} d="M8 28 Q0 28 2 21 Q4 15 11 16 Q12 6 23 7 Q30 0 39 6 Q48 4 50 13 Q59 13 58 21 Q58 28 50 28 Z" {...lijn} strokeWidth="1.2" />
-    </svg>
-  );
-}
-
-const STERREN: [number, number, number][] = [[0, 30, 20], [1, 70, 35], [2, 40, 14], [4, 25, 24], [5, 60, 10], [6, 72, 18], [8, 30, 30], [9, 60, 12], [10, 45, 26], [11, 20, 16]];
-
 export default function Dorp({ stand, jaren, rigRef }: {
   stand: DorpStand;
   jaren: { mengtafel: string; podium: string; analyse: string; nu: string };
   rigRef?: RefObject<HTMLDivElement | null>;
 }) {
+  // Eén plek tegelijk scherp: de rest gaat uit focus (behalve in het overzicht).
+  const vaag = (plek: DorpStand) => stand !== "overzicht" && stand !== plek;
+  const jaar = { kleur: INKT, grootte: 9 };
+
   return (
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.camera}>
         <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
-          <Wand r={226} h={320} bereik={250} segmenten={13} inhoud={(i) => STERREN.filter(([s]) => s === i).map(([, l, b], j) => <WandSter key={j} links={l} boven={b} />)} />
           <Vloer r={214} dikte={12} />
           <OpDeVloer x={0} z={0} w={300} d={220} className={styles.gloed} />
           <OpDeVloer x={-86} z={88} w={200} d={160}><Pad /></OpDeVloer>
 
-          {[{ x: -170, z: -150, y: 200, b: 60 }, { x: 40, z: -190, y: 240, b: 76 }, { x: 170, z: -120, y: 180, b: 50 }].map((w, i) => (
-            <Uitknip key={i} x={w.x} z={w.z} y={w.y} w={w.b} h={w.b * 0.5} vertraging={300 + i * 60} schaduw={false}><Wolk /></Uitknip>
-          ))}
-          <Uitknip x={-60} z={-210} y={230} w={44} h={44} vertraging={260} schaduw={false}>
-            <svg viewBox="0 0 44 44" style={svgVol}>
-              <circle className={styles.hemellicht} cx="22" cy="22" r="19" {...lijn} />
-              <path className={styles.maanschaduw} d="M30 6 A19 19 0 1 0 30 38 A15 15 0 1 1 30 6 Z" />
-            </svg>
-          </Uitknip>
-
           {/* LOWI: de serre, links achteraan */}
-          <Groep x={-104} z={-70} draai={14}>
-            <Serre />
-          </Groep>
+          <Regio vaag={vaag("lowi")}>
+            <Groep x={-104} z={-70} draai={14}>
+              <Serre />
+            </Groep>
+          </Regio>
 
           {/* Nidus: het poppenhuis, rechts achteraan, verkleind */}
-          <Groep x={104} z={-72} draai={-14} schaal={0.42}>
-            <HuisMetInrichting />
-          </Groep>
+          <Regio vaag={vaag("nidus")}>
+            <Groep x={104} z={-72} draai={-14} schaal={0.42}>
+              <HuisMetInrichting />
+            </Groep>
+          </Regio>
 
-          {/* In The Pocket achter het atelier */}
-          <Uitknip x={6} z={-34} w={92} h={66} vertraging={640} tik="studio"><Studio /></Uitknip>
+          {/* het atelier van Klaas, met In The Pocket erachter */}
+          <Regio vaag={vaag("atelier")}>
+            <Uitknip x={6} z={-34} w={92} h={66} tik="studio"><Studio /></Uitknip>
+            <Uitknip x={-4} z={34} w={70} h={39} tik="atelier"><Bureau /></Uitknip>
+            <Uitknip x={30} z={44} w={18} h={38} tik="klaas" beweging="hup"><Klaas /></Uitknip>
+            <Uitknip x={-46} z={40} w={18} h={20}><Boeken /></Uitknip>
+          </Regio>
 
-          {/* het atelier van Klaas */}
-          <Uitknip x={-4} z={34} w={70} h={39} vertraging={820} tik="atelier"><Bureau /></Uitknip>
-          <Uitknip x={30} z={44} w={18} h={38} vertraging={900} tik="klaas" beweging="hup"><Klaas /></Uitknip>
-          <Uitknip x={-46} z={40} w={18} h={20} vertraging={940}><Boeken /></Uitknip>
+          {/* het loopbaanpad: mengtafel → podium → analyse → atelier.
+              De jaartallen staan er enkel bij de stop "Ervaring". */}
+          <Regio vaag={vaag("pad")}>
+            <Uitknip x={-168} z={150} w={36} h={25} tik="pad"><Mengtafel /></Uitknip>
+            <Uitknip x={-126} z={104} w={38} h={35} tik="pad"><Podium /></Uitknip>
+            <Uitknip x={-58} z={84} w={32} h={35} tik="pad"><Analysebord /></Uitknip>
+          </Regio>
+          <Regio vaag={stand !== "pad"}>
+            <RuimteTekst x={-168} z={150} y={32} {...jaar}>{jaren.mengtafel}</RuimteTekst>
+            <RuimteTekst x={-126} z={104} y={42} {...jaar}>{jaren.podium}</RuimteTekst>
+            <RuimteTekst x={-58} z={84} y={42} {...jaar}>{jaren.analyse}</RuimteTekst>
+            <RuimteTekst x={30} z={44} y={46} {...jaar}>{jaren.nu}</RuimteTekst>
+          </Regio>
 
-          {/* het loopbaanpad: mengtafel → podium → analyse → atelier */}
-          <Uitknip x={-168} z={150} w={36} h={25} vertraging={1000} tik="pad"><Mengtafel /></Uitknip>
-          <Uitknip x={-126} z={104} w={38} h={35} vertraging={1060} tik="pad"><Podium /></Uitknip>
-          <Uitknip x={-58} z={84} w={32} h={35} vertraging={1120} tik="pad"><Analysebord /></Uitknip>
-          <RuimteTekst x={-168} z={150} y={34} kleur={PALET.oranjerood} grootte={13}>{jaren.mengtafel}</RuimteTekst>
-          <RuimteTekst x={-126} z={104} y={44} kleur={PALET.oranjerood} grootte={13}>{jaren.podium}</RuimteTekst>
-          <RuimteTekst x={-66} z={84} y={46} kleur={PALET.oranjerood} grootte={13}>{jaren.analyse}</RuimteTekst>
-          <RuimteTekst x={30} z={44} y={48} kleur={PALET.oranjerood} grootte={13}>{jaren.nu}</RuimteTekst>
-
-          {/* contact en bomen */}
-          <Uitknip x={150} z={110} w={16} h={28} vertraging={1160} tik="post" beweging="hup"><Brievenbus /></Uitknip>
-          <Uitknip x={-196} z={-30} w={30} h={54} vertraging={560}><Boom kleur="#5f9a6e" /></Uitknip>
-          <Uitknip x={186} z={-10} w={28} h={48} vertraging={600}><Boom kleur="#7eae7c" /></Uitknip>
-          <Uitknip x={120} z={150} w={22} h={36} vertraging={620}><Boom kleur="#4f8a5e" /></Uitknip>
-          <Uitknip x={-20} z={-150} w={26} h={44} vertraging={580}><Boom kleur="#6a9f6f" /></Uitknip>
+          {/* contact en bomen: decor, enkel scherp in het overzicht */}
+          <Regio vaag={stand !== "overzicht"}>
+            <Uitknip x={150} z={110} w={16} h={28} tik="post" beweging="hup"><Brievenbus /></Uitknip>
+            <Uitknip x={-196} z={-30} w={30} h={54}><Boom kleur="#5f9a6e" /></Uitknip>
+            <Uitknip x={186} z={-10} w={28} h={48}><Boom kleur="#7eae7c" /></Uitknip>
+            <Uitknip x={120} z={150} w={22} h={36}><Boom kleur="#4f8a5e" /></Uitknip>
+            <Uitknip x={-20} z={-150} w={26} h={44}><Boom kleur="#6a9f6f" /></Uitknip>
+          </Regio>
         </div>
       </div>
     </div>
   );
 }
-

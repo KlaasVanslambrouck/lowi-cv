@@ -62,17 +62,17 @@
 .rig {
   position: absolute;
   left: 50%;
-  top: 56%;
+  top: var(--rig-top, 56%);
   width: 0;
   height: 0;
   transform-style: preserve-3d;
   /* geen transition: useScrollCamera schrijft de camera per frame */
-  animation: binnen 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
+  animation: binnen 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
 }
 
 @keyframes binnen {
   from {
-    transform: scale3d(0.7, 0.7, 0.7) rotateX(-6deg) rotateY(-80deg) translate3d(0, calc(40 * var(--u)), 0);
+    transform: scale3d(0.86, 0.86, 0.86) rotateX(-14deg) rotateY(-22deg) translate3d(0, calc(24 * var(--u)), 0);
   }
 }
 
@@ -82,8 +82,10 @@
   top: 0;
 }
 
+/* vlakken (muren, vloeren, glas): blad in de ruimte, gaat mee uit focus */
 .vlak {
-  transform-style: preserve-3d;
+  opacity: calc(1 - var(--vaag, 0) * 0.62);
+  transition: opacity 600ms ease;
 }
 
 .vlak > svg {
@@ -132,8 +134,9 @@
   fill: var(--raam);
 }
 
+/* uit focus = vervaagd naar het papier van de pagina, niet grijs */
 .dim {
-  fill: #0f2a36;
+  fill: var(--paper, #f4ecda);
   transition: opacity 700ms ease;
 }
 
@@ -157,71 +160,17 @@
   background: radial-gradient(closest-side, var(--d-gloed), transparent);
 }
 
-.gloeiAi {
-  fill: rgb(240 178 51 / 0.32);
-  animation: ademen 3s ease-in-out 4;
-}
-
-@keyframes ademen {
-  50% { fill: rgb(240 178 51 / 0.12); }
-}
-
-.lichtje {
-  animation: knipper 1.4s steps(1, end) 4;
-  animation-delay: calc(1.5s + var(--l, 0s));
-}
-
-@keyframes knipper {
-  50% { opacity: 0.3; }
-}
-
-.hemellicht {
-  fill: #f6c75a;
-}
-
-.maanschaduw {
-  fill: transparent;
-}
-
-.wolk {
-  fill: #fbf6ea;
-}
-
-:global(html[data-cv-theme="dark"]) .hemellicht,
-:global(html:not([data-cv-theme])) .hemellicht {
-  fill: #f3ecd2;
-}
-
-:global(html[data-cv-theme="dark"]) .maanschaduw,
-:global(html:not([data-cv-theme])) .maanschaduw {
-  fill: #0f2b38;
-}
-
-:global(html[data-cv-theme="dark"]) .wolk,
-:global(html:not([data-cv-theme])) .wolk {
-  fill: #3c5f6c;
-}
-
-@media (prefers-color-scheme: light) {
-  :global(html:not([data-cv-theme])) .hemellicht { fill: #f6c75a; }
-  :global(html:not([data-cv-theme])) .maanschaduw { fill: transparent; }
-  :global(html:not([data-cv-theme])) .wolk { fill: #fbf6ea; }
-}
-
-.lucht {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.halo {
+  fill: rgb(240 178 51 / 0.22);
 }
 
 /* Beweging uit (knop of systeeminstelling, zie hooks/useBeweging). */
-:global(html[data-beweging="uit"]) .rig,
-:global(html[data-beweging="uit"]) .gloeiAi,
-:global(html[data-beweging="uit"]) .lichtje {
+:global(html[data-beweging="uit"]) .rig {
   animation: none;
 }
 
 :global(html[data-beweging="uit"]) .kamer,
+:global(html[data-beweging="uit"]) .vlak,
 :global(html[data-beweging="uit"]) .dim {
   transition: none;
 }
@@ -231,8 +180,5 @@
     animation: none;
   }
 
-  .gloeiAi,
-  .lichtje {
-    animation: none;
-  }
+
 }

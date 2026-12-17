@@ -58,6 +58,8 @@
 }
 
 .rig {
+  /* decoratief: klikken gaan door naar wat eronder of erboven ligt */
+  pointer-events: none;
   --rx: 0deg;
   --rz: 0deg;
   --zoom: 1;
@@ -94,17 +96,6 @@
     opacity 700ms ease;
   /* papierdikte: een harde donkere rand en een zachte schaduw */
   filter: drop-shadow(0 calc(1.6 * var(--m)) 0 rgb(29 63 78 / 0.35));
-}
-
-/* zachte zweefbeweging van de organellen, enkel opengevouwen */
-.open .vel {
-  animation: zweef 7s ease-in-out infinite alternate;
-  animation-delay: var(--zweef, 0s);
-}
-
-@keyframes zweef {
-  from { translate: 0 0 0; }
-  to { translate: 0 0 calc(3 * var(--m)); }
 }
 
 .stil .vel,
@@ -384,7 +375,7 @@
     0 2px 0 rgb(29 63 78 / 0.22),
     0 8px 14px rgb(10 30 40 / 0.2);
   transform-origin: 0 100%;
-  animation: wapper 600ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: verschijn 400ms ease both;
   animation-delay: calc(var(--vertraging) + 380ms);
 }
 
@@ -422,12 +413,8 @@
   background: #f4ecda;
 }
 
-@keyframes wapper {
-  from { transform: rotate(-16deg) scale(0.4); opacity: 0; }
-}
-
 @keyframes verschijn {
-  from { opacity: 0; transform: scale(0.2); }
+  from { opacity: 0; }
 }
 
 /* kleine cel (mobiel): kleinere vlaggetjes */
@@ -476,10 +463,3 @@
   }
 }
 
-/* De pauzeknop (klasse uit CelTekening) staat rechtsboven: onderaan zou de
-   vaste Jarvis-knop hem bedekken nu de cel groter is (WCAG 2.4.11). */
-.papierCel > button {
-  top: 0;
-  bottom: auto;
-  z-index: 2;
-}

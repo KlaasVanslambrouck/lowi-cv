@@ -11,7 +11,6 @@ import { useSectionTracking } from "@/hooks/useSectionTracking";
 import { useSketchReveal } from "@/hooks/useSketchReveal";
 import type { Bilingual } from "@/types/content";
 import type { NidusCaseStudyContent } from "@/types/nidusCaseStudy";
-import BewegingKnop from "@/components/diorama/BewegingKnop";
 import { useBeweging } from "@/hooks/useBeweging";
 import { useScrollCamera } from "@/hooks/useScrollCamera";
 import Poppenhuis, { CAMERA, rigTransform, type HuisStand } from "./Poppenhuis";
@@ -96,7 +95,7 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
   const { actieveFase } = useScrollVoortgang(containerRef);
   const stand = (actieveFase ?? "overzicht") as HuisStand;
   const rigRef = useRef<HTMLDivElement>(null);
-  const [beweging, wisselBeweging] = useBeweging();
+  const [beweging] = useBeweging();
   useScrollCamera(containerRef, {
     camera: (fase) => CAMERA[fase as HuisStand] ?? CAMERA.overzicht,
     schrijf: (camera) => {
@@ -115,7 +114,6 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
     <section ref={containerRef} className={styles.scene} aria-labelledby="nidus-titel">
       <div className={styles.podiumPlek}>
         <Poppenhuis stand={stand} rigRef={rigRef} />
-        <BewegingKnop aan={beweging} wissel={wisselBeweging} />
       </div>
 
       <div className={styles.kaarten}>
@@ -158,9 +156,8 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
           const delen = content.architecture.filter((c) => c.layer === stop.laag);
           return (
             <Kaart key={stop.laag} fase={stop.laag}>
-              <p className={styles.eyebrow}>
-                <span className={styles.laag}>{stop.laag}</span> {t(stop.titel)}
-              </p>
+              <p className={styles.eyebrow}>{stop.laag}</p>
+              <h2 className={styles.kop}>{t(stop.titel)}</h2>
               <p className={styles.zin}>{t(stop.zin)}</p>
               <ul className={styles.delen}>
                 {delen.map((deel) => (
@@ -178,7 +175,7 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
         })}
 
         <Kaart fase="principes" className={styles.principesKaart}>
-          <p className={styles.eyebrow}>{t(TEKST.principes)}</p>
+          <h2 className={styles.kop}>{t(TEKST.principes)}</h2>
           <p className={styles.zin}>{t(TEKST.principesZin)}</p>
           <ol className={styles.principes}>
             {content.principles.map((principe) => (
