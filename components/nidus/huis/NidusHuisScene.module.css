@@ -1,0 +1,261 @@
+/* Scène bovenaan de Nidus-pagina: het poppenhuis sticky over de volle
+   breedte, de kaartjes scrollen erover (NidusHuisScene.tsx). */
+
+.scene {
+  position: relative;
+  /* het zoomen mag de pagina niet breder maken */
+  overflow-x: clip;
+}
+
+.podiumPlek {
+  position: sticky;
+  top: 76px;
+  z-index: 0;
+  height: calc(100vh - 76px);
+  height: calc(100svh - 76px);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--d-lucht-boven, #cfe1de) 0%, var(--paper) 78%);
+}
+
+:global(html[data-cv-theme="dark"]) .podiumPlek,
+:global(html:not([data-cv-theme])) .podiumPlek {
+  --d-lucht-boven: #0b2230;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podiumPlek {
+    --d-lucht-boven: #cfe1de;
+  }
+}
+
+/* het huis staat rechts van de kaartjes */
+.podiumPlek > * {
+  position: absolute;
+  inset: 0 0 0 30%;
+  width: 70%;
+}
+
+.kaarten {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-100vh + 76px);
+  margin-top: calc(-100svh + 76px);
+  padding: 0 max(96px, calc((100% - 1248px) / 2)) 18vh;
+  pointer-events: none;
+}
+
+.stop {
+  display: flex;
+  align-items: center;
+  min-height: 92vh;
+  padding: 6vh 0;
+}
+
+.stop:first-child {
+  min-height: calc(100vh - 76px);
+}
+
+.kaart {
+  pointer-events: auto;
+  width: min(100%, 470px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 30px 32px 32px;
+  border-radius: 4px;
+  background-color: color-mix(in srgb, var(--card) 95%, transparent);
+  color: var(--ink);
+  box-shadow:
+    0 2px 0 rgb(29 63 78 / 0.12),
+    0 22px 48px rgb(10 30 40 / 0.2);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  scroll-margin-top: 120px;
+}
+
+.kaart a:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.intro {
+  width: min(100%, 540px);
+  gap: 18px;
+}
+
+.titel {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(4rem, 7vw, 7rem);
+  line-height: 0.95;
+  letter-spacing: -1px;
+}
+
+.titelRest {
+  display: block;
+  margin-top: 8px;
+  color: var(--teal);
+  font-size: 0.3em;
+  letter-spacing: 0;
+}
+
+.ondertitel {
+  font-weight: 500;
+  font-size: clamp(1.35rem, 1.2vw + 1rem, 1.9rem);
+  line-height: 1.2;
+}
+
+.pitch,
+.tekst {
+  color: var(--ink2);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.chip {
+  align-self: flex-start;
+  padding: 6px 11px;
+  border: 1.5px solid var(--teal);
+  border-radius: 999px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.125rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.pageNav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+}
+
+.pageNav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.pageNav a:hover {
+  color: var(--accent);
+}
+
+.eyebrow {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.laag {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: var(--ink);
+  color: var(--paper);
+  letter-spacing: 0.08rem;
+}
+
+.kop {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 3vw, 3.25rem);
+  line-height: 1;
+}
+
+.zin {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.2vw + 0.9rem, 1.75rem);
+  line-height: 1.2;
+}
+
+.delen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 4px 0 0;
+  padding: 16px 0 0;
+  border-top: 1.5px dashed var(--rule);
+  list-style: none;
+}
+
+.deelNaam {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+
+.deelTech {
+  margin: 2px 0 4px;
+  color: var(--accent);
+  font-family: var(--font-note);
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.principes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding-left: 1.3em;
+  color: var(--ink2);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+.principes li::marker {
+  color: var(--accent);
+  font-family: var(--font-note);
+  font-weight: 700;
+}
+
+@media (max-width: 1100px) {
+  .kaarten {
+    padding-inline: 48px;
+  }
+
+  .podiumPlek > * {
+    inset: 0 0 0 22%;
+    width: 78%;
+  }
+}
+
+/* Mobiel: het huis vult het scherm, de kaartjes schuiven er onderaan over. */
+@media (max-width: 760px) {
+  .podiumPlek > * {
+    inset: 0;
+    width: 100%;
+  }
+
+  .kaarten {
+    padding: 0 1.25rem 12vh;
+  }
+
+  .stop {
+    align-items: flex-end;
+    min-height: 100vh;
+    padding: 0 0 6vh;
+  }
+
+  .stop:first-child {
+    align-items: flex-end;
+  }
+
+  .kaart {
+    padding: 22px 20px 24px;
+  }
+}

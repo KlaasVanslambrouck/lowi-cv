@@ -1,0 +1,227 @@
+/* Het poppenhuis van Nidus (Poppenhuis.tsx). Gebruikt de bouwstenen uit
+   components/diorama (Wand, Vloer, Uitknip, OpDeVloer), die hun klassen uit
+   Diorama.module.css halen; de kleurvariabelen daarvan staan hier.
+   Geen filter/opacity/overflow op .camera of .rig (preserve-3d). */
+
+.podium {
+  --u: 0.25cqw;
+  --d-wand-boven: #b9d5d3;
+  --d-wand-onder: #f0e6cd;
+  --d-ster: rgb(29 63 78 / 0);
+  --d-vloer: #e4ead0;
+  --d-vloer-rand: #cbd8ad;
+  --d-vloer-zij: #8aa774;
+  --d-vloer-onder: #5f7d52;
+  --d-schaduw: rgb(29 63 78 / 0.22);
+  --d-gloed: rgb(240 178 51 / 0);
+  --d-svg-filter: none;
+  --raam: #f6d98f;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+:global(html[data-cv-theme="dark"]) .podium,
+:global(html:not([data-cv-theme])) .podium {
+  --d-wand-boven: #0b2230;
+  --d-wand-onder: #24505e;
+  --d-ster: #fff3cf;
+  --d-vloer: #c9d3b4;
+  --d-vloer-rand: #a9b98f;
+  --d-vloer-zij: #5f7d52;
+  --d-vloer-onder: #3d5636;
+  --d-schaduw: rgb(5 20 28 / 0.4);
+  --d-gloed: rgb(255 196 105 / 0.42);
+  --raam: #ffd36b;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podium {
+    --d-wand-boven: #b9d5d3;
+    --d-wand-onder: #f0e6cd;
+    --d-ster: rgb(29 63 78 / 0);
+    --d-vloer: #e4ead0;
+    --d-vloer-rand: #cbd8ad;
+    --d-vloer-zij: #8aa774;
+    --d-vloer-onder: #5f7d52;
+    --d-schaduw: rgb(29 63 78 / 0.22);
+    --d-gloed: rgb(240 178 51 / 0);
+    --raam: #f6d98f;
+  }
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(1100 * var(--u));
+  perspective-origin: 50% 40%;
+}
+
+.rig {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transition: transform 1300ms cubic-bezier(0.45, 0, 0.15, 1);
+  animation: binnen 1500ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
+}
+
+@keyframes binnen {
+  from {
+    transform: scale3d(0.7, 0.7, 0.7) rotateX(-6deg) rotateY(-80deg) translate3d(0, calc(40 * var(--u)), 0);
+  }
+}
+
+.rig > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.vlak {
+  transform-style: preserve-3d;
+}
+
+.vlak > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.muur {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.binnen {
+  background: #efe2c4;
+  box-shadow: inset 0 0 0 1px rgb(29 63 78 / 0.25);
+}
+
+.buiten {
+  background:
+    repeating-linear-gradient(180deg, transparent 0 calc(7 * var(--u)), rgb(0 0 0 / 0.12) calc(7 * var(--u)) calc(7.6 * var(--u))),
+    #c9461f;
+  box-shadow: inset 0 0 0 1px #1d3f4e;
+}
+
+.snijrand {
+  background: #a8391a;
+  box-shadow: inset 0 0 0 1px #1d3f4e;
+}
+
+.vloer {
+  box-shadow: inset 0 0 0 1px rgb(29 63 78 / 0.4);
+}
+
+.vloerRand {
+  background: #7d5838;
+  box-shadow: inset 0 0 0 1px #1d3f4e;
+}
+
+.dak {
+  /* beide kanten zichtbaar: van onder zie je de binnenkant van het dak */
+  backface-visibility: visible;
+}
+
+.raam {
+  fill: var(--raam);
+}
+
+.dim {
+  fill: #0f2a36;
+  transition: opacity 700ms ease;
+}
+
+.kamer {
+  width: 100%;
+  height: 100%;
+  transition: opacity 700ms ease, filter 700ms ease;
+}
+
+.kamer > svg {
+  filter: drop-shadow(0 calc(1.2 * var(--u)) 0 rgb(29 63 78 / 0.3));
+}
+
+.gedimd {
+  opacity: 0.38;
+  filter: saturate(0.6);
+}
+
+.gloed {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--d-gloed), transparent);
+}
+
+.gloeiAi {
+  fill: rgb(240 178 51 / 0.32);
+  animation: ademen 3s ease-in-out 4;
+}
+
+@keyframes ademen {
+  50% { fill: rgb(240 178 51 / 0.12); }
+}
+
+.lichtje {
+  animation: knipper 1.4s steps(1, end) 4;
+  animation-delay: calc(1.5s + var(--l, 0s));
+}
+
+@keyframes knipper {
+  50% { opacity: 0.3; }
+}
+
+.hemellicht {
+  fill: #f6c75a;
+}
+
+.maanschaduw {
+  fill: transparent;
+}
+
+.wolk {
+  fill: #fbf6ea;
+}
+
+:global(html[data-cv-theme="dark"]) .hemellicht,
+:global(html:not([data-cv-theme])) .hemellicht {
+  fill: #f3ecd2;
+}
+
+:global(html[data-cv-theme="dark"]) .maanschaduw,
+:global(html:not([data-cv-theme])) .maanschaduw {
+  fill: #0f2b38;
+}
+
+:global(html[data-cv-theme="dark"]) .wolk,
+:global(html:not([data-cv-theme])) .wolk {
+  fill: #3c5f6c;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .hemellicht { fill: #f6c75a; }
+  :global(html:not([data-cv-theme])) .maanschaduw { fill: transparent; }
+  :global(html:not([data-cv-theme])) .wolk { fill: #fbf6ea; }
+}
+
+.lucht {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rig {
+    animation: none;
+    transition: none;
+  }
+
+  .gloeiAi,
+  .lichtje {
+    animation: none;
+  }
+}

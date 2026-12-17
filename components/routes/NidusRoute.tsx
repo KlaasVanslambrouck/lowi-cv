@@ -3,19 +3,12 @@ import PortfolioDesign from "@/components/PortfolioDesign";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import SketchSection from "@/components/SketchSection";
-import NidusArchitecture from "@/components/nidus/NidusArchitecture";
 import NidusDecisionLog from "@/components/nidus/NidusDecisionLog";
-import NidusIntro from "@/components/nidus/NidusIntro";
+import NidusHuisScene from "@/components/nidus/huis/NidusHuisScene";
 import NidusMockups from "@/components/nidus/NidusMockups";
 import NidusPlaceholder from "@/components/nidus/NidusPlaceholder";
-import {
-  NidusArchitectureLegend,
-  NidusEmbedNote,
-} from "@/components/nidus/NidusSectionAsides";
-import {
-  NIDUS_LAYER_EYEBROW,
-  nidusRedesignCopy,
-} from "@/components/nidus/nidusRedesignCopy";
+import { NidusEmbedNote } from "@/components/nidus/NidusSectionAsides";
+import { nidusRedesignCopy } from "@/components/nidus/nidusRedesignCopy";
 import JarvisAsk from "@/components/jarvis/JarvisAsk";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { placeholderContent } from "@/content/placeholderContent";
@@ -58,11 +51,8 @@ export default function NidusRoute({ language }: NidusRouteProps) {
               <SiteHeader labels={placeholderContent.uiLabels} current="nidus" />
 
               <main>
-                <NidusIntro
-                  content={content.intro}
-                  sectionTitles={content.sectionTitles}
-                  status={nidusStatus}
-                />
+                {/* feat/diorama-paginas: intro + architectuur als één scène */}
+                <NidusHuisScene content={content} status={nidusStatus} />
 
                 <SketchSection
                   id="nidus-screenshots"
@@ -84,17 +74,6 @@ export default function NidusRoute({ language }: NidusRouteProps) {
                   </div>
                 </SketchSection>
 
-                <SketchSection
-                  id="nidus-architectuur"
-                  eyebrow={NIDUS_LAYER_EYEBROW}
-                  title={content.sectionTitles.architecture}
-                  aside={<NidusArchitectureLegend />}
-                >
-                  <NidusArchitecture
-                    components={content.architecture}
-                    principles={content.principles}
-                  />
-                </SketchSection>
 
                 <SketchSection
                   id="nidus-decision-log"
