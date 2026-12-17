@@ -13,15 +13,18 @@ import styles from "./Dorp.module.css";
 // kaartje naar een plek (DorpScene). Puur decoratief: de inhoud staat als
 // HTML in de kaartjes.
 
-export type DorpStand = "overzicht" | "nidus" | "lowi" | "atelier" | "pad";
+// De rondleiding (bouwronde "de boodschap"): overzicht → studio (aanbod) →
+// nidus (bewijs) → lowi (hoe ik werk) → pad (loopbaan) → post (contact).
+export type DorpStand = "overzicht" | "studio" | "nidus" | "lowi" | "pad" | "post";
 
 // [focus x, focus hoogte, focus z, rotateX, rotateY, zoom]
 export const CAMERA: Record<DorpStand, readonly [number, number, number, number, number, number]> = {
   overzicht: [-10, 14, -24, -24, 8, 0.7],
   nidus: [104, 40, -72, -12, -24, 2.1],
   lowi: [-104, 34, -70, -16, 22, 2.35],
-  atelier: [2, 26, 30, -14, 10, 2.5],
+  studio: [6, 30, -8, -14, 8, 1.72],
   pad: [-74, 18, 96, -30, 30, 1.85],
+  post: [138, 16, 100, -28, -16, 2.35],
 };
 
 /** Transform van de rig voor een camera [x, hoogte, z, rotateX, rotateY, zoom]. */
@@ -33,9 +36,9 @@ const lijn = { stroke: INKT, strokeWidth: 1.4, strokeLinejoin: "round" as const,
 const svgVol: CSSProperties = { display: "block", width: "100%", height: "100%", overflow: "visible" };
 
 /** Groep in de ruimte (positie, draai, schaal), kinderen in eigen coördinaten. */
-function Groep({ x, z, draai = 0, schaal = 1, children }: { x: number; z: number; draai?: number; schaal?: number; children: ReactNode }) {
+function Groep({ x, z, draai = 0, schaal = 1, className, children }: { x: number; z: number; draai?: number; schaal?: number; className?: string; children: ReactNode }) {
   return (
-    <div className={styles.groep} style={{ transform: `translate3d(${u(x)}, 0, ${u(z)}) rotateY(${draai}deg) scale3d(${schaal}, ${schaal}, ${schaal})` }}>
+    <div className={`${styles.groep} ${className ?? ""}`} style={{ transform: `translate3d(${u(x)}, 0, ${u(z)}) rotateY(${draai}deg) scale3d(${schaal}, ${schaal}, ${schaal})` }}>
       {children}
     </div>
   );
@@ -275,7 +278,7 @@ export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: Ref
         <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
           <Vloer r={214} dikte={12} />
           <OpDeVloer x={0} z={0} w={300} d={220} className={styles.gloed} />
-          <Regio vaag={stand !== "overzicht" && stand !== "pad" && stand !== "atelier"}>
+          <Regio vaag={stand !== "overzicht" && stand !== "pad"}>
             <OpDeVloer x={-86} z={88} w={200} d={160} className={styles.padVlak}><Pad /></OpDeVloer>
           </Regio>
 
@@ -288,13 +291,13 @@ export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: Ref
 
           {/* Nidus: het poppenhuis, rechts achteraan, verkleind */}
           <Regio vaag={vaag("nidus")}>
-            <Groep x={104} z={-72} draai={-14} schaal={0.42}>
+            <Groep x={104} z={-72} draai={-14} schaal={0.42} className={styles.huisPlek}>
               <HuisMetInrichting />
             </Groep>
           </Regio>
 
-          {/* het atelier van Klaas, met In The Pocket erachter */}
-          <Regio vaag={vaag("atelier")}>
+          {/* het atelier van Klaas, met In The Pocket erachter: "wat ik doe" */}
+          <Regio vaag={vaag("studio")}>
             <Uitknip x={6} z={-34} w={92} h={66} tik="studio"><Studio /></Uitknip>
             <Uitknip x={-4} z={34} w={70} h={39} tik="atelier"><Bureau /></Uitknip>
             <Uitknip x={30} z={44} w={18} h={38} tik="klaas" beweging="hup"><Klaas /></Uitknip>
@@ -309,9 +312,14 @@ export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: Ref
             <Uitknip x={-58} z={84} w={32} h={35} tik="pad"><Analysebord /></Uitknip>
           </Regio>
 
-          {/* contact en bomen: decor, enkel scherp in het overzicht */}
-          <Regio vaag={stand !== "overzicht"}>
+          {/* de brievenbus: contact, de laatste halte */}
+          <Regio vaag={vaag("post")}>
             <Uitknip x={150} z={110} w={16} h={28} tik="post" beweging="hup"><Brievenbus /></Uitknip>
+          </Regio>
+
+          {/* bomen: decor, scherp in het overzicht en rond de brievenbus
+              (anders is de laatste halte 's nachts een leeg plateau) */}
+          <Regio vaag={stand !== "overzicht" && stand !== "post"}>
             <Uitknip x={-196} z={-30} w={30} h={54}><Boom kleur="#5f9a6e" /></Uitknip>
             <Uitknip x={186} z={-10} w={28} h={48}><Boom kleur="#7eae7c" /></Uitknip>
             <Uitknip x={120} z={150} w={22} h={36}><Boom kleur="#4f8a5e" /></Uitknip>

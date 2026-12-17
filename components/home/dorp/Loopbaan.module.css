@@ -1,0 +1,209 @@
+/* Halte 5: loopbaan in het kort + uitklapbare volledige CV. */
+
+.kaart {
+  width: min(100%, 560px);
+  scroll-margin-top: 96px;
+}
+
+.anker {
+  position: relative;
+  top: -96px;
+}
+
+.kort {
+  display: flex;
+  flex-direction: column;
+  margin: 2px 0 0;
+  padding: 0;
+  border-top: 1.5px dashed var(--rule);
+  list-style: none;
+}
+
+.rij {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 4px 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent);
+}
+
+.jaren {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.rol {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.bedrijf {
+  color: var(--ink2);
+  font-weight: 500;
+}
+
+.feiten {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink2);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.feiten div {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr;
+  gap: 14px;
+}
+
+.feiten dt {
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.04rem;
+}
+
+.feiten dd {
+  margin: 0;
+}
+
+.acties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.volledig {
+  border-top: 1.5px dashed var(--rule);
+  padding-top: 6px;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary::before {
+  content: "+";
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  font-size: 0.9rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.volledig[open] > .summary::before {
+  content: "−";
+}
+
+.summary:hover {
+  color: var(--accent);
+}
+
+.summary:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.dicht,
+.volledig[open] .open {
+  display: none;
+}
+
+.volledig[open] .dicht {
+  display: inline;
+}
+
+.cv {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 10px 0 4px;
+}
+
+.cvKop {
+  margin-top: 10px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+}
+
+.lijst {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lijst p {
+  margin: 0;
+}
+
+.uitleg {
+  margin-top: 4px;
+  color: var(--ink2);
+  font-size: 0.975rem;
+  line-height: 1.55;
+}
+
+.noot {
+  margin: -6px 0 0;
+  color: var(--ink2);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.chips {
+  margin-top: 6px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.talen {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (max-width: 760px) {
+  .rij,
+  .feiten div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

@@ -9,7 +9,7 @@
 /* ===== Header ===== */
 
 /* Drie kolommen: de navigatie staat altijd in het midden, ook als er
-   rechts een knop meer of minder is (X-ray enkel op home). */
+   rechts een knop meer of minder is (Beweging enkel bij een scène). */
 .header {
   position: sticky;
   top: 0;
@@ -29,7 +29,12 @@
 .header a:focus-visible,
 .header button:focus-visible,
 .menuPanel a:focus-visible,
-.menuPanel button:focus-visible,
+.menuPanel button:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -138,7 +143,28 @@
 }
 
 .segOption:not(.segOptionActive) {
-  color: color-mix(in srgb, var(--ink) 60%, transparent);
+  color: var(--mute);
+}
+
+/* skip-link: onzichtbaar tot hij focus krijgt (WCAG 2.4.1) */
+.skip {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 40;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background-color: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-weight: 700;
+  transform: translateY(-160%);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
 }
 
 .segDivider {
@@ -244,10 +270,36 @@
   stroke: currentColor;
 }
 
-.menuButton {
+.mobielActies {
   grid-column: 3;
   justify-self: end;
   display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.snelLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.8125rem;
+  letter-spacing: 0.1125rem;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.snelLink:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.menuButton {
+  display: inline-flex;
   align-items: center;
   min-height: 44px;
   padding: 0 14px;
@@ -284,6 +336,36 @@
   background-color: var(--foot);
   color: var(--foot-ink);
   font-family: var(--font-body);
+}
+
+.footerContact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footerMail {
+  color: var(--foot-ink);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+  overflow-wrap: anywhere;
+}
+
+.footerMail:focus-visible {
+  outline: 3px solid var(--foot-ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.footerNoot {
+  max-width: 46ch;
+  margin-top: 6px;
+  color: var(--foot-ink);
+  font-size: 0.8125rem;
+  line-height: 1.5;
 }
 
 .footerName {
@@ -336,7 +418,7 @@
   }
 }
 
-/* Naam, vier links en twee schakelaars passen pas vanaf ±1024 px naast
+/* Naam, vijf links en de schakelaars passen pas vanaf ±1024 px naast
    elkaar; daaronder gaat de navigatie achter de menuknop. */
 @media (max-width: 1023px) {
   .nav,
@@ -344,8 +426,8 @@
     display: none;
   }
 
-  .menuButton {
-    display: inline-flex;
+  .mobielActies {
+    display: flex;
   }
 
   .menuPanel:not([hidden]) {

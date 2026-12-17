@@ -285,6 +285,8 @@
   gap: 12px;
   margin: 0;
   padding-left: 1.3em;
+  /* de globale reset haalt de nummers weg; hier horen ze erbij */
+  list-style: decimal;
   color: var(--ink2);
   font-size: 1.0625rem;
   line-height: 1.5;
@@ -311,9 +313,27 @@
   /* Mobiel: de bühne breder dan het scherm (alles groter) en het onderwerp
      in de bovenste helft; het kaartje schuift er onderaan over. */
   .podiumPlek > :first-child {
-    --rig-top: 34%;
+    /* het onderwerp in de strook boven het kaartje (onder de header) */
+    --rig-top: 25%;
     inset: 0 auto 0 -32%;
     width: 164%;
+  }
+
+  /* Plakkende kaartjes (Nidus): elke halte duurt langer en het kaartje
+     blijft op --plak-top staan (gezet door NidusHuisScene), onder het
+     object van de halte, tot de volgende halte komt. */
+  .plakKaarten .stop:not(:first-child) {
+    min-height: 140svh;
+  }
+
+  .plakKaarten .stop:not(:first-child) > * {
+    position: sticky;
+    top: var(--plak-top, 38svh);
+  }
+
+  /* het poppenhuis heeft zijn brandpunt lager in de kamers: hoger zetten */
+  .podiumHoog > :first-child {
+    --rig-top: 18%;
   }
 
   /* geen maan of sterren op mobiel: ze botsen met het onderwerp */
@@ -339,6 +359,15 @@
 
   .stop:first-child {
     align-items: flex-end;
+    padding-top: 0;
+  }
+
+  /* Na de eerste halte begint het kaartje onder een strook scène (38%), zodat
+     het diorama zichtbaar blijft; een lang kaartje loopt gewoon verder naar
+     onder in plaats van boven onder de header te verdwijnen (review 17/12). */
+  .stop:not(:first-child) {
+    align-items: flex-start;
+    padding-top: 38svh;
   }
 
   .kaart {

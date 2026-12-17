@@ -204,3 +204,8 @@ pre {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* skip-link-doel: de focus mag erop landen zonder rand rond de hele pagina */
+#inhoud:focus {
+  outline: none;
+}

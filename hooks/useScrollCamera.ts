@@ -45,7 +45,17 @@ interface Opties {
    * `zoom` = index van de zoom, `perEenheid` = uitzoom per eenheid afstand.
    */
   boog?: { positie: readonly number[]; zoom: number; perEenheid: number; max: number };
+  /**
+   * Mobiel (≤ 760 px): meet op het kaartje (eerste kind van de halte) in
+   * plaats van op het midden van de halte. Zolang een kaartje door het
+   * midden van het scherm loopt, blijft de camera op zijn plek; hij reist
+   * enkel in de strook scène tussen twee kaartjes. Zo past de scène bij de
+   * tekst die je leest (review 17/12).
+   */
+  kaartAnker?: boolean;
 }
+
+const MOBIEL = "(max-width: 760px)";
 
 function metBoog(camera: number[], a: Camera, b: Camera, f: number, boog: NonNullable<Opties["boog"]>): number[] {
   const afstand = Math.hypot(...boog.positie.map((i) => (b[i] ?? 0) - (a[i] ?? 0)));
@@ -55,7 +65,7 @@ function metBoog(camera: number[], a: Camera, b: Camera, f: number, boog: NonNul
   return uit;
 }
 
-export function useScrollCamera(containerRef: RefObject<HTMLElement | null> | undefined, { camera, schrijf, beweging, sleutel, boog }: Opties) {
+export function useScrollCamera(containerRef: RefObject<HTMLElement | null> | undefined, { camera, schrijf, beweging, sleutel, boog, kaartAnker = false }: Opties) {
   const cameraVoor = useEffectEvent(camera);
   const zet = useEffectEvent(schrijf);
 
@@ -71,7 +81,22 @@ export function useScrollCamera(containerRef: RefObject<HTMLElement | null> | un
     let vorige = 0;
 
     // fractionele halte: 2.4 = 40 % van de weg van halte 2 naar 3
+    // kaartjes: stilstaan zolang een kaartje de lijn kruist, reizen in de kier
+    function meetOpKaartjes(): number {
+      const lijn = window.innerHeight / 2;
+      const vakken = haltes.map((h) => (h.firstElementChild ?? h).getBoundingClientRect());
+      if (lijn <= vakken[0].bottom) return 0;
+      for (let i = 0; i < vakken.length - 1; i++) {
+        const boven = vakken[i].bottom;
+        const onder = vakken[i + 1].top;
+        if (lijn < onder) return i + Math.max(0, Math.min(1, (lijn - boven) / Math.max(1, onder - boven)));
+        if (lijn <= vakken[i + 1].bottom) return i + 1;
+      }
+      return vakken.length - 1;
+    }
+
     function meet(): number {
+      if (kaartAnker && window.matchMedia(MOBIEL).matches) return meetOpKaartjes();
       const lijn = window.innerHeight / 2;
       const midden = haltes.map((h) => {
         const r = h.getBoundingClientRect();
@@ -125,5 +150,5 @@ export function useScrollCamera(containerRef: RefObject<HTMLElement | null> | un
       resize.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [containerRef, beweging, sleutel, boog]);
+  }, [containerRef, beweging, sleutel, boog, kaartAnker]);
 }

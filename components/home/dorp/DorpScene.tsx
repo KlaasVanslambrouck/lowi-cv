@@ -2,51 +2,38 @@
 
 import { useRef } from "react";
 import CtaLink from "@/components/CtaLink";
-import ExperienceTimeline from "@/components/ExperienceTimeline";
-import NidusCta from "@/components/NidusCta";
 import HighlightPhrase from "@/components/sketch/HighlightPhrase";
 import MarginNote from "@/components/sketch/MarginNote";
 import { SketchScope } from "@/components/sketch/SketchScope";
-import Stamp from "@/components/sketch/Stamp";
-import { HOME_HIGHLIGHTS, homeRedesignCopy as copy } from "@/components/home/homeRedesignCopy";
+import { rondleiding as copy } from "@/components/home/rondleidingCopy";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useScrollVoortgang } from "@/hooks/useScrollVoortgang";
 import { useSectionTracking } from "@/hooks/useSectionTracking";
 import { useSketchReveal } from "@/hooks/useSketchReveal";
-import { experienceFor } from "@/lib/experience";
-import type { Bilingual, PortfolioContent } from "@/types/content";
+import type { PortfolioContent } from "@/types/content";
 import scene from "@/components/diorama/Scene.module.css";
+import ctaStyles from "@/components/CtaLink.module.css";
 import { useBeweging } from "@/hooks/useBeweging";
 import { useScrollCamera } from "@/hooks/useScrollCamera";
 import Dorp, { CAMERA, rigTransform, type DorpStand } from "./Dorp";
+import LogLinks from "./LogLinks";
+import Loopbaan from "./Loopbaan";
 import styles from "./DorpScene.module.css";
 
-// De bovenkant van de homepage als één scène (feat/diorama-paginas): het
-// papieren dorp staat sticky over de volle breedte en de kaartjes scrollen
-// erover. Elk kaartje zet de camera op een plek (data-phase). Vervangt de
-// hero, het duo Nidus | LOWI, "Wie ik ben" en "Ervaring": dezelfde inhoud,
-// dezelfde ankers (#about, #experience) en sectie-id's (hero, duo, about,
-// experience).
+// De homepage als rondleiding door het papieren dorp (bouwronde "de
+// boodschap", 17/12). Zes haltes in de volgorde waarin een klant beslist:
+// wie is dit → wat kan hij voor mij doen → bewijs → hoe werkt hij →
+// loopbaan → contact. Elk kaartje zet de camera op een plek (data-phase).
+// Alle inhoud is gewone HTML; de scène is decoratief.
 
 interface DorpSceneProps {
   content: PortfolioContent;
-  ctaLabels: { hero: Bilingual; about: Bilingual };
-}
-
-const TEKST = {
-  nidusPlek: { nl: "Rechts achteraan", en: "Back right" },
-  lowiPlek: { nl: "Links achteraan", en: "Back left" },
-} satisfies Record<string, Bilingual>;
-
-// "01" en "02 · Ervaring", zoals de sectienummers op de rest van de pagina.
-function numbered(number: string, title?: Bilingual): Bilingual {
-  return title ? { nl: `${number} · ${title.nl}`, en: `${number} · ${title.en}` } : { nl: number, en: number };
 }
 
 // uitzoomen onderweg: positie = x, hoogte, z (in u), zoom = index 5
 const BOOG = { positie: [0, 1, 2], zoom: 5, perEenheid: 0.0024, max: 0.45 } as const;
 
-export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
+export default function DorpScene({ content }: DorpSceneProps) {
   const { t } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
   const { actieveFase } = useScrollVoortgang(containerRef);
@@ -59,16 +46,19 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
       if (rigRef.current) rigRef.current.style.transform = rigTransform(camera);
     },
     beweging,
+    kaartAnker: true,
     boog: BOOG,
   });
   const [heroRef] = useSectionTracking<HTMLDivElement>("hero");
-  const [duoRef] = useSectionTracking<HTMLDivElement>("duo");
-  const [aboutRef] = useSectionTracking<HTMLDivElement>("about");
-  const [experienceRef] = useSectionTracking<HTMLDivElement>("experience");
+  const [aanbodRef] = useSectionTracking<HTMLDivElement>("aanbod");
+  const [werkRef] = useSectionTracking<HTMLDivElement>("werk");
+  const [werkwijzeRef] = useSectionTracking<HTMLDivElement>("werkwijze");
+  const [cvRef] = useSectionTracking<HTMLDivElement>("experience");
+  const [contactRef] = useSectionTracking<HTMLDivElement>("contact");
   const heroState = useSketchReveal(heroRef);
-  const aboutState = useSketchReveal(aboutRef);
-  const experienceState = useSketchReveal(experienceRef);
   const hero = content.hero;
+  const contact = content.contact;
+  const mailto = `mailto:${contact.email}`;
   const [firstName, ...lastNames] = hero.name.split(" ");
   const nidus = content.lowi.projects.find((project) => project.caseStudyPath === "/nidus");
 
@@ -79,96 +69,113 @@ export default function DorpScene({ content, ctaLabels }: DorpSceneProps) {
       </div>
 
       <div className={scene.kaarten}>
-        {/* hero: wie, rol en de stelling, meteen leesbaar (recruiters) */}
+        {/* 1 · overzicht: wie, wat en de eerste stap, meteen leesbaar */}
         <div ref={heroRef} className={scene.stop} data-phase="overzicht" data-section-id="hero">
           <header className={`${scene.kaart} ${scene.intro} ${styles.hero}`}>
             <SketchScope state={heroState}>
-              <p className={styles.rollen}>
-                <span className={scene.eyebrow}>{t(hero.currentRole)}</span>{" "}
-                <span className={styles.doel}>{t(hero.targetRole)}</span>
-              </p>
+              <p className={scene.eyebrow}>{t(hero.targetRole)}</p>
               <h1 id="hero-naam" className={styles.naam}>
                 {firstName} <br />
                 {lastNames.join(" ")}
               </h1>
               <p className={styles.stelling}>
-                <HighlightPhrase text={t(hero.thesis)} phrase={t(HOME_HIGHLIGHTS.thesis)} delay={2} />
+                <HighlightPhrase text={t(copy.stelling)} phrase={t(copy.stellingAccent)} delay={2} />
               </p>
+              <MarginNote as="p" className={styles.handtekening} rotate={-2} delay={3}>
+                {t(copy.handtekening)}
+              </MarginNote>
               <div className={styles.acties}>
-                <NidusCta interactionId="nidus_cta_hero" variant="primary" arrow>
-                  {t(ctaLabels.hero)}
-                </NidusCta>
-                <a className={styles.tekstLink} href="#about">
-                  {t(copy.aboutShort)}
+                <a className={`${ctaStyles.cta} ${ctaStyles.primary}`} href={mailto}>
+                  {t(copy.mailMe)}
                 </a>
-                {hero.liveLabel ? <Stamp delay={4}>{t(hero.liveLabel)}</Stamp> : null}
+                <a className={styles.tekstLink} href="#cv">
+                  {t(copy.bekijkCv)}
+                </a>
               </div>
             </SketchScope>
           </header>
         </div>
 
-        {/* het duo: Nidus en LOWI, elk met een eigen plek in het dorp */}
-        <div ref={duoRef} data-section-id="duo">
-          {nidus ? (
-            <div className={scene.stop} data-phase="nidus">
-              <article className={scene.kaart}>
-                <p className={scene.eyebrow}>{t(TEKST.nidusPlek)}</p>
-                <h2 className={scene.kop}>{nidus.name}</h2>
-                <p className={scene.zin}>{t(nidus.tagline)}</p>
-                <CtaLink href="/nidus" interactionId="nidus_cta_duo" variant="link" arrow>
-                  {t(nidus.caseStudyLinkLabel ?? content.uiLabels.caseStudyLinkLabel)}
-                </CtaLink>
-              </article>
-            </div>
-          ) : null}
-          <div className={scene.stop} data-phase="lowi">
-            <article className={scene.kaart}>
-              <p className={scene.eyebrow}>{t(TEKST.lowiPlek)}</p>
-              <h2 className={scene.kop}>LOWI</h2>
-              <p className={scene.zin}>Lab of Wonder and Imagination</p>
-              <CtaLink href={content.lowi.celPath} interactionId="lowi_cta_duo" variant="link" arrow>
-                {t(content.lowi.celLinkLabel)}
-              </CtaLink>
-            </article>
-          </div>
-        </div>
-
-        {/* wie ik ben: het atelier */}
-        <div ref={aboutRef} className={scene.stop} data-phase="atelier">
-          <section id="about" data-section-id="about" className={scene.kaart} aria-labelledby="about-titel">
-            <SketchScope state={aboutState}>
-              <p className={scene.eyebrow}>{t(numbered("01"))}</p>
-              <h2 id="about-titel" className={scene.kop}>{t(content.aboutMe.heading)}</h2>
-              <p className={scene.tekst}>
-                <HighlightPhrase text={t(content.aboutMe.body)} phrase={t(HOME_HIGHLIGHTS.about)} delay={2} />
-              </p>
-              <p className={scene.tekst}>{t(hero.identityLine)}</p>
-              <ul className={styles.chips} aria-label="Focus areas">
-                {hero.focusAreas.map((focusArea) => (
-                  <li key={focusArea} className={styles.chip}>
-                    {focusArea}
-                  </li>
-                ))}
-              </ul>
-              <NidusCta interactionId="nidus_cta_about" variant="link" arrow>
-                {t(ctaLabels.about)}
-              </NidusCta>
-            </SketchScope>
+        {/* 2 · de studio: waarmee je bij mij terecht kunt */}
+        <div ref={aanbodRef} className={scene.stop} data-phase="studio">
+          <section id="aanbod" data-section-id="aanbod" className={`${scene.kaart} ${styles.breed}`} aria-labelledby="aanbod-titel">
+            <p className={scene.eyebrow}>{t(copy.aanbodEyebrow)}</p>
+            <h2 id="aanbod-titel" className={scene.kop}>{t(copy.aanbodKop)}</h2>
+            <ul className={styles.aanbod}>
+              {copy.aanbod.map((punt) => (
+                <li key={punt.kop.nl}>
+                  <strong className={styles.aanbodKop}>{t(punt.kop)}</strong>{" "}
+                  <span className={styles.aanbodTekst}>{t(punt.tekst)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className={styles.klein}>{t(copy.contactBureau)}</p>
+            <a className={styles.tekstLink} href="#contact">
+              {t(copy.aanbodVervolg)}
+              {"\u00a0"}
+              <span aria-hidden="true">→</span>
+            </a>
           </section>
         </div>
 
-        {/* ervaring: het loopbaanpad */}
-        <div ref={experienceRef} className={`${scene.stop} ${styles.lang}`} data-phase="pad">
-          <section id="experience" data-section-id="experience" className={`${scene.kaart} ${styles.ervaring}`} aria-labelledby="experience-titel">
-            <SketchScope state={experienceState}>
-              <p className={scene.eyebrow}>{t(numbered("02", content.sectionTitles.experience))}</p>
-              <h2 id="experience-titel" className={scene.kop}>{t(copy.experienceHeading)}</h2>
-              <p className={scene.tekst}>{t(copy.experienceRoute)}</p>
-              <MarginNote as="p" rotate={-3} delay={2}>
-                {t(copy.experienceNote)}
-              </MarginNote>
-              <ExperienceTimeline entries={experienceFor()} explainButtonLabel={content.uiLabels.jarvisExplainButton} />
-            </SketchScope>
+        {/* 3 · het huis: het bewijs */}
+        <div ref={werkRef} className={scene.stop} data-phase="nidus">
+          <section id="werk" data-section-id="werk" className={scene.kaart} aria-labelledby="werk-titel">
+            <p className={scene.eyebrow}>{t(copy.werkEyebrow)}</p>
+            <h2 id="werk-titel" className={scene.kop}>{t(copy.werkKop)}</h2>
+            {nidus ? (
+              <div className={styles.bewijs}>
+                <h3 className={styles.bewijsNaam}>{nidus.name}</h3>
+                <p className={scene.tekst}>{t(copy.nidusTagline)}</p>
+                <CtaLink href="/nidus" interactionId="nidus_cta_duo" variant="link" arrow>
+                  {t(copy.nidusLink)}
+                </CtaLink>
+              </div>
+            ) : null}
+            <LogLinks kop={copy.logKop} />
+          </section>
+        </div>
+
+        {/* 4 · de serre: hoe ik werk, met LOWI als lab */}
+        <div ref={werkwijzeRef} className={scene.stop} data-phase="lowi">
+          <section id="werkwijze" data-section-id="werkwijze" className={scene.kaart} aria-labelledby="werkwijze-titel">
+            <p className={scene.eyebrow}>{t(copy.werkwijzeEyebrow)}</p>
+            <h2 id="werkwijze-titel" className={scene.kop}>{t(copy.werkwijzeKop)}</h2>
+            <p className={scene.zin}>{t(copy.werkwijze)}</p>
+            <p className={scene.tekst}>{t(copy.lowiZin)}</p>
+            <CtaLink href={content.lowi.celPath} interactionId="lowi_cta_duo" variant="link" arrow>
+              {t(copy.lowiLink)}
+            </CtaLink>
+          </section>
+        </div>
+
+        {/* 5 · het pad: de loopbaan, met de volledige CV uitklapbaar */}
+        <div ref={cvRef} className={`${scene.stop} ${styles.lang}`} data-phase="pad">
+          <Loopbaan content={content} />
+        </div>
+
+        {/* 6 · de brievenbus: contact */}
+        <div ref={contactRef} className={scene.stop} data-phase="post">
+          <section id="contact" data-section-id="contact" className={scene.kaart} aria-labelledby="contact-titel">
+            <p className={scene.eyebrow}>{t(copy.contactEyebrow)}</p>
+            <h2 id="contact-titel" className={scene.kop}>{t(copy.contactKop)}</h2>
+            <p className={scene.tekst}>{t(copy.contactTekst)}</p>
+            <a className={styles.mail} href={mailto}>
+              {contact.email}
+            </a>
+            <div className={styles.acties}>
+              {contact.linkedinUrl ? (
+                <a className={styles.tekstLink} href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer">
+                  LinkedIn
+                </a>
+              ) : null}
+              {contact.cvPdfAvailable ? (
+                <a className={styles.tekstLink} href={contact.cvPdfUrl} download>
+                  {t(copy.cvPdf)}
+                </a>
+              ) : null}
+            </div>
+            <p className={styles.klein}>{t(contact.location)}</p>
           </section>
         </div>
       </div>
