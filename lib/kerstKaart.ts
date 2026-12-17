@@ -26,6 +26,15 @@ export const KAART_BEELDEN = {
   "voorkant.jpg": "image/jpeg",
   "binnen.webp": "image/webp",
   "binnen.jpg": "image/jpeg",
+  // De lagen van de pop-up (uit mockup_3d_v08 in kerstproject): achterwand, vloer en de twee
+  // knipfiguren die rechtop komen. De figuren hebben een doorzichtige rand en bestaan enkel als
+  // webp (elke huidige browser; de bucket laat geen png toe).
+  "wand.webp": "image/webp",
+  "wand.jpg": "image/jpeg",
+  "vloer.webp": "image/webp",
+  "vloer.jpg": "image/jpeg",
+  "gezin.webp": "image/webp",
+  "boom.webp": "image/webp",
 } as const;
 
 export type KaartBeeld = keyof typeof KAART_BEELDEN;
