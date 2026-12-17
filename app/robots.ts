@@ -1,8 +1,15 @@
 import type { MetadataRoute } from "next";
+import { GESLOTEN_TEASERS } from "@/content/gesloten/openbaar";
 import { SITE_URL } from "@/lib/site";
 
-// Interne routes: beheer-login + dashboard en de API-route handlers.
-const DISALLOWED_PATHS = ["/beheer", "/api/"];
+// Interne routes: beheer-login + dashboard en de API-route handlers. Plus de
+// gesloten log-posts (content/gesloten): enkel voor mensen, in geen enkele
+// index of AI. Bots krijgen er ook een 404 (proxy.ts); dit is de beleefde vraag.
+const DISALLOWED_PATHS = [
+  "/beheer",
+  "/api/",
+  ...GESLOTEN_TEASERS.flatMap(({ basePath }) => [basePath, `/en${basePath}`]),
+];
 
 // Zoekmachines en AI-crawlers die expliciet toegelaten worden.
 const EXPLICITLY_ALLOWED_BOTS = [

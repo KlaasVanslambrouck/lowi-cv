@@ -4,6 +4,7 @@ import { verifyAdminAuth } from "@/lib/auth/admin";
 import { isPrefetch, requestObservation } from "@/lib/analytics/requestObservation";
 import { logRequest } from "@/lib/analytics/logRequest";
 import { kerstKaartLogPath, kerstLogPath, kerstPath, linkvoorbeeldDoel, VOORBEELD_SEGMENT } from "@/lib/kerst";
+import { GESLOTEN_ROBOTS, isGeslotenPad } from "@/content/gesloten/openbaar";
 import { isKerstPad, isLinkvoorbeeld, isMens } from "@/lib/kerstspel/bots";
 import { clientIp } from "@/lib/kerstspel/toegang";
 import { kenmerk } from "@/lib/kerstspel/telling";
@@ -42,14 +43,28 @@ function kerstproject(request: NextRequest, event: NextFetchEvent) {
   return NextResponse.next();
 }
 
+// Gesloten log-posts (content/gesloten): een methodiek met intellectuele eigendom. Enkel mensen
+// lezen ze; elke bot, crawler, AI-fetcher en elk linkvoorbeeld krijgt dezelfde 404 als bij het
+// kerstproject. Mensen krijgen de pagina met een strenge X-Robots-Tag en zonder gedeelde cache.
+function geslotenPost(response: NextResponse): NextResponse {
+  response.headers.set("X-Robots-Tag", GESLOTEN_ROBOTS);
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Vary", "User-Agent");
+  return response;
+}
+
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   if (isKerstPad(request.nextUrl.pathname)) return kerstproject(request, event);
+  const gesloten = isGeslotenPad(request.nextUrl.pathname);
+  if (gesloten && !isMens(request.headers.get("user-agent"))) {
+    return geslotenPost(NextResponse.rewrite(new URL(NIET_GEVONDEN, request.url)));
+  }
   if (!request.nextUrl.pathname.startsWith("/beheer/dashboard")) {
     if (process.env.PORTFOLIO_REQUEST_LOGGING === "true") {
       const observation = requestObservation(request.nextUrl, request.method, request.headers, process.env.VERCEL === "1");
       if (observation) event.waitUntil(logRequest(observation));
     }
-    return NextResponse.next();
+    return gesloten ? geslotenPost(NextResponse.next()) : NextResponse.next();
   }
   // De neutrale routenaam is GEEN beveiliging: dit is een public repo en de
   // bestandsstructuur is zichtbaar. Alleen de Supabase-auth-check hieronder telt.
