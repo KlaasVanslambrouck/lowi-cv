@@ -1,0 +1,58 @@
+// De digitale kerstkaart op /kerst/<code>/kaart: wat Klaas deelt via WhatsApp, Slack en mail.
+// De beelden tonen het gezin, dus ze staan nooit in deze publieke repo: op Vercel in de privébucket
+// (KERSTSPEL_BUCKET), lokaal in KERSTSPEL_LOKALE_ASSETS. KERST_KAART is de versie van de beelden
+// (bv. v01). Zonder versie bestaat de kaart niet (404) en blijft het voorbeeldkaartje de getekende
+// winteravond, zodat er nooit een kapot beeld verschijnt. Een nieuwe versie = nieuwe bestanden
+// opladen en enkel de env aanpassen. Het script staat in .kerstspel/kaart_beelden.mjs (niet in git).
+
+import { lokaleMap } from "./kerstspel/lokaleAssets";
+
+const VERSIE = /^v[0-9]{2}$/;
+
+/** De versie uit KERST_KAART, of null als ze ontbreekt of ongeldig is. */
+export function kerstKaartVersie(env: Record<string, string | undefined> = process.env): string | null {
+  const versie = env.KERST_KAART?.trim();
+  return versie && VERSIE.test(versie) ? versie : null;
+}
+
+/** Of de kaart hier te zien is: een geldige versie én een plek om de beelden te halen. */
+export function kerstKaartBeschikbaar(env: Record<string, string | undefined> = process.env): boolean {
+  return !!(kerstKaartVersie(env) && (env.KERSTSPEL_BUCKET || lokaleMap(env)));
+}
+
+/** De beelden zoals de browser ze vraagt (/kerst/<code>/kaart/<naam>), met hun type. */
+export const KAART_BEELDEN = {
+  "voorkant.webp": "image/webp",
+  "voorkant.jpg": "image/jpeg",
+  "binnen.webp": "image/webp",
+  "binnen.jpg": "image/jpeg",
+} as const;
+
+export type KaartBeeld = keyof typeof KAART_BEELDEN;
+
+export function isKaartBeeld(naam: unknown): naam is KaartBeeld {
+  return typeof naam === "string" && Object.hasOwn(KAART_BEELDEN, naam);
+}
+
+/** De bestandsnaam in de bucket of de lokale map, bv. kaart_voorkant_v01.webp. */
+export function kaartBestand(beeld: KaartBeeld | "voorbeeld.jpg", versie: string): string {
+  const [naam, ext] = beeld.split(".");
+  return `kaart_${naam}_${versie}.${ext}`;
+}
+
+/** Het voorbeeldkaartje (og:image, 1200 × 630): de voorkant, bijgesneden. */
+export const VOORBEELD = "voorbeeld.jpg";
+
+/** Wat WhatsApp, Slack en iMessage tonen. Geen namen: die staan enkel in de env. */
+export const KAART_DEELTEKST = {
+  titel: "Zalig kerstfeest!",
+  beschrijving: "Open onze kerstkaart: met een kerstfilm en een spelletje.",
+  alt: "Kerstkaart: ons huis in de sneeuw met het gezin ervoor en de slinger Zalig Kerstfeest",
+} as const;
+
+export type KaartSoort = "bekeken" | "geopend";
+
+/** De melding van de kaart (enkel "geopend" komt uit de browser; "bekeken" telt de proxy). */
+export function leesKaartSoort(tekst: string): "geopend" | null {
+  return tekst.trim() === "geopend" ? "geopend" : null;
+}

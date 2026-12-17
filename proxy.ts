@@ -3,11 +3,11 @@ import { NextRequest, NextResponse, type NextFetchEvent } from "next/server";
 import { verifyAdminAuth } from "@/lib/auth/admin";
 import { isPrefetch, requestObservation } from "@/lib/analytics/requestObservation";
 import { logRequest } from "@/lib/analytics/logRequest";
-import { kerstLogPath } from "@/lib/kerst";
-import { isKerstPad, isMens } from "@/lib/kerstspel/bots";
+import { kerstKaartLogPath, kerstLogPath, kerstPath, linkvoorbeeldDoel, VOORBEELD_SEGMENT } from "@/lib/kerst";
+import { isKerstPad, isLinkvoorbeeld, isMens } from "@/lib/kerstspel/bots";
 import { clientIp } from "@/lib/kerstspel/toegang";
 import { kenmerk } from "@/lib/kerstspel/telling";
-import { telKerstBezoek } from "@/lib/kerstspel/tellingOpslag";
+import { telKaart, telKerstBezoek } from "@/lib/kerstspel/tellingOpslag";
 
 function redirectToLogin(request: NextRequest) {
   return NextResponse.redirect(new URL("/beheer", request.url));
@@ -17,13 +17,22 @@ function redirectToLogin(request: NextRequest) {
 const NIET_GEVONDEN = "/kerst";
 
 // Het kerstproject (/kerst/…, /k/…): bots krijgen een 404 (lib/kerstspel/bots.ts), en een bezoek
-// aan de kerstpagina zelf wordt cookieloos geteld (lib/kerstspel/telling.ts). Er gaat niets naar de
-// request-logging van de portfolio.
+// aan de kerstpagina of de digitale kaart wordt cookieloos geteld (lib/kerstspel/telling.ts). Er
+// gaat niets naar de request-logging van de portfolio.
+// Linkvoorbeelden (WhatsApp, Slack, iMessage …) zien enkel de lege voorbeeldpagina en het
+// voorbeeldkaartje, nooit de kerstpagina, de kaart, de film of het spel zelf.
 function kerstproject(request: NextRequest, event: NextFetchEvent) {
   const userAgent = request.headers.get("user-agent");
-  if (!isMens(userAgent)) return NextResponse.rewrite(new URL(NIET_GEVONDEN, request.url));
-  if (request.method === "GET" && kerstLogPath(request.nextUrl.pathname) && !isPrefetch(request.headers)) {
-    event.waitUntil(telKerstBezoek(kenmerk(clientIp(request.headers), userAgent)));
+  const { pathname } = request.nextUrl;
+  if (!isMens(userAgent)) {
+    const doel = isLinkvoorbeeld(userAgent) && (request.method === "GET" || request.method === "HEAD") ? linkvoorbeeldDoel(pathname) : null;
+    if (doel === "pagina") return NextResponse.rewrite(new URL(`${kerstPath()}/${VOORBEELD_SEGMENT}`, request.url));
+    if (doel === "beeld") return NextResponse.next();
+    return NextResponse.rewrite(new URL(NIET_GEVONDEN, request.url));
+  }
+  if (request.method === "GET" && !isPrefetch(request.headers)) {
+    if (kerstLogPath(pathname)) event.waitUntil(telKerstBezoek(kenmerk(clientIp(request.headers), userAgent)));
+    else if (kerstKaartLogPath(pathname)) event.waitUntil(telKaart(kenmerk(clientIp(request.headers), userAgent), "bekeken"));
   }
   return NextResponse.next();
 }

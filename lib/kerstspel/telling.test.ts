@@ -273,3 +273,39 @@ describe("de kerstfilm", () => {
     expect(berekenCijfers([], []).film).toEqual({ toestellen: 0, gestart: 0, uitgekeken: 0, perDag: [] });
   });
 });
+
+describe("de digitale kaart", () => {
+  it("telt bekeken en geopend per toestel per dag", async () => {
+    const opslag = geheugenTelling();
+    await opslag.telKaart("2026-12-24", "a".repeat(32), "bekeken");
+    await opslag.telKaart("2026-12-24", "a".repeat(32), "geopend");
+    await opslag.telKaart("2026-12-24", "a".repeat(32), "bekeken");
+    await opslag.telKaart("2026-12-24", "b".repeat(32), "bekeken");
+    const { kaart } = await opslag.lees();
+    expect(kaart).toEqual([
+      { dag: "2026-12-24", toestel: "a".repeat(32), bekeken: 2, geopend: 1 },
+      { dag: "2026-12-24", toestel: "b".repeat(32), bekeken: 1, geopend: 0 },
+    ]);
+  });
+
+  it("maakt de kaartcijfers, nieuwste dag eerst", () => {
+    const c = berekenCijfers([], [], [], [
+      { dag: "2026-12-24", toestel: "a".repeat(32), bekeken: 2, geopend: 1 },
+      { dag: "2026-12-24", toestel: "b".repeat(32), bekeken: 1, geopend: 0 },
+      { dag: "2026-12-25", toestel: "a".repeat(32), bekeken: 1, geopend: 1 },
+    ]);
+    expect(c.kaart).toEqual({
+      toestellen: 3,
+      bekeken: 4,
+      geopend: 2,
+      perDag: [
+        { dag: "2026-12-25", toestellen: 1, bekeken: 1, geopend: 1 },
+        { dag: "2026-12-24", toestellen: 2, bekeken: 3, geopend: 1 },
+      ],
+    });
+  });
+
+  it("werkt zonder kaartgegevens (migratie nog niet uitgevoerd)", () => {
+    expect(berekenCijfers([], []).kaart).toEqual({ toestellen: 0, bekeken: 0, geopend: 0, perDag: [] });
+  });
+});

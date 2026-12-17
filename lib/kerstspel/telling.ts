@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 import { MAX_NIVEAU } from "./runner/banen";
 import { bijnaam } from "./scores";
+import type { KaartSoort } from "../kerstKaart";
 
 export const AANTAL_ETAPPES = 4;
 const MAX_PUNTEN = 1_000_000;
@@ -117,6 +118,14 @@ export function leesFilmSoort(tekst: string): FilmSoort | null {
   return t === "start" || t === "einde" ? t : null;
 }
 
+/** De digitale kaart per toestel per dag: hoe vaak bekeken en hoe vaak opengedaan. */
+export interface KaartRij {
+  dag: string;
+  toestel: string;
+  bekeken: number;
+  geopend: number;
+}
+
 export interface PotjeRij {
   id: string;
   dag: string;
@@ -139,7 +148,8 @@ export interface TellingOpslag {
   telBezoek(dag: string, toestel: string): Promise<void>;
   meld(melding: Melding, dag: string, toestel: string): Promise<void>;
   telFilm(dag: string, toestel: string, soort: FilmSoort): Promise<void>;
-  lees(): Promise<{ bezoeken: BezoekRij[]; potjes: PotjeRij[]; film: FilmRij[] }>;
+  telKaart(dag: string, toestel: string, soort: KaartSoort): Promise<void>;
+  lees(): Promise<{ bezoeken: BezoekRij[]; potjes: PotjeRij[]; film: FilmRij[]; kaart: KaartRij[] }>;
   /** Eén potje, of null als het (nog) niet bestaat. */
   potje(id: string): Promise<PotjeRij | null>;
   /** Bewaart het verhaaltje, enkel als het potje er nog geen heeft. */
@@ -182,6 +192,7 @@ export function geheugenTelling(nu: () => Date = () => new Date()): TellingOpsla
   const bezoeken = new Map<string, BezoekRij>();
   const potjes = new Map<string, PotjeRij>();
   const film = new Map<string, FilmRij>();
+  const kaart = new Map<string, KaartRij>();
   return {
     async zout(dag) {
       for (const d of zouten.keys()) if (d < dag) zouten.delete(d);
@@ -205,8 +216,17 @@ export function geheugenTelling(nu: () => Date = () => new Date()): TellingOpsla
         uitgekeken: Math.min(vorig.uitgekeken + (soort === "einde" ? 1 : 0), 10_000),
       });
     },
+    async telKaart(dag, toestel, soort) {
+      const sleutel = `${dag}|${toestel}`;
+      const vorig = kaart.get(sleutel) ?? { dag, toestel, bekeken: 0, geopend: 0 };
+      kaart.set(sleutel, {
+        ...vorig,
+        bekeken: Math.min(vorig.bekeken + (soort === "bekeken" ? 1 : 0), 10_000),
+        geopend: Math.min(vorig.geopend + (soort === "geopend" ? 1 : 0), 10_000),
+      });
+    },
     async lees() {
-      return { bezoeken: [...bezoeken.values()], potjes: [...potjes.values()], film: [...film.values()] };
+      return { bezoeken: [...bezoeken.values()], potjes: [...potjes.values()], film: [...film.values()], kaart: [...kaart.values()] };
     },
     async potje(id) {
       return potjes.get(id) ?? null;
@@ -247,6 +267,14 @@ export interface Cijfers {
     uitgekeken: number;
     perDag: { dag: string; toestellen: number; gestart: number; uitgekeken: number }[];
   };
+  kaart: {
+    /** Toestellen die de digitale kaart bekeken, opgeteld over de dagen (zoals bij het bezoek). */
+    toestellen: number;
+    bekeken: number;
+    /** Hoe vaak er op "Open de kaart" getikt werd. */
+    geopend: number;
+    perDag: { dag: string; toestellen: number; bekeken: number; geopend: number }[];
+  };
   spel: {
     trechter: { gestart: number; etappes: number[]; uitgespeeld: number; oei: number };
     spelers: { naam: string; potjes: number; uitgespeeld: number; beste: number | null; laatst: string }[];
@@ -265,6 +293,7 @@ export function berekenCijfers(
   bezoeken: readonly BezoekRij[],
   potjes: readonly PotjeRij[],
   film: readonly FilmRij[] = [],
+  kaart: readonly KaartRij[] = [],
 ): Cijfers {
   const bezoekPerDag = new Map<string, { dag: string; toestellen: number; keren: number }>();
   for (const b of bezoeken) {
@@ -318,6 +347,15 @@ export function berekenCijfers(
     filmPerDag.set(f.dag, d);
   }
 
+  const kaartPerDag = new Map<string, Cijfers["kaart"]["perDag"][number]>();
+  for (const k of kaart) {
+    const d = kaartPerDag.get(k.dag) ?? { dag: k.dag, toestellen: 0, bekeken: 0, geopend: 0 };
+    d.toestellen += 1;
+    d.bekeken += k.bekeken;
+    d.geopend += k.geopend;
+    kaartPerDag.set(k.dag, d);
+  }
+
   return {
     bezoek: {
       toestellen: bezoeken.length,
@@ -329,6 +367,12 @@ export function berekenCijfers(
       gestart: film.reduce((som, f) => som + f.gestart, 0),
       uitgekeken: film.reduce((som, f) => som + f.uitgekeken, 0),
       perDag: [...filmPerDag.values()].sort(nieuwsteEerst),
+    },
+    kaart: {
+      toestellen: kaart.length,
+      bekeken: kaart.reduce((som, k) => som + k.bekeken, 0),
+      geopend: kaart.reduce((som, k) => som + k.geopend, 0),
+      perDag: [...kaartPerDag.values()].sort(nieuwsteEerst),
     },
     spel: {
       trechter: {

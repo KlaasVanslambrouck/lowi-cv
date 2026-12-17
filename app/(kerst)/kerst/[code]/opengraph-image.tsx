@@ -1,12 +1,18 @@
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { kerstCode } from "@/lib/kerst";
+import { KAART_DEELTEKST, kerstKaartVersie, VOORBEELD } from "@/lib/kerstKaart";
+import { haalKaartBeeld } from "@/lib/kerstKaartOpslag";
 
-// Eigen preview voor wie de link doorstuurt (WhatsApp, iMessage). Bewust
-// eenvoudig: winteravond, warm raam, "Kerst 2026". Niets van de portfolio.
-export const alt = "Kerst 2026";
+// Het voorbeeldkaartje voor wie de link deelt (WhatsApp, Slack, iMessage), voor de kerstpagina én
+// de digitale kaart: de voorkant van de kaart, bijgesneden op de slinger, het huis en het gezin
+// (een JPEG van ±130 kB uit de privébucket; WhatsApp wil onder ±600 kB). Linkvoorbeelden mogen
+// enkel dit beeld en de lege voorbeeldpagina zien (proxy.ts). Zolang de kaart hier niet ingesteld
+// is (KERST_KAART), of het beeld niet te halen valt, blijft de getekende winteravond als terugval.
+export const alt = KAART_DEELTEKST.alt;
 export const size = { width: 1200, height: 630 };
-export const contentType = "image/png";
+// De terugval is een PNG; met de kaart is het de JPEG uit de bucket.
+export const contentType = kerstKaartVersie() ? "image/jpeg" : "image/png";
 
 const VLOKKEN = Array.from({ length: 40 }, (_, i) => ({
   x: (i * 197) % 1200,
@@ -22,6 +28,13 @@ export default async function Image({
   // Enkel voor de echte code: een geraden URL krijgt ook hier een 404.
   const { code } = await params;
   if (code !== kerstCode()) notFound();
+
+  const kaart = await haalKaartBeeld(VOORBEELD);
+  if (kaart) {
+    return new Response(kaart as BodyInit, {
+      headers: { "Content-Type": "image/jpeg", "Cache-Control": "private, max-age=3600" },
+    });
+  }
 
   return new ImageResponse(
     (
