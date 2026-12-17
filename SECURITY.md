@@ -90,6 +90,21 @@ Een volledige enforced CSP voor scripts en styles is nog niet toegevoegd. Dat is
 bewust: Next.js, next/font en de WebGL/React runtime hebben een aparte nonce- of
 hashstrategie nodig om dat zonder regressies te doen.
 
+## Verborgen route
+
+De verborgen spelroute onder `/k/<sleutel>` steunt op geheimen in env, nooit in
+de repo: de sleutel in het pad, een wachtwoord, een QR-token en een
+HMAC-geheim. De routestructuur is publiek zichtbaar; de sleutel is dat niet.
+Een verkeerde sleutel geeft dezelfde 404 als elke onbekende URL. Toegang loopt
+via een httpOnly-cookie (`sameSite=lax`, `secure` in productie, beperkt tot het
+pad van de route, 60 dagen) met een HMAC over de vervaldatum; alle
+vergelijkingen zijn constant-time. Wachtwoord- en QR-pogingen delen een
+in-memory IP-teller (zelfde beperkingen als de login). Assets staan in een
+privé-bucket en worden enkel via korte signed URL's (600 s) uitgegeven aan wie
+de cookie heeft; de service-role key blijft server-side. De route is `noindex`,
+heeft `Referrer-Policy: no-referrer` en `Cache-Control: private, no-store`, en
+staat niet in sitemap, robots.txt of llms.txt.
+
 ## Error Boundaries
 
 `app/(nl)/error.tsx`, `app/(en)/en/error.tsx` (beide `components/RouteError.tsx`)

@@ -44,6 +44,9 @@ if (
 // enkel in de rewrite gebruikt, dus ze hoeft niet in de browserbundel.
 const nidusApiUrl = process.env.NIDUS_API_URL?.trim().replace(/\/+$/, "");
 
+// Voor het hele kerstproject: niet indexeren, niet tonen, niet bewaren, niet gebruiken voor AI.
+const KERST_ROBOTS = "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai";
+
 const nextConfig: NextConfig = {
   // Drie.js-gerelateerde packages worden getranspileerd door Next zelf,
   // verdere configuratie is voor deze fase niet nodig.
@@ -51,6 +54,14 @@ const nextConfig: NextConfig = {
   // Geen dev-badge linksonder tijdens ontwikkelen/screenshots;
   // heeft geen effect op de productie-build.
   devIndicators: false,
+  // Enkel voor `next dev`: laat een ander toestel op het lokale netwerk (bv. je
+  // gsm via http://<ip-laptop>:3000) de dev-scripts laden. Standaard de private
+  // netwerken; extra hostnamen komma-gescheiden in DEV_ORIGINS (.env.local).
+  allowedDevOrigins: [
+    "192.168.*.*",
+    "10.*.*.*",
+    ...(process.env.DEV_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? []),
+  ],
   experimental: {
     // Twee root layouts (app/(nl) en app/(en)/en): de 404 voor onbekende URL's
     // komt uit app/global-not-found.tsx, want er is geen gedeelde layout.
@@ -113,6 +124,24 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      // Verborgen kerstspel-route: niet indexeren, geen referrer, nooit cachen.
+      // Bots krijgen hier sowieso een 404 (proxy.ts, lib/kerstspel/bots.ts); de header is een
+      // tweede slot voor wie zich als browser voordoet.
+      {
+        source: "/k/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: KERST_ROBOTS },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      },
+      // Verborgen kerstpagina (app/(kerst)): nooit indexeren, ook niet de
+      // OG-afbeelding. Bewust NIET in robots.txt: een disallow-regel zou het
+      // pad publiek maken. /kerst zelf bestaat niet (404).
+      {
+        source: "/kerst/:path*",
+        headers: [{ key: "X-Robots-Tag", value: KERST_ROBOTS }],
       },
       // Geen Vary: Accept voor de HTML-pagina's: Next overschrijft de Vary van
       // een app-pagina met zijn eigen RSC-waarden (build/templates/app-page.js,

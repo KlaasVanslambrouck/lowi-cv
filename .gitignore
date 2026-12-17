@@ -153,3 +153,6 @@ vite.config.ts.timestamp-*
 # 3D-bronbestanden leven buiten git (~/Repo/portfolio-3d-bronnen)
 *.blend
 *.blend1
+
+# Kerstspel: lokale werkmap (prompts, notities, assets). Nooit committen: publieke repo.
+.kerstspel/

@@ -1,0 +1,83 @@
+.dekblad {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  animation: weg 150ms linear 1850ms both;
+}
+
+@keyframes weg {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.vel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  animation-duration: 950ms;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.3, 1);
+  animation-delay: 900ms;
+  animation-fill-mode: both;
+}
+
+.boven {
+  z-index: 1;
+  top: 0;
+  color: #c4705c;
+  background: #c4705c;
+  animation-name: omhoog;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 8vh;
+}
+
+.onder {
+  bottom: 0;
+  color: #7f9b74;
+  background: #7f9b74;
+  animation-name: omlaag;
+}
+
+@keyframes omhoog {
+  to { transform: translateY(-108%) rotate(-1.5deg); }
+}
+
+@keyframes omlaag {
+  to { transform: translateY(108%) rotate(1deg); }
+}
+
+.titel {
+  font-family: var(--font-kerst), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: clamp(2.2rem, 11vw, 4.2rem);
+  color: #fbf6ec;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 0 rgba(90, 40, 30, 0.25);
+}
+
+/* de scheurrand: boven onder het bovenste vel, onder boven het onderste */
+.rand {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 26px;
+}
+
+.boven .rand {
+  top: calc(100% - 13px);
+}
+
+.onder .rand {
+  bottom: calc(100% - 13px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dekblad {
+    display: none;
+  }
+}

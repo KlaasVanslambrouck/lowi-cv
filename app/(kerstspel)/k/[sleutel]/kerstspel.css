@@ -1,0 +1,29 @@
+/* Minimale eigen CSS voor de verborgen route; de portfolio-CSS wordt hier niet geladen. */
+/* Alles achter body.ks: bij een verkeerde sleutel toont de route de gewone site-404
+   en mag deze CSS die niet beïnvloeden. */
+html:has(body.ks) {
+  background: #0b0f1a;
+}
+
+body.ks {
+  margin: 0;
+  height: 100%;
+  background: #0b0f1a;
+  color: #e8ecf4;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+body.ks {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: system-ui, sans-serif;
+}
+
+body.ks button,
+body.ks input {
+  font: inherit;
+}

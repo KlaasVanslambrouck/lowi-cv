@@ -1,0 +1,87 @@
+.scherm {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+.slot {
+  width: 56px;
+  height: 56px;
+  color: #c9d2e6;
+}
+
+.formulier {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.veld {
+  width: min(56vw, 240px);
+  height: 56px;
+  padding: 0 18px;
+  border-radius: 28px;
+  border: 2px solid #2b3550;
+  background: #141a2b;
+  color: #e8ecf4;
+  font-size: 18px; /* 16px of meer: iOS zoomt anders in op het veld */
+  outline: none;
+}
+
+.veld:focus {
+  border-color: #6f86c4;
+}
+
+.knop {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 0;
+  background: #3d5aa8;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.knop:disabled {
+  opacity: 0.6;
+}
+
+.knop svg {
+  width: 26px;
+  height: 26px;
+}
+
+.schud {
+  animation: schud 0.45s ease-in-out;
+}
+
+@keyframes schud {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schud {
+    animation: none;
+    border-radius: 28px;
+    outline: 2px solid #c0504d;
+  }
+}

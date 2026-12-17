@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import sitemap from "@/app/sitemap";
 import { LOCALIZED_PAGES } from "@/lib/localizedPages";
 import { hreflangAlternates } from "@/lib/pageMetadata";
@@ -83,6 +83,17 @@ describe("sitemap", () => {
       for (const language of ["nl", "en"] as const) {
         expect(urls).toContain(page.metadata(language).alternates?.canonical);
       }
+    }
+  });
+
+  it("bevat de verborgen kerstpagina niet", async () => {
+    vi.stubEnv("KERST_CODE", "abc123xyz");
+    try {
+      for (const entry of await sitemap()) {
+        expect(entry.url, entry.url).not.toContain("/kerst");
+      }
+    } finally {
+      vi.unstubAllEnvs();
     }
   });
 
