@@ -17,10 +17,10 @@ export default function NidusDashboardDetail({
     <div className={styles.dashboardDetail}>
       <header className={styles.dashboardHeader}>
         <p className={styles.dashboardDate}>{t(detail.greetingDate)}</p>
-        <h3 className={styles.dashboardGreeting}>
+        <p className={styles.dashboardGreeting}>
           {language === "nl" ? "Goedemiddag" : "Good afternoon"},{" "}
           <span>{detail.greetingName}.</span>
-        </h3>
+        </p>
       </header>
 
       <article className={styles.aiInsightCard}>

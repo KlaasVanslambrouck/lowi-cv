@@ -86,7 +86,7 @@ export default function NidusEnergyDetail({
         <div className={styles.energyChartColumn}>
           <article className={styles.energyChartCard}>
             <header className={styles.energyCardHeader}>
-              <h4>{t(detail.powerChart.title)}</h4>
+              <p className={styles.mockKop}>{t(detail.powerChart.title)}</p>
               <p>{t(detail.powerChart.subtitle)}</p>
             </header>
 
@@ -120,7 +120,7 @@ export default function NidusEnergyDetail({
 
           <article className={styles.energyChartCard}>
             <header className={styles.energyCardHeader}>
-              <h4>{t(detail.gasChart.title)}</h4>
+              <p className={styles.mockKop}>{t(detail.gasChart.title)}</p>
               <p>{t(detail.gasChart.subtitle)}</p>
             </header>
 
@@ -160,10 +160,10 @@ export default function NidusEnergyDetail({
         <div className={styles.energySideColumn}>
           <article className={styles.energyDeviceCard}>
             <header className={styles.energyCardHeader}>
-              <h4>
+              <p className={styles.mockKop}>
                 <span aria-hidden="true">🔌</span>
                 {t(detail.deviceCard.title)}
-              </h4>
+              </p>
               <p>{t(detail.deviceCard.subtitle)}</p>
             </header>
             <div className={styles.energyDeviceControls}>
@@ -179,7 +179,7 @@ export default function NidusEnergyDetail({
 
           <article className={styles.energyPeakCard}>
             <div className={styles.energyPeakHeading}>
-              <h4>{t(detail.peakCard.title)}</h4>
+              <p className={styles.mockKop}>{t(detail.peakCard.title)}</p>
               {detail.peakCard.statusOk ? (
                 <span className={styles.energyOkBadge}>✓ OK</span>
               ) : null}
@@ -206,7 +206,7 @@ export default function NidusEnergyDetail({
           </article>
 
           <article className={styles.energyMeterCard}>
-            <h4>{t(detail.meterCard.title)}</h4>
+            <p className={styles.mockKop}>{t(detail.meterCard.title)}</p>
             <p className={styles.energyMeterValue}>
               <strong>{detail.meterCard.value}</strong>
               <span>{detail.meterCard.unit}</span>
