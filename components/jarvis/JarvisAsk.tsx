@@ -171,6 +171,27 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
   const titleId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Zwevende knop: tijdelijk weg tijdens naar beneden scrollen, terug bij
+  // omhoog scrollen of onderaan de pagina, zodat hij geen tekst bedekt
+  // terwijl je leest (feat/diorama-paginas). Met focus blijft hij zichtbaar
+  // (CSS :focus-within). Enkel een klasse, geen state.
+  useEffect(() => {
+    if (placement !== "floating") return;
+    let vorige = window.scrollY;
+    function opScroll() {
+      const root = rootRef.current;
+      if (!root) return;
+      const y = window.scrollY;
+      const onderaan = window.innerHeight + y >= document.documentElement.scrollHeight - 80;
+      if (y - vorige > 6 && y > 160 && !onderaan) root.classList.add(styles.verstopt);
+      else if (vorige - y > 6 || onderaan) root.classList.remove(styles.verstopt);
+      vorige = y;
+    }
+    window.addEventListener("scroll", opScroll, { passive: true });
+    return () => window.removeEventListener("scroll", opScroll);
+  }, [placement]);
   const isPanelOpenRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
@@ -317,7 +338,7 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
       : starterQuestions.map((question) => t(question));
 
   return (
-    <div className={rootClassName}>
+    <div ref={rootRef} className={rootClassName}>
       <button
         ref={openButtonRef}
         type="button"
