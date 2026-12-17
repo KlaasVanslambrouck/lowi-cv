@@ -14,6 +14,22 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 export const LOKAAL_VERHAAL =
   "Lokaal testverhaaltje: hier komt na het spel een kort verhaaltje van Jarvis, met je bijnaam, je ballen en je bonken erin.";
 
+/**
+ * Het verhaaltje, of waarom er geen is. De reden is een kort label zonder geheimen of inhoud
+ * (bv. "geen-config", "nidus-404", "time-out", "budget"), voor de logs en om te kunnen zoeken.
+ */
+export interface Uitkomst {
+  verhaal: string | null;
+  reden: string | null;
+}
+
+const zonder = (reden: string): Uitkomst => ({ verhaal: null, reden });
+
+/** Enkel een kort label van nidus-api doorlaten. */
+function label(x: unknown): string {
+  return typeof x === "string" && /^[a-z-]{1,20}$/.test(x) ? x : "leeg";
+}
+
 export interface JarvisEnv {
   url: string;
   geheim: string;
@@ -40,8 +56,8 @@ function geldigVerhaal(x: unknown): string | null {
   return t.length > 0 && t.length <= MAX_VERHAAL ? t : null;
 }
 
-/** Vraagt nidus-api om een verhaaltje bij een uitgespeeld potje. Nooit een fout: dan null. */
-export async function vraagVerhaal(potje: PotjeRij, env: JarvisEnv, haal: typeof fetch = fetch): Promise<string | null> {
+/** Vraagt nidus-api om een verhaaltje bij een uitgespeeld potje. Nooit een fout: dan een reden. */
+export async function vraagVerhaal(potje: PotjeRij, env: JarvisEnv, haal: typeof fetch = fetch): Promise<Uitkomst> {
   try {
     const antwoord = await haal(`${env.url}/kerst/verhaal`, {
       method: "POST",
@@ -56,18 +72,19 @@ export async function vraagVerhaal(potje: PotjeRij, env: JarvisEnv, haal: typeof
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cache: "no-store",
     });
-    if (!antwoord.ok) return null;
-    const json = (await antwoord.json()) as { verhaal?: unknown };
-    return geldigVerhaal(json?.verhaal);
-  } catch {
-    return null;
+    if (!antwoord.ok) return zonder(`nidus-${antwoord.status}`);
+    const json = (await antwoord.json().catch(() => null)) as { verhaal?: unknown; reden?: unknown } | null;
+    const verhaal = geldigVerhaal(json?.verhaal);
+    return verhaal ? { verhaal, reden: null } : zonder(label(json?.reden));
+  } catch (fout) {
+    return zonder(fout instanceof DOMException && fout.name === "TimeoutError" ? "time-out" : "netwerk");
   }
 }
 
 export interface VerhaalAfhankelijkheden {
   opslag: TellingOpslag;
   /** Vraagt het verhaaltje (aan nidus-api, of lokaal een vaste tekst). */
-  vraag: (potje: PotjeRij) => Promise<string | null>;
+  vraag: (potje: PotjeRij) => Promise<Uitkomst>;
   wacht?: (ms: number) => Promise<void>;
 }
 
@@ -78,22 +95,25 @@ const slaap = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
  * potje). Enkel voor een uitgespeeld potje. De melding "einde" (sendBeacon) kan net na deze vraag
  * aankomen: dan nog één keer kijken na een seconde.
  */
-export async function verhaalVoorPotje(id: string, deps: VerhaalAfhankelijkheden): Promise<string | null> {
+export async function verhaalVoorPotje(id: string, deps: VerhaalAfhankelijkheden): Promise<Uitkomst> {
   const { opslag, vraag, wacht = slaap } = deps;
   let potje = await opslag.potje(id);
   if (!potje?.uitgespeeld) {
     await wacht(1000);
     potje = await opslag.potje(id);
   }
-  if (!potje?.uitgespeeld) return null;
-  if (potje.verhaal) return potje.verhaal;
+  if (!potje) return zonder("geen-potje");
+  if (!potje.uitgespeeld) return zonder("niet-uitgespeeld");
+  if (potje.verhaal) return { verhaal: potje.verhaal, reden: null };
 
-  const verhaal = geldigVerhaal(await vraag(potje));
-  if (!verhaal) return null;
+  const uitkomst = await vraag(potje);
+  const verhaal = geldigVerhaal(uitkomst.verhaal);
+  if (!verhaal) return zonder(uitkomst.reden ?? "leeg");
   try {
     await opslag.bewaarVerhaal(id, verhaal);
   } catch {
     // Niet bewaard: de speler ziet het toch.
+    return { verhaal, reden: "niet-bewaard" };
   }
-  return verhaal;
+  return { verhaal, reden: null };
 }

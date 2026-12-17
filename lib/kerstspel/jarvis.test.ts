@@ -44,24 +44,35 @@ describe("leesSpelId", () => {
 describe("vraagVerhaal", () => {
   it("stuurt het potje met het geheim, zonder spel-ID of toestel", async () => {
     const haal = vi.fn(async () => Response.json({ verhaal: "  Een verhaaltje.  " }));
-    expect(await vraagVerhaal(potje, ENV, haal as unknown as typeof fetch)).toBe("Een verhaaltje.");
+    expect(await vraagVerhaal(potje, ENV, haal as unknown as typeof fetch)).toEqual({ verhaal: "Een verhaaltje.", reden: null });
     const [url, init] = haal.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe("https://nidus.test/kerst/verhaal");
     expect((init.headers as Record<string, string>)["x-kerst-geheim"]).toBe(GEHEIM);
     expect(JSON.parse(init.body as string)).toEqual({ bijnaam: "Oma", niveau: 1, oei: 2, punten: 120, tellers });
   });
 
-  it("geeft null bij een fout, een time-out of een raar antwoord", async () => {
-    const met = (f: () => Promise<Response>) => vraagVerhaal(potje, ENV, f as unknown as typeof fetch);
-    expect(await met(async () => new Response("boem", { status: 500 }))).toBeNull();
-    expect(await met(async () => Response.json({ verhaal: null }))).toBeNull();
-    expect(await met(async () => Response.json({ verhaal: "x".repeat(1001) }))).toBeNull();
-    expect(await met(async () => new Response("geen json"))).toBeNull();
+  it("geeft een korte reden bij een fout, een time-out of een raar antwoord", async () => {
+    const reden = async (f: () => Promise<Response>) => {
+      const u = await vraagVerhaal(potje, ENV, f as unknown as typeof fetch);
+      expect(u.verhaal).toBeNull();
+      return u.reden;
+    };
+    expect(await reden(async () => new Response("boem", { status: 500 }))).toBe("nidus-500");
+    expect(await reden(async () => Response.json({ error: "Niet gevonden" }, { status: 404 }))).toBe("nidus-404");
+    expect(await reden(async () => Response.json({ verhaal: null, reden: "budget" }))).toBe("budget");
+    expect(await reden(async () => Response.json({ verhaal: null, reden: "<script>geheim</script>" }))).toBe("leeg");
+    expect(await reden(async () => Response.json({ verhaal: "x".repeat(1001) }))).toBe("leeg");
+    expect(await reden(async () => new Response("geen json"))).toBe("leeg");
     expect(
-      await met(async () => {
+      await reden(async () => {
         throw new DOMException("time-out", "TimeoutError");
       }),
-    ).toBeNull();
+    ).toBe("time-out");
+    expect(
+      await reden(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    ).toBe("netwerk");
   });
 });
 
@@ -71,37 +82,44 @@ describe("verhaalVoorPotje", () => {
   it("vraagt één keer per potje en bewaart het verhaaltje", async () => {
     const opslag = geheugenTelling();
     await opslag.meld(einde, "d", "t");
-    const vraag = vi.fn(async () => "Het verhaaltje.");
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toBe("Het verhaaltje.");
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toBe("Het verhaaltje.");
+    const vraag = vi.fn(async () => ({ verhaal: "Het verhaaltje.", reden: null }));
+    const goed = { verhaal: "Het verhaaltje.", reden: null };
+    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toEqual(goed);
+    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toEqual(goed);
     expect(vraag).toHaveBeenCalledTimes(1);
     expect((await opslag.potje(SPEL))?.verhaal).toBe("Het verhaaltje.");
   });
 
   it("wacht één keer als de melding van het einde nog onderweg is", async () => {
     const opslag = geheugenTelling();
-    const vraag = vi.fn(async () => "Laat maar goed.");
+    const vraag = vi.fn(async () => ({ verhaal: "Laat maar goed.", reden: null }));
     const traag = vi.fn(async () => void (await opslag.meld(einde, "d", "t")));
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht: traag })).toBe("Laat maar goed.");
+    expect((await verhaalVoorPotje(SPEL, { opslag, vraag, wacht: traag })).verhaal).toBe("Laat maar goed.");
     expect(traag).toHaveBeenCalledOnce();
   });
 
   it("geen verhaaltje voor een onbekend of niet uitgespeeld potje", async () => {
     const opslag = geheugenTelling();
-    const vraag = vi.fn(async () => "nee");
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toBeNull();
+    const vraag = vi.fn(async () => ({ verhaal: "nee", reden: null }));
+    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toEqual({ verhaal: null, reden: "geen-potje" });
     await opslag.meld({ ...einde, soort: "etappe", gehaald: 2, punten: null, tellers: null }, "d", "t");
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toBeNull();
+    expect(await verhaalVoorPotje(SPEL, { opslag, vraag, wacht })).toEqual({ verhaal: null, reden: "niet-uitgespeeld" });
     expect(vraag).not.toHaveBeenCalled();
   });
 
-  it("geeft het verhaaltje ook als bewaren mislukt, en null als Jarvis niets geeft", async () => {
+  it("geeft het verhaaltje ook als bewaren mislukt, en de reden als Jarvis niets geeft", async () => {
     const opslag = geheugenTelling();
     await opslag.meld(einde, "d", "t");
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag: async () => null, wacht })).toBeNull();
+    expect(await verhaalVoorPotje(SPEL, { opslag, vraag: async () => ({ verhaal: null, reden: "nidus-404" }), wacht })).toEqual({
+      verhaal: null,
+      reden: "nidus-404",
+    });
     opslag.bewaarVerhaal = async () => {
       throw new Error("db weg");
     };
-    expect(await verhaalVoorPotje(SPEL, { opslag, vraag: async () => "Toch.", wacht })).toBe("Toch.");
+    expect(await verhaalVoorPotje(SPEL, { opslag, vraag: async () => ({ verhaal: "Toch.", reden: null }), wacht })).toEqual({
+      verhaal: "Toch.",
+      reden: "niet-bewaard",
+    });
   });
 });
