@@ -1,0 +1,514 @@
+/* Papieren diorama's voor de portfolio, naar de kerstpagina
+   (components/kerst/Diorama.module.css), maar in het palet van het schetsboek
+   en met dag/nacht via html[data-cv-theme].
+
+   Opbouw: figuur → bühne (container, 1u = 1/400 breedte) → camera (perspectief)
+   → draai (slepen/knoppen, --draai) → wereld (eenmalig binnenkomen) → vloer,
+   wand, uitknipsels en bordjes.
+
+   Regels uit het UX-onderzoek (docs/redesign-3d/DIORAMA.md):
+   - geen filter/opacity/overflow op 3D-groepen (dat maakt preserve-3d plat);
+     enkel op bladeren (de SVG's);
+   - geen eindeloze beweging: de kamer komt binnen en staat dan stil; lichtjes
+     knipperen een paar keer en stoppen (WCAG 2.2.2);
+   - bordjes zijn echte links, altijd zichtbaar, met een duidelijke focusring;
+   - touch-action pan-y pinch-zoom: horizontaal slepen draait, verticaal
+     scrollt de pagina. */
+
+.figuur {
+  --d-wand-boven: #bcd7d4;
+  --d-wand-onder: #efe6cf;
+  --d-ster: rgb(29 63 78 / 0);
+  --d-vloer: #faf4e6;
+  --d-vloer-rand: #e7dcc1;
+  --d-vloer-zij: #cdbb94;
+  --d-vloer-onder: #b6a47c;
+  --d-schaduw: rgb(29 63 78 / 0.22);
+  --d-gloed: rgb(240 178 51 / 0);
+  --d-svg-filter: none;
+  --d-bordje: #fffaf0;
+  --d-bordje-inkt: #1d3f4e;
+  --d-stok: #8a6a4a;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+}
+
+:global(html[data-cv-theme="dark"]) .figuur,
+:global(html:not([data-cv-theme])) .figuur {
+  --d-wand-boven: #0b2230;
+  --d-wand-onder: #24505e;
+  --d-ster: #fff3cf;
+  --d-vloer: #e9e2d0;
+  --d-vloer-rand: #c9c0aa;
+  --d-vloer-zij: #7f8f8c;
+  --d-vloer-onder: #50656a;
+  --d-schaduw: rgb(5 20 28 / 0.38);
+  --d-gloed: rgb(255 196 105 / 0.38);
+  --d-svg-filter: brightness(0.86) saturate(0.92);
+  --d-bordje: #fbf3df;
+  --d-bordje-inkt: #1d3f4e;
+  --d-stok: #c9a27a;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .figuur {
+    --d-wand-boven: #bcd7d4;
+    --d-wand-onder: #efe6cf;
+    --d-ster: rgb(29 63 78 / 0);
+    --d-vloer: #faf4e6;
+    --d-vloer-rand: #e7dcc1;
+    --d-vloer-zij: #cdbb94;
+    --d-vloer-onder: #b6a47c;
+    --d-schaduw: rgb(29 63 78 / 0.22);
+    --d-gloed: rgb(240 178 51 / 0);
+    --d-svg-filter: none;
+  }
+}
+
+/* ---------- bühne ---------- */
+
+.buhne {
+  --u: 0.25cqw;
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--verhouding, 1.1);
+  container-type: inline-size;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.buhne:global(.sleept) {
+  cursor: grabbing;
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(900 * var(--u));
+  perspective-origin: 50% 30%;
+}
+
+.draai {
+  position: absolute;
+  left: 50%;
+  top: var(--d-midden, 66%);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--d-kantel, -22deg)) scale3d(var(--d-schaal, 0.92), var(--d-schaal, 0.92), var(--d-schaal, 0.92)) rotateY(var(--draai, 0deg));
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.buhne:global(.sleept) .draai {
+  transition: none;
+}
+
+.wereld {
+  position: absolute;
+  transform-style: preserve-3d;
+  animation: binnen 1300ms cubic-bezier(0.2, 0.8, 0.2, 1) 200ms both;
+}
+
+/* Enkel transform: een opacity-animatie maakt in Chrome de 3D-ruimte plat. */
+@keyframes binnen {
+  from {
+    transform: translateY(calc(50 * var(--u))) rotateY(-34deg) scale3d(0.86, 0.86, 0.86);
+  }
+}
+
+.wereld > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ---------- vloer ---------- */
+
+.schijf {
+  border-radius: 50%;
+}
+
+.schijf0 { background: var(--d-vloer-onder); }
+.schijf1 { background: var(--d-vloer-zij); }
+.schijf2 {
+  background: radial-gradient(closest-side, var(--d-vloer) 0%, var(--d-vloer) 62%, var(--d-vloer-rand) 100%);
+  box-shadow: inset 0 0 0 calc(2 * var(--u)) rgb(255 255 255 / 0.35);
+}
+
+.vlak {
+  /* plat stuk op de vloer; de inhoud (SVG) kiest zijn eigen vorm */
+  pointer-events: none;
+}
+
+.vloerschaduw {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--d-schaduw), transparent);
+  pointer-events: none;
+}
+
+.gloed {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--d-gloed), transparent);
+  pointer-events: none;
+}
+
+/* ---------- gebogen wand ---------- */
+
+.wand {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: linear-gradient(180deg, var(--d-wand-boven) 0%, var(--d-wand-onder) 100%);
+  box-shadow: inset 0 0 0 999px rgb(10 30 40 / var(--schaduw, 0));
+  pointer-events: none;
+}
+
+.wandInhoud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.wandster {
+  position: absolute;
+  width: 4%;
+  aspect-ratio: 1;
+  background: var(--d-ster);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+}
+
+/* ---------- uitknipsels ---------- */
+
+.uitknip {
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.recht {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 100%;
+  animation: popOp 800ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+  animation-delay: calc(var(--op, 0ms) + 500ms);
+  pointer-events: auto;
+}
+
+@keyframes popOp {
+  from { transform: rotateX(-88deg); }
+}
+
+.recht > svg {
+  filter: var(--d-svg-filter);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: var(--d-svg-filter);
+}
+
+/* tik op een uitknipsel, of het bordje ervan krijgt hover/focus */
+.recht:global(.getikt),
+.recht:global(.uitgelicht) {
+  animation: wiebel 600ms ease-in-out both;
+}
+
+.recht[data-beweging="hup"]:global(.getikt),
+.recht[data-beweging="hup"]:global(.uitgelicht) {
+  animation: hup 650ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+
+@keyframes wiebel {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-4deg); }
+  50% { transform: rotate(3deg); }
+  75% { transform: rotate(-1.5deg); }
+}
+
+@keyframes hup {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.06, 0.92); }
+  45% { transform: translateY(-14%) scale(0.96, 1.05); }
+  75% { transform: translateY(0) scale(1.04, 0.96); }
+}
+
+/* Lichtjes en ramen: een paar keer, daarna rust (WCAG 2.2.2). */
+.licht {
+  animation: knipper 1.6s steps(1, end) 3;
+  animation-delay: calc(2.2s + var(--licht, 0s));
+}
+
+@keyframes knipper {
+  50% { opacity: 0.35; }
+}
+
+.raam {
+  fill: #f6d98f;
+}
+
+:global(html[data-cv-theme="dark"]) .raam,
+:global(html:not([data-cv-theme])) .raam {
+  fill: #ffd36b;
+}
+
+/* ---------- bordjes (echte links in de ruimte) ---------- */
+
+.bordje {
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+/* draait tegen de kamer in, zodat de tekst naar je blijft kijken */
+.bordjeDraai {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(-50%) rotateY(calc(-1 * var(--draai, 0deg)));
+  transform-origin: 50% 100%;
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.buhne:global(.sleept) .bordjeDraai {
+  transition: none;
+}
+
+.bordjeOp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 100%;
+  animation: popOp 700ms cubic-bezier(0.2, 0.9, 0.25, 1.25) both;
+  animation-delay: calc(var(--op, 0ms) + 900ms);
+}
+
+.stok {
+  width: max(2px, calc(2 * var(--u)));
+  height: var(--stok, calc(20 * var(--u)));
+  background: var(--d-stok);
+  border-radius: 1px;
+}
+
+.bordjeLink {
+  pointer-events: auto;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  min-height: 24px;
+  padding: max(3px, calc(3.5 * var(--u))) max(7px, calc(7 * var(--u))) max(3px, calc(3 * var(--u))) max(9px, calc(9 * var(--u)));
+  border-radius: 3px;
+  background: var(--d-bordje);
+  color: var(--d-bordje-inkt);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(11px, calc(9.5 * var(--u)), 15px);
+  line-height: 1.15;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow:
+    0 calc(1.5 * var(--u)) 0 rgb(29 63 78 / 0.25),
+    0 calc(4 * var(--u)) calc(8 * var(--u)) rgb(10 30 40 / 0.18);
+  transform: rotate(var(--scheef, -2deg));
+  transition: transform 180ms ease, box-shadow 180ms ease;
+  cursor: pointer;
+}
+
+/* gekleurde rand links, zoals een tabje in een schrift */
+.bordjeLink::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: max(3px, calc(4 * var(--u)));
+  border-radius: 3px 0 0 3px;
+  background: var(--tab, var(--accent));
+}
+
+.bordjeLink:hover,
+.bordjeLink:global(.actief),
+.bordjeLink:focus-visible {
+  transform: rotate(0deg) translateY(calc(-3 * var(--u)));
+  box-shadow:
+    0 calc(3 * var(--u)) 0 rgb(29 63 78 / 0.25),
+    0 calc(8 * var(--u)) calc(12 * var(--u)) rgb(10 30 40 / 0.22);
+}
+
+.bordjeLink:focus-visible {
+  outline: 3px solid var(--marker);
+  outline-offset: 3px;
+}
+
+.bordjeNr {
+  font-family: var(--font-note), cursive;
+  font-weight: 700;
+  font-size: 1.15em;
+  color: var(--tab, var(--accent));
+}
+
+.bordjeSub {
+  font-weight: 500;
+  font-size: 0.82em;
+  opacity: 0.75;
+}
+
+.bordjeLink::after {
+  content: "→";
+  font-weight: 700;
+  font-size: 0.9em;
+  color: var(--tab, var(--accent));
+}
+
+/* ---------- tekst in de ruimte (niet aanklikbaar) ---------- */
+
+.ruimte {
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.ruimtetekst {
+  pointer-events: none;
+  transform: translateX(-50%) rotateY(calc(-1 * var(--draai, 0deg)));
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-family: var(--font-note), cursive;
+  font-weight: 700;
+  font-size: max(12px, calc(15 * var(--u)));
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+/* ---------- onder de bühne: knoppen en plattegrond ---------- */
+
+.hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 1%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-note), cursive;
+  font-size: max(15px, calc(16 * var(--u)));
+  color: var(--mute);
+  pointer-events: none;
+}
+
+.bediening {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.draaiKnop {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+
+.draaiKnop:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.draaiKnop:focus-visible,
+.plattegrond a:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.draaiLabel {
+  font-family: var(--font-note), cursive;
+  font-size: 1.2rem;
+  color: var(--mute);
+}
+
+.plattegrond {
+  width: 100%;
+}
+
+.plattegrondKop {
+  margin: 0 0 6px;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.plattegrond ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plattegrond a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.plattegrond a:hover {
+  color: var(--accent);
+}
+
+.plattegrond b {
+  margin-right: 0.35em;
+  font-family: var(--font-note), cursive;
+  font-size: 1.15em;
+  color: var(--accent);
+}
+
+/* ---------- rustige weergave: eindstand ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .wereld,
+  .recht,
+  .bordjeOp,
+  .licht {
+    animation: none !important;
+  }
+
+  .draai,
+  .bordjeDraai,
+  .ruimtetekst,
+  .bordjeLink {
+    transition: none;
+  }
+}
