@@ -426,12 +426,14 @@
   from { opacity: 0; }
 }
 
-/* bijschrift (klasse uit CelTekening) rechts onder de cel, weg van de
-   papierovergang aan de tekstkant */
+/* bijschrift (klasse uit CelTekening) gecentreerd onder de cel: weg van de
+   papierovergang links en van de Jarvis-knop rechts */
 .papierCel > p {
-  left: auto;
-  right: 2px;
-  text-align: right;
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+  text-align: center;
+  white-space: nowrap;
 }
 
 /* kleine cel (mobiel): kleinere vlaggetjes */

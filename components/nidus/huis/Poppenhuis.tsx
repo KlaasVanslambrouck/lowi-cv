@@ -101,9 +101,9 @@ function Achtermuur({ dim }: { dim: Record<Laag, boolean> }) {
         {/* kabels tussen de verdiepingen */}
         <path d={`M${W / 2 + 6} ${yVan(2 * V) + 2} V${yVan(2 * V) + 12} M${W / 2 - 6} ${yVan(V) - 2} V${yVan(V) + 10}`} stroke={INKT} strokeWidth="1.2" strokeDasharray="2 2" />
         {/* labels op de muur */}
-        <text x="8" y={yVan(2 * V) - 6} fontSize="10" fill={PALET.teal} style={hand}>client</text>
-        <text x="8" y={yVan(V) - 6} fontSize="10" fill={PALET.teal} style={hand}>api</text>
-        <text x="8" y={H - 6} fontSize="10" fill={PALET.teal} style={hand}>data</text>
+        <text x="8" y={yVan(2 * V) - 6} fontSize="10" fill={PALET.teal} style={{ ...hand, visibility: dim.client ? "hidden" : "visible" }}>client</text>
+        <text x="8" y={yVan(V) - 6} fontSize="10" fill={PALET.teal} style={{ ...hand, visibility: dim.api ? "hidden" : "visible" }}>api</text>
+        <text x="8" y={H - 6} fontSize="10" fill={PALET.teal} style={{ ...hand, visibility: dim.data ? "hidden" : "visible" }}>data</text>
         {/* gedimde verdiepingen */}
         <rect className={styles.dim} style={{ opacity: dim.client ? "var(--dim-sterkte, 0.92)" : 0 }} x="0" y="0" width={W} height={yVan(2 * V)} />
         <rect className={styles.dim} style={{ opacity: dim.api ? "var(--dim-sterkte, 0.92)" : 0 }} x="0" y={yVan(2 * V)} width={W} height={V} />
@@ -347,7 +347,9 @@ export default function Poppenhuis({ stand, rigRef }: { stand: HuisStand; rigRef
         <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
           <Vloer r={190} dikte={12} />
           <OpDeVloer x={0} z={0} w={260} d={170} className={styles.gloed} />
-          <OpDeVloer x={-4} z={D / 2 + 50} w={30} d={84}><Pad /></OpDeVloer>
+          <Regio vaag={laag !== null}>
+            <OpDeVloer x={-4} z={D / 2 + 50} w={30} d={84} className={styles.padVlak}><Pad /></OpDeVloer>
+          </Regio>
 
           {/* het huis gaat uit focus wanneer de camera bij het tuinhuis staat */}
           <Regio vaag={laag === "edge"}>
@@ -356,7 +358,7 @@ export default function Poppenhuis({ stand, rigRef }: { stand: HuisStand; rigRef
 
           {/* tuin: edge, enkel scherp in het overzicht en bij de Pi */}
           <Regio vaag={laag !== null && laag !== "edge"}>
-            <OpDeVloer x={W / 2 + 26} z={20} w={60} d={26}><Kabel /></OpDeVloer>
+            <OpDeVloer x={W / 2 + 26} z={20} w={60} d={26} className={styles.kabel}><Kabel /></OpDeVloer>
             <Uitknip x={124} z={34} w={52} h={52} draai={-6} tik="edge"><Tuinhuis /></Uitknip>
           </Regio>
 

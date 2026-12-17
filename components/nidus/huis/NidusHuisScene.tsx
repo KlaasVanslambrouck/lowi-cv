@@ -96,7 +96,12 @@ export default function NidusHuisScene({ content, status }: NidusHuisSceneProps)
   const rigRef = useRef<HTMLDivElement>(null);
   const [beweging] = useBeweging();
   useScrollCamera(containerRef, {
-    camera: (fase) => CAMERA[fase as HuisStand] ?? CAMERA.overzicht,
+    camera: (fase) => {
+      const c = CAMERA[fase as HuisStand] ?? CAMERA.overzicht;
+      // Mobiel: een paar graden meer draaien, anders staat het linkerdakvlak
+      // bijna op de kant en tekent het als een haarlijn.
+      return window.matchMedia("(max-width: 760px)").matches ? [c[0], c[1], c[2], c[3], c[4] + 10, c[5]] : c;
+    },
     schrijf: (camera) => {
       if (rigRef.current) rigRef.current.style.transform = rigTransform(camera);
     },

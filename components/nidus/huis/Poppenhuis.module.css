@@ -139,6 +139,24 @@
   backface-visibility: visible;
 }
 
+/* stapstenen gaan mee uit focus (blad) */
+.padVlak {
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
+  transition: opacity 600ms ease;
+}
+
+/* 's nachts is het huis bij de stop "edge" weg: dan ook de kabel ernaartoe */
+:global(html[data-cv-theme="dark"]) .podium[data-stand="edge"] .kabel,
+:global(html:not([data-cv-theme])) .podium[data-stand="edge"] .kabel {
+  visibility: hidden;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podium[data-stand="edge"] .kabel {
+    visibility: visible;
+  }
+}
+
 .raam {
   fill: var(--raam);
 }
