@@ -191,6 +191,15 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     lastModified: "2026-09-16",
     localized: true,
   },
+  {
+    // Projectpagina van LOWI (content/oudenaarde1550.ts). De wereld zelf
+    // (/lowi/oudenaarde-1550/wereld) is noindex en staat niet in de sitemap.
+    path: "/lowi/oudenaarde-1550",
+    changeFrequency: "monthly",
+    priority: 0.7,
+    lastModified: "2026-12-17",
+    localized: true,
+  },
   // De log (content/logPosts.ts). Paden uitgeschreven, zoals de rest van
   // deze lijst; lib/localizedPages.test.ts houdt ze gelijk aan LOG_POSTS.
   {

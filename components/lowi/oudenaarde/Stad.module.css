@@ -1,0 +1,154 @@
+/* De papieren stad (Stad.tsx). Gebruikt de bouwstenen uit components/diorama
+   (Vloer, Uitknip, OpDeVloer, Regio), die hun klassen uit Diorama.module.css
+   halen; de kleurvariabelen daarvan staan hier.
+   Geen filter/opacity/overflow op .camera of .rig (preserve-3d). */
+
+.podium {
+  --u: 0.25cqw;
+  --vaag-sterkte: 0.9;
+  /* overdag: nazomer, late namiddag (zoals de wereld zelf) */
+  --d-vloer: #dfe3c2;
+  --d-vloer-rand: #cdd1a6;
+  --d-vloer-zij: #a98d63;
+  --d-vloer-onder: #7d6545;
+  --d-schaduw: rgb(29 63 78 / 0.2);
+  --d-gloed: rgb(240 178 51 / 0.12);
+  --d-svg-filter: none;
+  --meers: #c9dcb4;
+  --kouter: #ead9a6;
+  --kouter-lijn: #d8c184;
+  --weg: #e9dcbc;
+  --water: #86b8bf;
+  --water-rand: #5f97a2;
+  --rimpel: rgb(255 255 255 / 0.55);
+  --plein: #e6d4ae;
+  --kerkhof: #b9cf9f;
+  --binnen: #ece0c4;
+  --raam: #3f4a52;
+  --wilg: #9fbf8a;
+  --boom: #7fae7a;
+  --boom-donker: #5f8f64;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+/* 's avonds: de stad na zonsondergang, de vensters branden */
+:global(html[data-cv-theme="dark"]) .podium,
+:global(html:not([data-cv-theme])) .podium {
+  --vaag-sterkte: 0.95;
+  --d-vloer: #6f7a68;
+  --d-vloer-rand: #5f6957;
+  --d-vloer-zij: #5b5640;
+  --d-vloer-onder: #3c382a;
+  --d-schaduw: rgb(5 20 28 / 0.4);
+  --d-gloed: rgb(255 190 95 / 0.3);
+  --d-svg-filter: brightness(0.8) saturate(0.85);
+  --meers: #5f7360;
+  --kouter: #7c7658;
+  --kouter-lijn: #6c664a;
+  --weg: #8d8570;
+  --water: #3d6672;
+  --water-rand: #2c4f5a;
+  --rimpel: rgb(255 243 207 / 0.35);
+  --plein: #857a62;
+  --kerkhof: #5d7058;
+  --binnen: #7f7864;
+  --raam: #ffd27a;
+  --wilg: #61795a;
+  --boom: #557657;
+  --boom-donker: #43604a;
+}
+
+@media (prefers-color-scheme: light) {
+  :global(html:not([data-cv-theme])) .podium {
+    --vaag-sterkte: 0.9;
+    --d-vloer: #dfe3c2;
+    --d-vloer-rand: #cdd1a6;
+    --d-vloer-zij: #a98d63;
+    --d-vloer-onder: #7d6545;
+    --d-schaduw: rgb(29 63 78 / 0.2);
+    --d-gloed: rgb(240 178 51 / 0.12);
+    --d-svg-filter: none;
+    --meers: #c9dcb4;
+    --kouter: #ead9a6;
+    --kouter-lijn: #d8c184;
+    --weg: #e9dcbc;
+    --water: #86b8bf;
+    --water-rand: #5f97a2;
+    --rimpel: rgb(255 255 255 / 0.55);
+    --plein: #e6d4ae;
+    --kerkhof: #b9cf9f;
+    --binnen: #ece0c4;
+    --raam: #3f4a52;
+    --wilg: #9fbf8a;
+    --boom: #7fae7a;
+    --boom-donker: #5f8f64;
+  }
+}
+
+.camera {
+  position: absolute;
+  inset: 0;
+  perspective: calc(1100 * var(--u));
+  perspective-origin: 50% 40%;
+}
+
+.rig {
+  position: absolute;
+  left: 50%;
+  top: var(--rig-top, 58%);
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+  /* geen transition: useScrollCamera schrijft de camera per frame */
+  animation: binnen 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) 100ms both;
+}
+
+@keyframes binnen {
+  from {
+    transform: scale3d(0.7, 0.7, 0.7) rotateX(-14deg) rotateY(-20deg) translate3d(0, calc(24 * var(--u)), 0);
+  }
+}
+
+.rig > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* ---------- de kaart op de vloer (SVG) ---------- */
+
+.meers { stroke: var(--meers); }
+.kouter { fill: var(--kouter); }
+.kouterLijn { stroke: var(--kouter-lijn); }
+.grachtje { stroke: var(--water-rand); opacity: 0.5; fill: none; }
+.weg { stroke: var(--weg); }
+.pad { stroke: var(--water-rand); opacity: 0.7; }
+.gracht { stroke: var(--water); }
+.binnen { fill: var(--binnen); }
+.plein { fill: var(--plein); }
+.kerkhof { fill: var(--kerkhof); }
+.rivier { stroke: var(--water); }
+.rivierRand { stroke: var(--water-rand); }
+.rimpel { stroke: var(--rimpel); }
+
+/* ---------- de gebouwen ---------- */
+
+.raam { fill: var(--raam); }
+.wilg { fill: var(--wilg); }
+.boom { fill: var(--boom); }
+.boomDonker { fill: var(--boom-donker); }
+
+/* Beweging uit (knop of systeeminstelling, zie hooks/useBeweging). */
+:global(html[data-beweging="uit"]) .rig {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rig {
+    animation: none;
+  }
+}

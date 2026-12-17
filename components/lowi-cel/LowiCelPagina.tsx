@@ -21,7 +21,7 @@ import sketch from "@/components/sketch/sketch.module.css";
 import styles from "./LowiCelPagina.module.css";
 
 type Hoofdstuk = (typeof lowiCelHoofdstukken)[number];
-type Project = { name: string; status?: Bilingual; tagline: Bilingual };
+type Project = { name: string; status?: Bilingual; tagline: Bilingual; caseStudyPath?: string; caseStudyLinkLabel?: Bilingual };
 
 // Bijschrift van de cel. Blijft staan tot Klaas de nieuwe tekst bevestigt
 // (HANDOFF, Beslissingen §5).
@@ -104,7 +104,6 @@ function Projecten({ projects }: { projects: Project[] }) {
   const { t } = useLanguage();
   const ref = useRef<HTMLElement>(null);
   const sketchState = useSketchReveal(ref);
-  const [nidus, tweede] = projects;
 
   return <section ref={ref} id="lowi-projecten" className={styles.projecten} aria-labelledby="lowi-slot-titel" tabIndex={-1}>
     <SketchScope state={sketchState}>
@@ -117,19 +116,21 @@ function Projecten({ projects }: { projects: Project[] }) {
         </div>
       </div>
       <div className={styles.projectenKaarten}>
-        {/* van de gedeelde cel naar de twee richtingen */}
-        <svg className={sketchClassName(styles.projectenPijlen, sketchState)} viewBox="0 0 120 420" aria-hidden="true" focusable="false">
+        {/* van de gedeelde cel naar de drie richtingen */}
+        <svg className={sketchClassName(styles.projectenPijlen, sketchState)} viewBox="0 0 120 660" aria-hidden="true" focusable="false">
           <g style={{ "--sk-stroke": "var(--teal)" } as CSSProperties}>
             {/* begint in de kolomgoot, niet over de tekst */}
-            <path className={`${sketch.line} ${sketch.delay1}`} d="M54 250 C 78 250, 76 90, 110 70" />
+            <path className={`${sketch.line} ${sketch.delay1}`} d="M54 340 C 78 340, 76 90, 110 70" />
             <path className={`${sketch.line} ${sketch.delay2}`} d="M98 60 L112 70 L98 82" />
           </g>
           <g style={{ "--sk-stroke": "var(--accent)" } as CSSProperties}>
-            <path className={`${sketch.line} ${sketch.delay2}`} d="M54 250 C 78 250, 76 380, 110 390" />
-            <path className={`${sketch.line} ${sketch.delay3}`} d="M98 380 L112 390 L99 402" />
+            <path className={`${sketch.line} ${sketch.delay2}`} d="M54 340 C 80 340, 84 350, 110 350" />
+            <path className={`${sketch.line} ${sketch.delay3}`} d="M98 340 L112 350 L98 360" />
+            <path className={`${sketch.line} ${sketch.delay2}`} d="M54 340 C 78 340, 76 600, 110 620" />
+            <path className={`${sketch.line} ${sketch.delay3}`} d="M98 610 L112 620 L99 632" />
           </g>
         </svg>
-        {[nidus, tweede].filter((project): project is Project => Boolean(project)).map((project, i) => {
+        {projects.map((project, i) => {
           const actief = isActief(project.status);
           return <article key={project.name} className={actief ? styles.kaart : `${styles.kaart} ${styles.kaartAccent}`}>
             {project.status ? <span className={actief ? styles.status : `${styles.status} ${styles.statusAccent}`}>{t(project.status)}</span> : null}
@@ -137,6 +138,8 @@ function Projecten({ projects }: { projects: Project[] }) {
             <p className={styles.kaartTagline}>{t(project.tagline)}</p>
             {i === 0 ? <CtaLink href={lowiCelSlot.ctaHref} interactionId="lowi_cel_cta_nidus" variant="primary">
               {t(lowiCelSlot.ctaLabel)} <span aria-hidden="true">→</span>
+            </CtaLink> : project.caseStudyPath && project.caseStudyLinkLabel ? <CtaLink href={project.caseStudyPath} interactionId="lowi_cel_cta_oudenaarde" variant="link" arrow>
+              {t(project.caseStudyLinkLabel)}
             </CtaLink> : null}
           </article>;
         })}

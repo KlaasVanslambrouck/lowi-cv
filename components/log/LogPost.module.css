@@ -114,9 +114,10 @@ ol.lijst {
   margin: 8px 0;
 }
 
-/* breder dan de tekstkolom, gecentreerd op de pagina */
+/* breder dan de tekstkolom, gecentreerd op de pagina. Een pagina met een
+   inhoudstafel ernaast zet --breed kleiner (Proces.module.css). */
 .breed {
-  margin-inline: calc((100% - min(960px, 100vw - 48px)) / 2);
+  margin-inline: calc((100% - min(var(--breed, 960px), 100vw - 48px)) / 2);
 }
 
 .beeld {

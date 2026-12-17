@@ -17,6 +17,8 @@ const CTA_INTERACTION_IDS = [
   "lowi_cta_celpagina",
   "lowi_cta_duo",
   "kerst_case_cta",
+  "lowi_cel_cta_oudenaarde",
+  "oudenaarde_cta_home",
 ] as const satisfies readonly CtaInteractionId[];
 
 function interactionPayload(interactionId: string) {

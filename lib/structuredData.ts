@@ -53,6 +53,7 @@ export const LOWI_ID = `${SITE_URL}/#lowi`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const NIDUS_ID = `${SITE_URL}/#nidus`;
 export const CRISPR_CHICKN_ID = `${SITE_URL}/#crispr-chickn`;
+export const OUDENAARDE_1550_ID = `${SITE_URL}/#oudenaarde-1550`;
 
 // Paginanodes: per taalversie een eigen @id, op de URL van die versie.
 // "https://…/#profilepage" en "https://…/en#profilepage".
@@ -396,6 +397,22 @@ export function crisprChicknSchema(): CreativeWorkNode {
   };
 }
 
+// Oudenaarde 1550: een wandelbare 3D-reconstructie, werk in uitvoering.
+// Afgeleid van content/oudenaarde1550.ts (voorAgents).
+export function oudenaardeSchema(): CreativeWorkNode {
+  return {
+    "@type": "CreativeWork",
+    "@id": OUDENAARDE_1550_ID,
+    name: "Oudenaarde 1550",
+    description:
+      "A walkable 3D reconstruction of Oudenaarde, Pamele, Ename and Eine around 1550, running in the browser on the real elevation model, with a source (historical maps, the heritage inventory, archaeological reports) or an explicit hypothesis behind every object.",
+    genre: "Historical 3D reconstruction",
+    creativeWorkStatus: "Work in progress",
+    creator: nodeRef(PERSON_ID),
+    isPartOf: nodeRef(LOWI_ID),
+  };
+}
+
 // Eén node voor de hele site, in beide talen; de taalversies zelf zijn de
 // ProfilePage- en WebPage-nodes.
 export function websiteSchema(): WebSiteNode {
@@ -445,6 +462,16 @@ export function lowiGraph(language: Language): readonly StructuredDataNode[] {
     ),
     lowiSchema(),
     crisprChicknSchema(),
+    personRef(),
+    websiteRef(),
+  ];
+}
+
+export function oudenaardeGraph(language: Language): readonly StructuredDataNode[] {
+  return [
+    webPageSchema("/lowi/oudenaarde-1550", language, "Oudenaarde 1550", OUDENAARDE_1550_ID),
+    oudenaardeSchema(),
+    lowiRef(),
     personRef(),
     websiteRef(),
   ];

@@ -231,6 +231,19 @@ Vraag van Klaas: een heel uitgebreide case over het kerstproject, in de log. Zij
 - De blockout van de echte living mag blijven.
 - De zin over de publieke repo is vager gemaakt. De sectie heet nu "Privé, ook als de code openbaar is", en noemt niet meer dat de kerstsite in dezelfde repo zit.
 
+## Ronde 6: Oudenaarde 1550 (17/12, branch `feat/oudenaarde-project`)
+
+Een projectpagina van LOWI over de wandelbare 3D-wereld van Oudenaarde rond 1550 (privé repo `oudenaarde-walk`, live op `/lowi/oudenaarde-1550/wereld` sinds PR #17).
+
+- **Keuzes van Klaas:** een projectpagina op `/lowi/oudenaarde-1550` (geen log-post), verhaal én werkwijze, alle soorten beelden (kiekjes uit de wereld, historische kaarten, werkbeelden, een papieren scène), Heurne enkel neutraal als dorp langs de heirweg. De pagina mag vindbaar zijn voor bots (sitemap, llms.txt, Markdown, JSON-LD, Jarvis); de wereld zelf blijft noindex.
+- **Scène:** `components/lowi/oudenaarde/Stad.tsx`: een rond eiland met de kaart op de vloer (Schelde, meersen, kouters, dubbele grachten, wegen) en uitknipsels: stadhuis met gouden kroon, lakenhalle, Sint-Walburga zonder bekroning, de Einepoort met muurtorens, de brug en de Pamelekerk, Eine, en de abdij van Ename met het veer. Vijf standen: overzicht, markt, muur, schelde, ename. 's Avonds branden de vensters. Kaartjes in `StadScene.tsx`, met in het titelkaartje de knop naar de wereld (gewone `<a>`, want de wereld is een rewrite).
+- **Inhoud:** `content/oudenaarde1550.ts` (NL en EN, eigen type `ProjectPagina`, hergebruikt `LogBlok`). De leespagina (`OudenaardeRoute.tsx`) gebruikt de opmaak en de inhoudstafel van de procespost (`components/log/proces/Hoofdstukken.tsx`, `Proces.module.css`) en `Blok` uit `LogPostRoute`. `LogBeeld.src` mag nu ook `/lowi/…` zijn.
+- **Beelden:** 13 WebP-bestanden in `public/lowi/oudenaarde-1550/` (kiekjes zonder labels of HUD, niets in of naar Heurne; GIS-beelden afgeknipt ten noorden van y 174000), plus `opengraph-image.jpg` per taal.
+- **/lowi:** derde projectkaart (`placeholderContent.lowi.projects`) met een link, en een derde pijl uit de cel. Klik-ID `lowi_cel_cta_oudenaarde`.
+- **Review:** onafhankelijke reviewer ronde 1 = 8/10, ronde 2 = 9/10 op alles. Gefixt na ronde 1: feiten (Einepoort, gracht van Eine, ophoging), `.breed` in `LogPost.module.css` volgt nu `--breed` (overlapte de inhoudstafel), Ename met het veer in beeld, kortere intro op mobiel, Engels, proxy-matcher.
+- **Home (op vraag van Klaas):** op halte 4 ("Hoe ik werk", de serre van LOWI) staat een kleine papieren maquette van de ommuurde stad naast de cel (`Maquette()` in `components/home/dorp/Dorp.tsx`), en in het kaartje een blokje "Nu in het lab · Oudenaarde 1550" met een link (klik-ID `oudenaarde_cta_home`; de zin valt weg onder 760 px). Bewust niet op halte 3: dat is het bewijs voor klanten en zit al vol.
+- **Jarvis:** chunk `project-lowi-oudenaarde-1550`, bewust zonder de generieke projecttrefwoorden ("gebouwd", "systeem"): anders verdringt hij Nidus bij "welke systemen heeft hij gebouwd?" (`lib/ai/answers.test.ts`).
+
 ## Gewijzigde bestanden
 
 Nieuw:
@@ -257,6 +270,7 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 
 ## Open
 
+- **Oudenaarde 1550:** de link "Terug naar LOWI" in de wereld (`oudenaarde-walk/06_app/index.html`) kan naar `/lowi/oudenaarde-1550` wijzen; dat vraagt een nieuwe publicatie van de wereld.
 - **Kerstcase:** gebouwd op `feat/kerstcase` (ronde 5) en ter review in een PR naar main. Klaas merget zelf.
 - Testen op de telefoon met een productiebuild (`npm run build && ./node_modules/.bin/next start -p 3200 -H 0.0.0.0`), vooral in Safari.
 - Prestaties meten: aantal lagen en geheugen op mobiel.

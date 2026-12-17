@@ -8,9 +8,9 @@ import { KERSTCASE } from "./kerstcase";
 
 export type LogSlug = "tweede-corrector" | "agents-in-het-lab" | "een-kerst-in-wol";
 
-/** Een beeld uit public/, met vaste maten (geen layout shift). */
+/** Een beeld uit public/, met vaste maten (geen layout shift). Ook gebruikt door de projectpagina's van LOWI. */
 export interface LogBeeld {
-  src: `/log/${string}`;
+  src: `/log/${string}` | `/lowi/${string}`;
   breedte: number;
   hoogte: number;
   alt: Bilingual;

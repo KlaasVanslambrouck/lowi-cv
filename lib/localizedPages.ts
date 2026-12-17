@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { LOG_POSTS, logPost, type LogSlug } from "@/content/logPosts";
 import { lowiCelMeta } from "@/content/lowiCellContent";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
+import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { siteDescriptionFor } from "@/content/role";
 import { pageMetadata } from "@/lib/pageMetadata";
 import type { PageLocation } from "@/lib/site";
@@ -52,6 +53,17 @@ export function lowiMetadata(language: Language): Metadata {
   return caseStudyMetadata(lowiPage(language), lowiCelMeta);
 }
 
+export function oudenaardePage(language: Language): PageLocation {
+  return { basePath: OUDENAARDE_1550.basePath, language };
+}
+
+export function oudenaardeMetadata(language: Language): Metadata {
+  return caseStudyMetadata(oudenaardePage(language), {
+    title: { nl: "Oudenaarde 1550, een wandelbare 3D-wereld", en: "Oudenaarde 1550, a walkable 3D world" },
+    description: OUDENAARDE_1550.samenvatting,
+  });
+}
+
 export function logPostPage(slug: LogSlug, language: Language): PageLocation {
   return { basePath: logPost(slug).basePath, language };
 }
@@ -71,6 +83,7 @@ export const LOCALIZED_PAGES = [
   { basePath: "/", metadata: homeMetadata },
   { basePath: "/nidus", metadata: nidusMetadata },
   { basePath: "/lowi", metadata: lowiMetadata },
+  { basePath: OUDENAARDE_1550.basePath, metadata: oudenaardeMetadata },
   ...LOG_POSTS.map((post) => ({
     basePath: post.basePath,
     metadata: (language: Language) => logPostMetadata(post.slug, language),

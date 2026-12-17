@@ -10,6 +10,7 @@
 // sensitivity-filter in de retrieval-laag te bouwen.
 
 import { KERSTCASE } from "@/content/kerstcase";
+import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { placeholderContent } from "@/content/placeholderContent";
 import { experienceFor } from "@/lib/experience";
 import type { Bilingual } from "@/types/content";
@@ -466,6 +467,62 @@ function buildLogChunks(): KnowledgeChunk[] {
   ];
 }
 
+// De projectpagina Oudenaarde 1550 (content/oudenaarde1550.ts): samenvatting,
+// lead en de vier haltes, plus wat er nog open is. Dezelfde publieke tekst als
+// op /lowi/oudenaarde-1550. Niets over waar Klaas woont.
+function buildOudenaardeChunks(): KnowledgeChunk[] {
+  const pagina = OUDENAARDE_1550;
+  const samen = (language: "nl" | "en") =>
+    [
+      pagina.samenvatting[language],
+      pagina.lead[language],
+      ...pagina.scene.haltes.map((halte) => `${halte.kop[language]}: ${halte.tekst[language]}`),
+      pagina.wereld.noot[language],
+    ].join(" ");
+  return [
+    {
+      id: "project-lowi-oudenaarde-1550",
+      sourceType: "project",
+      sourceId: "lowi-oudenaarde-1550",
+      title: {
+        nl: `LOWI-project: ${pagina.titel.nl}`,
+        en: `LOWI project: ${pagina.titel.en}`,
+      },
+      content: { nl: samen("nl"), en: samen("en") },
+      // Bewust zonder SOURCE_TYPE_KEYWORDS.project ("gebouwd", "systeem"): dit is
+      // geen systeem, en anders verdringt het Nidus bij "welke systemen bouwde hij?".
+      keywords: uniqueKeywords(["project", "lowi"], [
+        "oudenaarde",
+        "1550",
+        "karel v",
+        "charles v",
+        "pamele",
+        "ename",
+        "eine",
+        "schelde",
+        "scheldt",
+        "3d",
+        "wereld",
+        "world",
+        "reconstructie",
+        "reconstruction",
+        "geschiedenis",
+        "history",
+        "three.js",
+        "gis",
+        "archeologie",
+        "archaeology",
+        "van deventer",
+        "claude code",
+        "persoonlijk project",
+        "personal project",
+      ]),
+      tags: ["project", "lowi", "oudenaarde-1550"],
+      sensitivity: "public",
+    },
+  ];
+}
+
 function buildKnowledgeBase(): KnowledgeChunk[] {
   return [
     ...buildExperienceChunks(),
@@ -475,6 +532,7 @@ function buildKnowledgeBase(): KnowledgeChunk[] {
     ...buildArchitectureChunks(),
     ...buildSystemChunks(),
     ...buildLogChunks(),
+    ...buildOudenaardeChunks(),
   ];
 }
 

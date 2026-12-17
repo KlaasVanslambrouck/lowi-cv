@@ -1,0 +1,71 @@
+/* Aanvullingen op components/diorama/Scene.module.css voor de kaartjes van
+   de papieren stad (StadScene). De leespagina eronder gebruikt de opmaak van
+   de log (LogPost.module.css) en de procespost (Proces.module.css). */
+
+/* "Oudenaarde, 1550" is een naam: groot, maar het kaartje blijft rustig */
+h1.sceneTitel {
+  font-size: clamp(2.6rem, 5vw, 4.4rem);
+  line-height: 1;
+}
+
+.halteNummer {
+  margin-right: 10px;
+  color: var(--accent);
+}
+
+.acties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.verder {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--teal);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.verder:hover {
+  text-decoration-thickness: 2px;
+}
+
+.noot {
+  color: var(--mute);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* de knop naar de wereld onderaan het verhaal */
+.naarWereld {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 28px 30px 30px;
+  border: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+  border-radius: 4px;
+  background-color: var(--card);
+}
+
+.naarWereldKop {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.6rem;
+  line-height: 1.15;
+}
+
+/* Op mobiel moet de stad boven het titelkaartje zichtbaar blijven: de link
+   naar het verhaal valt weg (scrollen doet hetzelfde). */
+@media (max-width: 760px) {
+  .enkelBreed {
+    display: none;
+  }
+}

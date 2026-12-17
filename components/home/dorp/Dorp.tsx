@@ -85,6 +85,49 @@ function Plantje({ kleur = "#5f9a6e" }: { kleur?: string }) {
   );
 }
 
+/** Oudenaarde 1550 als kleine maquette op een tafeltje in de serre: een
+ *  LOWI-project in uitvoering (de projectpagina /lowi/oudenaarde-1550). */
+function Maquette() {
+  // Van voren gezien, zoals de camera ze ziet: gracht, muur met torens en een
+  // poort, daarachter de daken, het belfort met de gouden kroon en de toren
+  // van Sint-Walburga. Op een sokkel op een tafeltje.
+  const steen = "#b0664a";
+  const lei = "#4a4f58";
+  return (
+    <svg viewBox="0 0 48 40" style={svgVol}>
+      {/* het tafeltje */}
+      <rect x="3" y="30" width="42" height="3.4" rx="1" fill="#a77b52" {...lijn} strokeWidth="1" />
+      <path d="M8 33.4 V40 M40 33.4 V40" stroke="#7d5838" strokeWidth="2" />
+      {/* sokkel met de gracht */}
+      <rect x="5" y="26" width="38" height="4" fill="#c9dcb4" stroke={INKT} strokeWidth="0.8" />
+      <path d="M5 28.4 H43" stroke="#7fb0b8" strokeWidth="2" />
+      {/* daken en gevels achter de muur */}
+      {[9, 13, 30, 34, 38].map((x, i) => (
+        <path key={x} d={`M${x} 20 V${13 - (i % 2) * 2} L${x + 2} ${10.6 - (i % 2) * 2} L${x + 4} ${13 - (i % 2) * 2} V20 Z`} fill={i % 2 ? "#d9be85" : steen} stroke={INKT} strokeWidth="0.5" />
+      ))}
+      {/* het stadhuis met belfort en gouden kroon */}
+      <rect x="17" y="12" width="9" height="8" fill="#ece3cf" stroke={INKT} strokeWidth="0.5" />
+      <path d="M16.4 12 L21.5 9.6 L26.6 12 Z" fill={lei} />
+      <rect x="20.4" y="4" width="2.2" height="6" fill="#ece3cf" stroke={INKT} strokeWidth="0.5" />
+      <path d="M20 4 L21.5 1.8 L23 4 Z" fill={lei} />
+      <circle cx="21.5" cy="1.2" r="1" fill="#d9b23f" />
+      {/* Sint-Walburga: een brede toren zonder spits */}
+      <rect x="26.6" y="6" width="3.6" height="14" fill="#d9be85" stroke={INKT} strokeWidth="0.5" />
+      <path d="M26.4 6 L28.4 4.8 L30.4 6 Z" fill={lei} />
+      {/* de muur met kantelen, twee torens en een poort */}
+      <rect x="6" y="19" width="36" height="7" fill={steen} stroke={INKT} strokeWidth="0.7" />
+      <path d="M6 19 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2 v-1.2 h2 v1.2 h2" fill="none" stroke={INKT} strokeWidth="0.5" />
+      {[7, 37].map((x) => (
+        <g key={x}>
+          <rect x={x - 1} y="15" width="6" height="11" fill={steen} stroke={INKT} strokeWidth="0.7" />
+          <path d={`M${x - 1.6} 15 L${x + 2} 11.8 L${x + 5.6} 15 Z`} fill={lei} stroke={INKT} strokeWidth="0.5" />
+        </g>
+      ))}
+      <path d="M21.4 26 V22.6 Q23 20.6 24.6 22.6 V26 Z" fill="#3d3a35" />
+    </svg>
+  );
+}
+
 function Serre() {
   const W = 92;
   const D = 64;
@@ -113,7 +156,9 @@ function Serre() {
         <div className={styles.celKaart}><Cel /></div>
       </Uitknip>
       <Uitknip x={-34} z={18} w={14} h={18}><Plantje /></Uitknip>
-      <Uitknip x={32} z={20} w={12} h={16}><Plantje kleur="#7eae7c" /></Uitknip>
+      <Uitknip x={36} z={-20} w={12} h={16}><Plantje kleur="#7eae7c" /></Uitknip>
+      {/* een project in uitvoering: Oudenaarde 1550 */}
+      <Uitknip x={22} z={24} w={34} h={28.3} tik="oudenaarde"><Maquette /></Uitknip>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import { LOG_POSTS } from "@/content/logPosts";
+import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { placeholderContent } from "@/content/placeholderContent";
 import { ROLE, ROLE_PHASE, resumeLabelFor, roleTagline } from "@/content/role";
@@ -87,7 +88,7 @@ export function buildLlmsTxt(phase: RolePhase = ROLE_PHASE): string {
   const { hero, contact, lowi } = placeholderContent;
   const lowiOrganization = lowiSchema();
   const [lowiShortName, lowiLongName] = lowiOrganization.alternateName;
-  const [nidus, crisprChickn] = lowi.projects;
+  const [nidus, crisprChickn, oudenaarde] = lowi.projects;
 
   const lines = [
     `# ${hero.name}`,
@@ -123,6 +124,11 @@ export function buildLlmsTxt(phase: RolePhase = ROLE_PHASE): string {
       "/lowi",
       "the lab itself, told as a scroll-driven story about a cell.",
     ),
+    pageLine(
+      OUDENAARDE_1550.titel.en,
+      OUDENAARDE_1550.basePath,
+      OUDENAARDE_1550.voorAgents,
+    ),
     "",
     "## Log",
     "",
@@ -141,6 +147,7 @@ export function buildLlmsTxt(phase: RolePhase = ROLE_PHASE): string {
     "",
     `- ${markdownLink(nidus.name, "/nidus")}: ${NIDUS_SUMMARY}. Status: ${nidus.status.en}.`,
     `- ${crisprChickn.name}: ${crisprChickn.tagline.en}. Status: ${crisprChickn.status.en}.`,
+    `- ${markdownLink(oudenaarde.name, OUDENAARDE_1550.basePath)}: ${oudenaarde.tagline.en}. Status: ${oudenaarde.status.en}.`,
     "",
     "## Contact",
     "",

@@ -6,6 +6,7 @@ import {
 } from "@/content/lowiCellContent";
 import { logPost, type LogBeeld, type LogBlok, type LogSlug } from "@/content/logPosts";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
+import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { placeholderContent } from "@/content/placeholderContent";
 import { ROLE_PHASE, aboutBodyFor, roleTagline } from "@/content/role";
 import { experienceFor } from "@/lib/experience";
@@ -297,29 +298,31 @@ export function lowiMarkdown(language: Language): string {
   return `${lines.join("\n")}\n`;
 }
 
+// Eén blok uit een log-post of projectpagina, als Markdown.
+function blokMarkdown(blok: LogBlok, language: Language): string[] {
+  const beeld = (b: LogBeeld) => `![${b.alt[language]}](${absoluteUrl(b.src)})`;
+  switch (blok.soort) {
+    case "alinea":
+      return [blok.tekst[language], ""];
+    case "lijst":
+      return [
+        ...blok.items.map((item, index) => (blok.genummerd ? `${index + 1}. ${item[language]}` : `- ${item[language]}`)),
+        "",
+      ];
+    case "beeld":
+      return [beeld(blok.beeld), ...(blok.beeld.bijschrift ? ["", `*${blok.beeld.bijschrift[language]}*`] : []), ""];
+    case "beelden":
+      return [...blok.beelden.map(beeld), ...(blok.bijschrift ? ["", `*${blok.bijschrift[language]}*`] : []), ""];
+    case "citaat":
+      return [`> ${blok.tekst[language]}`, ">", `> ${blok.bron[language]}`, ""];
+    case "cijfers":
+      return [...blok.items.map((item) => `- **${item.waarde[language]}**: ${item.label[language]}`), ""];
+  }
+}
+
 // Een log-post (content/logPosts.ts): dezelfde tekst als de HTML-pagina.
 export function logPostMarkdown(slug: LogSlug, language: Language): string {
   const post = logPost(slug);
-  const beeld = (b: LogBeeld) => `![${b.alt[language]}](${absoluteUrl(b.src)})`;
-  const blokMarkdown = (blok: LogBlok): string[] => {
-    switch (blok.soort) {
-      case "alinea":
-        return [blok.tekst[language], ""];
-      case "lijst":
-        return [
-          ...blok.items.map((item, index) => (blok.genummerd ? `${index + 1}. ${item[language]}` : `- ${item[language]}`)),
-          "",
-        ];
-      case "beeld":
-        return [beeld(blok.beeld), ...(blok.beeld.bijschrift ? ["", `*${blok.beeld.bijschrift[language]}*`] : []), ""];
-      case "beelden":
-        return [...blok.beelden.map(beeld), ...(blok.bijschrift ? ["", `*${blok.bijschrift[language]}*`] : []), ""];
-      case "citaat":
-        return [`> ${blok.tekst[language]}`, ">", `> ${blok.bron[language]}`, ""];
-      case "cijfers":
-        return [...blok.items.map((item) => `- **${item.waarde[language]}**: ${item.label[language]}`), ""];
-    }
-  };
   // De kaartjes van de scène bovenaan, als een korte rondleiding.
   const rondleiding = post.rondleiding
     ? [
@@ -332,7 +335,7 @@ export function logPostMarkdown(slug: LogSlug, language: Language): string {
     : [];
   const body = [
     ...rondleiding,
-    ...post.secties.flatMap((sectie) => [`## ${sectie.kop[language]}`, "", ...sectie.blokken.flatMap(blokMarkdown)]),
+    ...post.secties.flatMap((sectie) => [`## ${sectie.kop[language]}`, "", ...sectie.blokken.flatMap((blok) => blokMarkdown(blok, language))]),
   ];
 
   const lines = [
@@ -349,6 +352,34 @@ export function logPostMarkdown(slug: LogSlug, language: Language): string {
   return `${lines.join("\n")}\n`;
 }
 
+// De projectpagina Oudenaarde 1550 (content/oudenaarde1550.ts): de kaartjes
+// van de scène als korte rondleiding, daarna het verhaal.
+export function oudenaardeMarkdown(language: Language): string {
+  const pagina = OUDENAARDE_1550;
+  const lines = [
+    `# ${pagina.titel[language]}`,
+    "",
+    pagina.soort[language],
+    "",
+    pagina.lead[language],
+    "",
+    link(pagina.wereld.knop[language], pagina.wereldPad),
+    "",
+    pagina.wereld.noot[language],
+    "",
+    `## ${language === "nl" ? "In het kort" : "In short"}`,
+    "",
+    ...pagina.scene.haltes.flatMap((halte) => [`### ${halte.kop[language]}`, "", halte.tekst[language], ""]),
+    ...pagina.inleiding.flatMap((alinea) => [alinea[language], ""]),
+    ...pagina.cijfers.map((cijfer) => `- **${cijfer.waarde[language]}**: ${cijfer.label[language]}`),
+    "",
+    ...pagina.secties.flatMap((sectie) => [`## ${sectie.kop[language]}`, "", ...sectie.blokken.flatMap((blok) => blokMarkdown(blok, language))]),
+    ...footer(pagina.basePath, language),
+  ];
+
+  return `${lines.join("\n")}\n`;
+}
+
 export function markdownFor(slug: MarkdownPageSlug, language: Language): string {
   switch (slug) {
     case "home":
@@ -357,6 +388,8 @@ export function markdownFor(slug: MarkdownPageSlug, language: Language): string 
       return nidusMarkdown(language);
     case "lowi":
       return lowiMarkdown(language);
+    case "lowi-oudenaarde-1550":
+      return oudenaardeMarkdown(language);
     case "log-tweede-corrector":
       return logPostMarkdown("tweede-corrector", language);
     case "log-agents-in-het-lab":
