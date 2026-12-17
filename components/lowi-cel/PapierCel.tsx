@@ -248,7 +248,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
             </Vel>
 
             {/* schaduwen van de organellen op het cytoplasma */}
-            <Vel z={dimHoogte(12.5, "cytosol")} opacity={open ? 1 : 0} className={styles.organelSchaduw}>
+            <Vel z={dimHoogte(12.5, "cytosol")} opacity={open ? (focus === null || focus === "deling" ? 1 : 0.4) : 0} className={styles.organelSchaduw}>
               <g style={{ opacity: o.kern }}><path d={T.KERN_BUITEN} /></g>
               <g style={{ opacity: o.ruwER }}>{T.RUW_ER.map((d) => <path key={d} d={d} />)}</g>
               <g style={{ opacity: o.golgi }}>{T.GOLGI.map((d) => <path key={d} d={d} />)}</g>

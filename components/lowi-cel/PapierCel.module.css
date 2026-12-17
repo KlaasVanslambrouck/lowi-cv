@@ -160,12 +160,12 @@
 }
 
 .organelSchaduw {
-  filter: blur(calc(10 * var(--m)));
-  transform: translateZ(calc(var(--z) * var(--m))) translate(calc(4 * var(--m)), calc(7 * var(--m))) scale(0.5);
+  filter: blur(calc(16 * var(--m)));
+  transform: translateZ(calc(var(--z) * var(--m))) translate(calc(3 * var(--m)), calc(5 * var(--m))) scale(0.5);
 }
 
 .organelSchaduw path {
-  fill: rgb(30 45 55 / 0.16);
+  fill: rgb(30 45 55 / 0.09);
 }
 
 .mitoPlaats {
@@ -424,6 +424,14 @@
 
 @keyframes verschijn {
   from { opacity: 0; }
+}
+
+/* bijschrift (klasse uit CelTekening) rechts onder de cel, weg van de
+   papierovergang aan de tekstkant */
+.papierCel > p {
+  left: auto;
+  right: 2px;
+  text-align: right;
 }
 
 /* kleine cel (mobiel): kleinere vlaggetjes */

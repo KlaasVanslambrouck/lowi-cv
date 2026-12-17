@@ -38,7 +38,7 @@
   --d-vloer-zij: #5f7d52;
   --d-vloer-onder: #3d5636;
   --d-schaduw: rgb(5 20 28 / 0.4);
-  --d-gloed: rgb(255 196 105 / 0.22);
+  --d-gloed: rgb(255 196 105 / 0);
   --raam: #ffd36b;
   --glas: rgb(255 226 160 / 0.2);
   --lamp: rgb(255 214 120 / 0.55);
@@ -99,6 +99,7 @@
 
 /* vlakken (muren, vloeren, glas): blad in de ruimte, gaat mee uit focus */
 .vlak {
+  outline: 1px solid transparent;
   opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
   transition: opacity 600ms ease;
 }
@@ -149,6 +150,12 @@
 
 .celKaart > svg {
   filter: drop-shadow(0 calc(1.5 * var(--u)) calc(2 * var(--u)) rgb(10 30 40 / 0.3));
+}
+
+/* het pad gaat mee uit focus (OpDeVloer is een blad) */
+.padVlak {
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
+  transition: opacity 600ms ease;
 }
 
 /* ---------- details ---------- */

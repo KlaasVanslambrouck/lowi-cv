@@ -275,7 +275,9 @@ export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: Ref
         <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
           <Vloer r={214} dikte={12} />
           <OpDeVloer x={0} z={0} w={300} d={220} className={styles.gloed} />
-          <OpDeVloer x={-86} z={88} w={200} d={160}><Pad /></OpDeVloer>
+          <Regio vaag={stand !== "overzicht" && stand !== "pad" && stand !== "atelier"}>
+            <OpDeVloer x={-86} z={88} w={200} d={160} className={styles.padVlak}><Pad /></OpDeVloer>
+          </Regio>
 
           {/* LOWI: de serre, links achteraan */}
           <Regio vaag={vaag("lowi")}>

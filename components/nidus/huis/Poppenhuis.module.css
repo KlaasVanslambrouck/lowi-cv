@@ -38,13 +38,13 @@
   --d-vloer-zij: #5f7d52;
   --d-vloer-onder: #3d5636;
   --d-schaduw: rgb(5 20 28 / 0.4);
-  --d-gloed: rgb(255 196 105 / 0.22);
+  --d-gloed: rgb(255 196 105 / 0);
   --raam: #ffd36b;
 }
 
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .podium {
-    --dim-sterkte: 0.82;
+    --dim-sterkte: 0.92;
     --vaag-sterkte: 0.62;
     --d-wand-boven: #b9d5d3;
     --d-wand-onder: #f0e6cd;
@@ -91,6 +91,8 @@
 
 /* vlakken (muren, vloeren, glas): blad in de ruimte, gaat mee uit focus */
 .vlak {
+  /* zachte randen (geen haarlijnen tussen vlakken) */
+  outline: 1px solid transparent;
   opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
   transition: opacity 600ms ease;
 }
@@ -150,15 +152,19 @@
 .kamer {
   width: 100%;
   height: 100%;
-  transition: opacity 700ms ease, filter 700ms ease;
+  transition: opacity 500ms ease, visibility 0s linear 0s;
 }
 
 .kamer > svg {
   filter: drop-shadow(0 calc(1.2 * var(--u)) 0 rgb(29 63 78 / 0.3));
 }
 
+/* Kamers buiten focus verdwijnen (opacity alleen wordt in Chrome binnen
+   de 3D-ruimte niet volledig toegepast): eerst vervagen, dan verbergen. */
 .gedimd {
-  opacity: 0.14;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 500ms ease, visibility 0s linear 500ms;
 }
 
 .gloed {

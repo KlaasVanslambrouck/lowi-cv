@@ -180,6 +180,9 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
   useEffect(() => {
     if (placement !== "floating") return;
     let vorige = window.scrollY;
+    // Mobiel: start verborgen, zodat de knop niet over het eerste kaartje
+    // ligt; hij verschijnt bij omhoog scrollen of onderaan de pagina.
+    if (window.matchMedia?.("(max-width: 767px)").matches) rootRef.current?.classList.add(styles.verstopt);
     function opScroll() {
       const root = rootRef.current;
       if (!root) return;
