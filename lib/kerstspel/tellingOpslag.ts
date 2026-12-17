@@ -10,7 +10,8 @@ import { type BezoekRij, geheugenTelling, maakToestelVan, type PotjeRij, type Te
 // - anders, enkel bij lokaal ontwikkelen (lokale assetmodus), in het geheugen van de server;
 // - anders nergens: dan wordt er niet geteld.
 
-const BLOK = 1000; // PostgREST geeft hoogstens zoveel rijen per keer.
+const BLOK = 1000;
+const POTJE_KOLOMMEN = "id, dag, toestel, bijnaam, niveau, gestart, etappe, oei, uitgespeeld, punten, tellers, verhaal"; // PostgREST geeft hoogstens zoveel rijen per keer.
 
 async function alles<T>(haal: (van: number, tot: number) => PromiseLike<{ data: unknown; error: unknown }>): Promise<T[]> {
   const rijen: T[] = [];
@@ -45,6 +46,7 @@ function supabaseTelling(): TellingOpslag {
         p_niveau: m.niveau,
         p_etappe: m.gehaald,
         p_punten: m.punten,
+        p_tellers: m.tellers,
       });
       if (error) throw error;
     },
@@ -54,13 +56,22 @@ function supabaseTelling(): TellingOpslag {
         alles<PotjeRij>((van, tot) =>
           db
             .from("kerstspel_potjes")
-            .select("id, dag, toestel, bijnaam, niveau, gestart, etappe, oei, uitgespeeld, punten")
+            .select(POTJE_KOLOMMEN)
             .order("gestart")
             .order("id")
             .range(van, tot),
         ),
       ]);
       return { bezoeken, potjes };
+    },
+    async potje(id) {
+      const { data, error } = await db.from("kerstspel_potjes").select(POTJE_KOLOMMEN).eq("id", id).maybeSingle();
+      if (error) throw error;
+      return (data as PotjeRij | null) ?? null;
+    },
+    async bewaarVerhaal(id, verhaal) {
+      const { error } = await db.from("kerstspel_potjes").update({ verhaal }).eq("id", id).is("verhaal", null);
+      if (error) throw error;
     },
   };
 }
