@@ -10,7 +10,7 @@ import { type Gezichten, gooiGezichtenWeg, laadGezichten, wieOpDeKaart } from ".
 import { koppelInvoer } from "./invoer";
 import Laadscherm from "./Laadscherm";
 import type { Bron } from "./laden";
-import { maakMelder, nieuweSpelId } from "./melden";
+import { maakMelder, maakVerhaler, nieuweSpelId } from "./melden";
 import { Sessie } from "./sessie";
 import { Tekenaar } from "./tekenen/scene";
 import { zetModellen } from "./tekenen/figuren";
@@ -52,7 +52,7 @@ export default function Runner({ bron, sleutel }: { bron: Bron; sleutel: string 
     const el = canvas.current!;
     const tekenaar = new Tekenaar(el);
     const routes = (bron.routes ?? DEMO_ROUTES).map((punten) => maakRoute(punten));
-    const s = new Sessie(tekenaar, routes, bewaard, startEtappe(), maakMelder(sleutel, bewaard.bijnaam), nieuweSpelId);
+    const s = new Sessie(tekenaar, routes, bewaard, startEtappe(), maakMelder(sleutel, bewaard.bijnaam), nieuweSpelId, maakVerhaler(sleutel));
 
     const pas = () => tekenaar.grootte(el.clientWidth, el.clientHeight);
     const kijker = new ResizeObserver(pas);
@@ -170,6 +170,7 @@ function Bovenlaag({ sessie, sleutel, gezichten }: { sessie: Sessie; sleutel: st
             {ui.uitslag.niveau > 0 && <> &nbsp;· niveau {ui.uitslag.niveau + 1}</>}
           </div>
           {ui.uitslag.record && <div className={styles.record}>Nieuw record! 🎉</div>}
+          {ui.verhaal && <p className={styles.verhaal}>{ui.verhaal}</p>}
           <Scorelijst sleutel={sleutel} uitslag={ui.uitslag} />
           <p className={styles.klein}>Volgende keer gaat het een tikje sneller.</p>
         </Kaart>

@@ -246,6 +246,34 @@
   margin: 4px 0 8px;
 }
 
+/* Het verhaaltje van Jarvis: komt later binnen en schuift zacht in de eindkaart. */
+.verhaal {
+  font-size: 15px;
+  line-height: 1.45;
+  font-style: italic;
+  text-align: left;
+  white-space: pre-line;
+  margin: 6px 0 10px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--goud);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  animation: verhaalIn 0.6s ease-out both;
+}
+
+@keyframes verhaalIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .verhaal {
+    animation: none;
+  }
+}
+
 .klein {
   font-size: 13px;
   opacity: 0.7;

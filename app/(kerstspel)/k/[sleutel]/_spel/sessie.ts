@@ -39,11 +39,15 @@ export interface UiStaat {
   toast: { tekst: string; nr: number } | null;
   /** De uitleg onderaan, de eerste seconden van een etappe. */
   tip: boolean;
+  /** Het verhaaltje van Jarvis op de eindkaart; komt later binnen, of nooit. */
+  verhaal: string | null;
 }
 
 const MAX_DT_S = 0.05;
 const OEI_PAUZE_MS = 500;
 const TIP_S = 3;
+/** Even wachten met het verhaaltje, zodat de melding "einde" er zeker eerst is. */
+const VERHAAL_WACHT_MS = 600;
 
 export class Sessie {
   private spel: Spel;
@@ -58,6 +62,8 @@ export class Sessie {
   private oeiWacht: ReturnType<typeof setTimeout> | undefined;
   private balk: HTMLElement | null = null;
   private spelId = "";
+  private bonken = 0;
+  private verhaalWacht: ReturnType<typeof setTimeout> | undefined;
 
   constructor(
     private readonly tekenaar: Tekenaar,
@@ -67,6 +73,8 @@ export class Sessie {
     /** Voor de telling (melden.ts). Mag niets teruggeven en nooit wachten. */
     private readonly melder: (m: SpelMelding) => void = () => {},
     private readonly nieuweId: () => string = () => "",
+    /** Het eindverhaaltje van Jarvis (melden.ts). Het spel wacht er nooit op. */
+    private readonly verhaler: (spelId: string) => Promise<string | null> = async () => null,
   ) {
     this.spel = this.nieuw();
     this.ui = {
@@ -79,6 +87,7 @@ export class Sessie {
       uitslag: null,
       toast: null,
       tip: false,
+      verhaal: null,
     };
     this.tekenaar.bouwEtappe(this.spel, this.routes[this.spel.etappe]);
   }
@@ -112,6 +121,8 @@ export class Sessie {
   start = () => {
     this.spel = this.nieuw();
     this.spelId = this.nieuweId();
+    this.bonken = 0;
+    clearTimeout(this.verhaalWacht);
     this.meld("start");
     this.intro();
   };
@@ -153,16 +164,31 @@ export class Sessie {
   private intro() {
     this.tekenaar.bouwEtappe(this.spel, this.routes[this.spel.etappe]);
     const s = this.spel;
-    this.zet({ scherm: "intro", etappe: s.etappe, niveau: s.niveau, harten: s.harten, ballen: s.ballen, punten: s.punten, uitslag: null, tip: false });
+    this.zet({ scherm: "intro", etappe: s.etappe, niveau: s.niveau, harten: s.harten, ballen: s.ballen, punten: s.punten, uitslag: null, tip: false, verhaal: null });
   }
 
   private meld(soort: SpelMelding["soort"], punten?: number) {
     const s = this.spel;
+    const einde = soort === "einde" ? { punten, tellers: { ballen: s.ballen, goud: s.goud, harten: s.harten, bonken: this.bonken } } : {};
     try {
-      this.melder({ spel: this.spelId, soort, gehaald: s.etappe, niveau: s.niveau, ...(punten === undefined ? {} : { punten }) });
+      this.melder({ spel: this.spelId, soort, gehaald: s.etappe, niveau: s.niveau, ...einde });
     } catch {
       // De telling mag het spel nooit storen.
     }
+  }
+
+  /** Vraagt het verhaaltje en zet het op de eindkaart, als die er dan nog staat voor dit potje. */
+  private vraagVerhaal() {
+    const id = this.spelId;
+    if (!id) return;
+    clearTimeout(this.verhaalWacht);
+    this.verhaalWacht = setTimeout(() => {
+      this.verhaler(id)
+        .then((verhaal) => {
+          if (verhaal && this.ui.scherm === "einde" && this.spelId === id) this.zet({ verhaal });
+        })
+        .catch(() => {});
+    }, VERHAAL_WACHT_MS);
   }
 
   private toast(tekst: string) {
@@ -190,6 +216,7 @@ export class Sessie {
     cancelAnimationFrame(this.frame);
     clearTimeout(this.toastWis);
     clearTimeout(this.oeiWacht);
+    clearTimeout(this.verhaalWacht);
   }
 
   private tik(dt: number, nu: number) {
@@ -198,7 +225,10 @@ export class Sessie {
       this.spel = stap(this.spel, this.acties, dt * 1000);
       this.acties = [];
       for (const g of this.spel.gebeurtenissen) {
-        if (g.soort === "bonk") this.toast("Bonk! 💥");
+        if (g.soort === "bonk") {
+          this.bonken += 1;
+          this.toast("Bonk! 💥");
+        }
         else if (g.soort === "opzij") this.toast("💪 opzij!");
         else if (g.soort === "goud") this.toast("✨ gouden bal!");
         else if (g.soort === "hart") this.toast("❤️ +1");
@@ -223,7 +253,8 @@ export class Sessie {
       const { punten, ballen, goud, niveau } = this.spel;
       const record = this.geheugen.uitgespeeld(punten);
       this.meld("einde", punten);
-      this.zet({ scherm: "einde", punten, uitslag: { punten, ballen, goud, niveau, record } });
+      this.zet({ scherm: "einde", punten, uitslag: { punten, ballen, goud, niveau, record }, verhaal: null });
+      this.vraagVerhaal();
     }
   }
 }
