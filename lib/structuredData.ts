@@ -1,10 +1,12 @@
 import { rondleiding } from "@/components/home/rondleidingCopy";
 import { LOG_INDEX, LOG_POSTS, type LogPost } from "@/content/logPosts";
 import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
+import { SITEFILM, SITEFILM_REGELS } from "@/content/sitefilm";
 import { placeholderContent } from "@/content/placeholderContent";
 import { schemaRole, siteDescriptionFor } from "@/content/role";
 import { logDatums } from "@/lib/logDatums";
 import { ogImagePath } from "@/lib/ogImagePath";
+import { sitefilmBronnen } from "@/lib/sitefilm";
 import {
   PUBLIC_ROUTES,
   SITE_NAME,
@@ -221,6 +223,22 @@ export interface WebSiteNode {
   publisher: NodeRef;
 }
 
+// De sitefilm op de home (sitefilmSchema).
+export interface VideoObjectNode {
+  "@type": "VideoObject";
+  "@id": string;
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  uploadDate: string;
+  duration: string;
+  contentUrl: string;
+  inLanguage: string;
+  transcript: string;
+  creator: NodeRef;
+  about: NodeRef;
+}
+
 // Korte verwijzingen, zodat een pagina naar een entiteit kan wijzen zonder de
 // volledige node te herhalen. Elke @id waar een pagina naar verwijst, staat zo
 // ook in haar eigen graaf (lib/structuredData.test.ts bewaakt dat).
@@ -315,6 +333,7 @@ export type StructuredDataNode =
   | CreativeWorkNode
   | WebSiteNode
   | WebSiteRefNode
+  | VideoObjectNode
   | NodeRef;
 
 // ---------------------------------------------------------------------------
@@ -576,12 +595,38 @@ export function websiteSchema(): WebSiteNode {
 // De route-componenten geven enkel hun taal door.
 // ---------------------------------------------------------------------------
 
+export const SITEFILM_ID = `${SITE_URL}/#sitefilm`;
+
+// De sitefilm op de home (content/sitefilm.ts), enkel als hij online staat
+// (NEXT_PUBLIC_SITEFILM_URL, lib/sitefilm.ts). Eén entiteit voor beide
+// taalversies: de film is Engels gesproken.
+export function sitefilmSchema(bronnen = sitefilmBronnen()): VideoObjectNode | null {
+  if (!bronnen) return null;
+  return {
+    "@type": "VideoObject",
+    "@id": SITEFILM_ID,
+    name: `${SITEFILM.naam} · ${PERSON_NAME}`,
+    description: SITEFILM.voorMachines,
+    thumbnailUrl: absoluteUrl(SITEFILM.poster),
+    uploadDate: SITEFILM.uploadDatum,
+    duration: `PT${SITEFILM.duur}S`,
+    contentUrl: bronnen.groot,
+    inLanguage: "en",
+    transcript: SITEFILM_REGELS.map((regel) => regel.en).join(" "),
+    creator: nodeRef(PERSON_ID),
+    // de film gaat over Klaas: zo hangt hij aan de Person, niet los in de graaf
+    about: nodeRef(PERSON_ID),
+  };
+}
+
 export function homeGraph(language: Language): readonly StructuredDataNode[] {
+  const film = sitefilmSchema();
   return [
     websiteSchema(),
     // Bevat de volledige Person als mainEntity.
     profilePageSchema(language),
     lowiSchema(),
+    ...(film ? [film] : []),
   ];
 }
 

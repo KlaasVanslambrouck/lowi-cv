@@ -25,6 +25,7 @@ import KopieerAdres from "./KopieerAdres";
 import LogLinks from "./LogLinks";
 import Loopbaan from "./Loopbaan";
 import Portret from "./Portret";
+import Sitefilm from "./Sitefilm";
 import styles from "./DorpScene.module.css";
 
 // De homepage als rondleiding door het papieren dorp (bouwronde "de
@@ -134,6 +135,8 @@ const Kaarten = memo(function Kaarten({ content }: DorpSceneProps) {
                 <span>{t(copy.bekijkCv)}</span>
               </a>
             </div>
+            {/* de film: klein en ondergeschikt aan de mail-knop; enkel als hij online staat */}
+            <Sitefilm mailHref={mailto(contact.email, t(copy.mailOnderwerpFilm))} mailLabel={t(copy.mailMe)} />
             {/* enkel op papier: de contactregel van een CV, onder de naam */}
             <p className={styles.enkelPrint}>
               {contact.email}

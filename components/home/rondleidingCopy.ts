@@ -27,6 +27,7 @@ export const rondleiding = {
   // venster begint en Klaas ziet waar de vraag vandaan komt
   mailOnderwerpHero: { nl: "Kennismaking via je website", en: "Introduction via your website" },
   mailOnderwerpContact: { nl: "Vraag via je website", en: "Question via your website" },
+  mailOnderwerpFilm: { nl: "Na je film", en: "After your film" },
 
   // stop 2: de studio
   aanbodEyebrow: { nl: "Wat ik doe", en: "What I do" },

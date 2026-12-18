@@ -59,6 +59,8 @@ const INTERACTION_IDS = [
   "kerst_case_cta",
   "lowi_cel_cta_oudenaarde",
   "oudenaarde_cta_home",
+  "sitefilm_open",
+  "sitefilm_einde",
 ] as const;
 
 export type EventType = (typeof EVENT_TYPES)[number];
@@ -75,7 +77,9 @@ export type CtaInteractionId =
   | "lowi_cta_duo"
   | "kerst_case_cta"
   | "lowi_cel_cta_oudenaarde"
-  | "oudenaarde_cta_home";
+  | "oudenaarde_cta_home"
+  | "sitefilm_open"
+  | "sitefilm_einde";
 type SectionEventData = {
   sectionId: string;
 };
@@ -283,7 +287,9 @@ function validateInteractionEventData(
     case "lowi_cta_duo":
     case "kerst_case_cta":
     case "lowi_cel_cta_oudenaarde":
-    case "oudenaarde_cta_home": {
+    case "oudenaarde_cta_home":
+    case "sitefilm_open":
+    case "sitefilm_einde": {
       return hasOnlyKeys(eventData, ["interactionId"])
         ? { interactionId }
         : null;

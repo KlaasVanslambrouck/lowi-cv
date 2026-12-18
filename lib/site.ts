@@ -277,6 +277,7 @@ export const ROUTE_SOURCES: Readonly<Record<string, readonly string[]>> = {
     "components/home/rondleidingCopy.ts",
     "content/placeholderContent.ts",
     "content/role.ts",
+    "content/sitefilm.ts",
     "lib/experience.ts",
   ],
   "/nidus": ["content/nidusCaseStudy.ts", "components/nidus/nidusRedesignCopy.ts"],

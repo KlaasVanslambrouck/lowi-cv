@@ -244,6 +244,18 @@ Een projectpagina van LOWI over de wandelbare 3D-wereld van Oudenaarde rond 1550
 - **Home (op vraag van Klaas):** op halte 4 ("Hoe ik werk", de serre van LOWI) staat een kleine papieren maquette van de ommuurde stad naast de cel (`Maquette()` in `components/home/dorp/Dorp.tsx`), en in het kaartje een blokje "Nu in het lab · Oudenaarde 1550" met een link (klik-ID `oudenaarde_cta_home`; de zin valt weg onder 760 px). Bewust niet op halte 3: dat is het bewijs voor klanten en zit al vol.
 - **Jarvis:** chunk `project-lowi-oudenaarde-1550`, bewust zonder de generieke projecttrefwoorden ("gebouwd", "systeem"): anders verdringt hij Nidus bij "welke systemen heeft hij gebouwd?" (`lib/ai/answers.test.ts`).
 
+## Ronde 7: de sitefilm (18/12, branch `feat/sitefilm`)
+
+De brandfilm uit `Personal_branding/10_export` (62 s, Engels gesproken, papier en wol) staat op de home.
+
+- **Plaats:** een knopje met een still in het eerste kaartje, onder "Mail me" en "Bekijk mijn CV". Het opent een speler in een `<dialog>`. Klanten zien meteen wie Klaas is; de film blijft ondergeschikt aan de mail-knop (afspeelbolletje in inkt, niet in het accent).
+- **Bewust geen hero-loop**, ook al levert de export er een (`sitefilm_hero_loop_*.mp4`). De scène is het dorp, een tweede bewegend beeld ernaast trekt de aandacht weg van de kernzin, en de site belooft "geen eindeloze animaties". Een loop kost op mobiel ook 2 tot 8 MB voor iets wat niemand vroeg. Niet alsnog toevoegen.
+- **Geen eigen halte** in de rondleiding: die volgt de volgorde waarin een klant beslist; een film ertussen breekt die.
+- De film start pas na een klik, met geluid. Escape, "Sluiten" en een klik naast de film sluiten; de pagina scrolt niet mee zolang hij open is. Ondertitels in het Engels en het Nederlands (`/sitefilm/<taal>.vtt`), en in de speler een uitgeschreven versie met wat er gezegd en getoond wordt (WCAG 1.2.3). Een foutmelding als de opslag faalt.
+- **Bestanden:** de mp4's staan niet in de repo maar in openbare opslag; `NEXT_PUBLIC_SITEFILM_URL` is de map. Zonder die waarde verschijnt de film nergens (geen knop, geen VideoObject, niets in de Markdown of llms.txt). Enkel de poster (31 KB) staat in `public/film/`. Een nieuwe versie: nieuwe bestanden uploaden en `SITEFILM_BESTANDEN` in `lib/sitefilm.ts` aanpassen.
+- **Bron van de tekst:** `content/sitefilm.ts`, met de tijden uit `Personal_branding/08_audio/_scripts/mix.py`.
+- Analytics: `sitefilm_open` en `sitefilm_einde`.
+
 ## Gewijzigde bestanden
 
 Nieuw:
