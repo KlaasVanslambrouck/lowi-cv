@@ -54,7 +54,7 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
   const id = lowiCelSectieId(hoofdstuk.id);
   const isDeling = hoofdstuk.id === "groei";
 
-  return <section ref={sectieRef} id={id} data-section-id={id} data-phase={HOOFDSTUK_FASE[hoofdstuk.id]} aria-labelledby={`${id}-titel`}
+  return <section ref={sectieRef} id={id} data-section-id={id} data-phase={HOOFDSTUK_FASE[hoofdstuk.id]} aria-labelledby={`${id}-titel`} tabIndex={-1}
     className={isDeling ? `${styles.hoofdstuk} ${styles.hoofdstukDeling}` : styles.hoofdstuk}>
     <SketchScope state={sketchState}>
       {/* papieren kaartje boven de cel (feat/diorama-paginas) */}
@@ -65,13 +65,12 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
         <HighlightPhrase text={t(hoofdstuk.kernzin)} phrase={t(kernzinMarkering[hoofdstuk.id])} delay={2} />
       </p>
       <div className={styles.twee}>
-        <svg className={styles.tweeLink} viewBox="0 0 60 30" aria-hidden="true" focusable="false"><path d="M4 20 C 18 4, 40 4, 54 18" /></svg>
         <div>
-          <h3 className={`${styles.tweeKop} ${styles.tweeKopCel}`}>{t({ nl: 'In de cel', en: 'In the cell' })}</h3>
+          <h3 className={`${styles.tweeKop} ${styles.tweeKopCel}`}>{t(lowiPaginaTekst.inDeCel)}</h3>
           <p className={styles.tweeTekst}>{t(hoofdstuk.biologie)}</p>
         </div>
         <div>
-          <h3 className={`${styles.tweeKop} ${styles.tweeKopLowi}`}>{t({ nl: 'Binnen LOWI', en: 'Within LOWI' })}</h3>
+          <h3 className={`${styles.tweeKop} ${styles.tweeKopLowi}`}>{t(lowiPaginaTekst.binnenLowi)}</h3>
           <p className={styles.tweeTekst}>{t(hoofdstuk.lowi)}</p>
         </div>
       </div>
@@ -82,25 +81,35 @@ const HoofdstukSectie = memo(function HoofdstukSectie({ hoofdstuk, index, deelFa
           <Link className={styles.tekstLink} href={localizedPath('/nidus#nidus-architectuur', language)}>{t({ nl: 'Bekijk de architectuur', en: 'Explore the architecture' })} <span aria-hidden="true">↗</span></Link>
         </div>
       </details>}
-      {isDeling && <>
-        {/* Drie deelstanden: data-phase zonder data-section-id (useScrollVoortgang). */}
-        <ol className={styles.deelstappen}>
-          {delingStappen.map((stap, stapIndex) => {
-            const fase = DEELSTAP_FASEN[stapIndex];
-            return <li key={stap.nl} data-phase={fase} className={styles.deelstap}>
-              <span className={deelFase === fase ? `${styles.deelstapLetter} ${styles.deelstapActief}` : styles.deelstapLetter} aria-hidden="true">{'abc'[stapIndex]}</span>
-              <span className={styles.deelstapTekst}>{t(stap)}</span>
-            </li>;
-          })}
-        </ol>
-        <p className={styles.deelstappenNoot}>{t(lowiPaginaTekst.deelstappenNoot)}</p>
-      </>}
       </div>
+      {isDeling && <>
+        {/* De drie deelstanden als compacte lijst die onder de hoofdstukbalk
+            blijft plakken terwijl de cel deelt; de actieve stap is gemarkeerd. */}
+        <div className={`${styles.kaartje} ${styles.deelKaart}`}>
+          <ol className={styles.deelstappen}>
+            {delingStappen.map((stap, stapIndex) => {
+              const actief = deelFase === DEELSTAP_FASEN[stapIndex];
+              return <li key={stap.nl} aria-current={actief ? 'step' : undefined} className={actief ? `${styles.deelstap} ${styles.deelstapActief}` : styles.deelstap}>
+                <span className={styles.deelstapLetter} aria-hidden="true">{'abc'[stapIndex]}</span>
+                <span className={styles.deelstapTekst}>{t(stap)}</span>
+              </li>;
+            })}
+          </ol>
+          <p className={styles.deelstappenNoot}>{t(lowiPaginaTekst.deelstappenNoot)}</p>
+        </div>
+        {/* Scrollafstand per deelstand, buiten het kaartje: data-phase zonder
+            data-section-id (useScrollVoortgang). */}
+        <div className={styles.deelRuimte} aria-hidden="true">
+          {DEELSTAP_FASEN.map((fase) => <div key={fase} data-phase={fase} className={styles.deelHalte} />)}
+        </div>
+      </>}
     </SketchScope>
   </section>;
 });
 
-function Projecten({ projects }: { projects: Project[] }) {
+// memo: een nieuwe stand van de cel hoeft de projecten (met hun eigen kleine
+// cel) niet opnieuw te renderen
+const Projecten = memo(function Projecten({ projects }: { projects: Project[] }) {
   const { t } = useLanguage();
   const ref = useRef<HTMLElement>(null);
   const sketchState = useSketchReveal(ref);
@@ -108,7 +117,7 @@ function Projecten({ projects }: { projects: Project[] }) {
   return <section ref={ref} id="lowi-projecten" className={styles.projecten} aria-labelledby="lowi-slot-titel" tabIndex={-1}>
     <SketchScope state={sketchState}>
       <div className={styles.projectenKop}>
-        <p className={styles.eyebrow}>{t({ nl: 'Één lab. Verschillende richtingen.', en: 'One lab. Different directions.' })}</p>
+        <p className={styles.eyebrow}>{t(lowiPaginaTekst.projectenEyebrow)}</p>
         <h2 id="lowi-slot-titel" className={styles.projectenTitel}>{t(lowiCelSlot.titel)}</h2>
         <p className={styles.projectenTekst}>{t(lowiCelSlot.tekst)}</p>
         <div className={styles.kleineCel}>
@@ -147,7 +156,7 @@ function Projecten({ projects }: { projects: Project[] }) {
       </div>
     </SketchScope>
   </section>;
-}
+});
 
 function MeerWerk() {
   const { language, t } = useLanguage();
@@ -157,6 +166,51 @@ function MeerWerk() {
     <Link className={styles.tekstLink} href={localizedPath('/#contact', language)}>{t({ nl: 'Contact opnemen', en: 'Get in touch' })} <span aria-hidden="true">→</span></Link>
   </div>;
 }
+
+// De links naar de zeven hoofdstukken: als nummerknoppen (mobiele opstelling)
+// of als balk met de naam erbij. memo: ze renderen enkel opnieuw wanneer het
+// actieve hoofdstuk wisselt, niet bij elke stand van de cel.
+const HoofdstukLinks = memo(function HoofdstukLinks({ kort = false, actief }: { kort?: boolean; actief: number }) {
+  const { t } = useLanguage();
+  return <>{lowiCelHoofdstukken.map((hoofdstuk, index) => {
+    const nummer = String(index + 1).padStart(2, '0');
+    return <a key={hoofdstuk.id} href={`#${lowiCelSectieId(hoofdstuk.id)}`}
+      aria-current={index === actief ? 'step' : undefined}
+      aria-label={kort ? `${nummer} · ${t(hoofdstuk.titel)}` : undefined}
+      data-start={!kort && index === 0 && actief < 0 ? '' : undefined}>
+      {kort ? nummer : <><b>{nummer}</b><span className={styles.balkNaam}>{t(hoofdstukKort[hoofdstuk.id])}</span></>}
+    </a>;
+  })}</>;
+});
+
+// Het introkaartje hangt niet af van de stand van de cel (memo).
+const Intro = memo(function Intro() {
+  const { t } = useLanguage();
+  const introRef = useRef<HTMLElement>(null);
+  const introState = useSketchReveal(introRef);
+  return (
+    <header ref={introRef} className={styles.intro} data-phase="overzicht">
+      <SketchScope state={introState}>
+        {/* zelfde papieren kaartje als op home en Nidus (feat/diorama-paginas) */}
+        <div className={`${styles.kaartje} ${styles.introKaartje}`}>
+          <p className={styles.eyebrow}>{t({ nl: 'Een persoonlijk lab van Klaas Vanslambrouck', en: 'A personal lab by Klaas Vanslambrouck' })}</p>
+          <h1 className={styles.titel}>{t(lowiCelIntro.titel)}</h1>
+          <p className={styles.ondertitel}>{t(lowiCelIntro.ondertitel)}</p>
+          <p className={styles.lead}>
+            {t({ nl: 'Ik ', en: 'I ' })}
+            <Underline delay={2}>{t({ nl: 'onderzoek', en: 'explore' })}</Underline>
+            {t({ nl: ' hoe dingen werken. En bouw om te ontdekken wat ermee kan.', en: ' how things work. And build to find out what they can do.' })}
+          </p>
+          <p className={styles.introTekst}>{t({ nl: 'AI, biologie, systemen en verhalen komen hier samen.', en: 'AI, biology, systems and stories meet here.' })}</p>
+          <div className={styles.introLinks}>
+            <a className={styles.tekstLink} href="#lowi-cel-grens">{t(lowiCelIntro.scrollHint)} <span aria-hidden="true">↓</span></a>
+            <a className={styles.tekstLink} href="#lowi-projecten">{t({ nl: 'Direct naar de projecten', en: 'Skip to the projects' })}</a>
+          </div>
+        </div>
+      </SketchScope>
+    </header>
+  );
+});
 
 // LOWI-pagina (docs/redesign/artboards/Lowi.dc.html): tekst links, één sticky
 // SVG-cel rechts die per hoofdstuk van stand wisselt. Zonder JS staat de cel
@@ -168,52 +222,26 @@ export default function LowiCelPagina({ projects }: { projects: Project[] }): Re
   const fase: CelFase = isCelFase(actieveFase) ? actieveFase : "overzicht";
   const deelFase = fase.startsWith("deling") ? fase : null;
   const [sceneFailed, setSceneFailed] = useState(false);
-  const introRef = useRef<HTMLElement>(null);
-  const introState = useSketchReveal(introRef);
-
-  const hoofdstukLinks = (kort: boolean) => lowiCelHoofdstukken.map((hoofdstuk, index) => {
-    const nummer = String(index + 1).padStart(2, '0');
-    return <a key={hoofdstuk.id} href={`#${lowiCelSectieId(hoofdstuk.id)}`}
-      aria-current={index === actiefHoofdstukIndex ? 'step' : undefined}
-      aria-label={kort ? `${nummer} · ${t(hoofdstuk.titel)}` : undefined}>
-      {kort ? nummer : <><b>{nummer}</b><span className={styles.balkNaam}>{t(hoofdstukKort[hoofdstuk.id])}</span></>}
-    </a>;
-  });
 
   return <div className={styles.pagina}>
     <div ref={containerRef} className={styles.celgrid}>
       <div className={styles.celKolom}>
+        {/* Nummerknoppen van de mobiele opstelling: een eigen laag naast de
+            cel, zodat ze bij toetsenbordfocus boven de kaartjes komen. */}
+        <nav className={styles.hoofdstukKnoppen} aria-label={t(HOOFDSTUK_NAV)}><HoofdstukLinks kort actief={actiefHoofdstukIndex} /></nav>
         <div className={styles.celPlek}>
           {!sceneFailed && <SceneBoundary onFailure={() => setSceneFailed(true)}>
             <PapierCel fase={fase} bijschrift={ANNOTATIE} className={styles.cel} scrollContainer={containerRef} />
           </SceneBoundary>}
-          <nav className={styles.hoofdstukKnoppen} aria-label={t(HOOFDSTUK_NAV)}>{hoofdstukLinks(true)}</nav>
         </div>
       </div>
 
       <div className={styles.tekstKolom}>
-        <header ref={introRef} className={styles.intro} data-phase="overzicht">
-          <SketchScope state={introState}>
-            {/* zelfde papieren kaartje als op home en Nidus (feat/diorama-paginas) */}
-            <div className={`${styles.kaartje} ${styles.introKaartje}`}>
-              <p className={styles.eyebrow}>{t({ nl: 'Een persoonlijk lab van Klaas Vanslambrouck', en: 'A personal lab by Klaas Vanslambrouck' })}</p>
-              <h1 className={styles.titel}>{t(lowiCelIntro.titel)}</h1>
-              <p className={styles.ondertitel}>{t(lowiCelIntro.ondertitel)}</p>
-              <p className={styles.lead}>
-                {t({ nl: 'Ik ', en: 'I ' })}
-                <Underline delay={2}>{t({ nl: 'onderzoek', en: 'explore' })}</Underline>
-                {t({ nl: ' hoe dingen werken. En bouw om te ontdekken wat ermee kan.', en: ' how things work. And build to find out what they can do.' })}
-              </p>
-              <p className={styles.introTekst}>{t({ nl: 'AI, biologie, systemen en verhalen komen hier samen.', en: 'AI, biology, systems and stories meet here.' })}</p>
-              <div className={styles.introLinks}>
-                <a className={styles.tekstLink} href="#lowi-cel-grens">{t(lowiCelIntro.scrollHint)} <span aria-hidden="true">↓</span></a>
-                <a className={styles.tekstLink} href="#lowi-projecten">{t({ nl: 'Direct naar de projecten', en: 'Skip to the projects' })}</a>
-              </div>
-            </div>
-          </SketchScope>
-        </header>
+        <Intro />
 
-        <nav className={styles.hoofdstukBalk} aria-label={t(HOOFDSTUK_NAV)}>{hoofdstukLinks(false)}</nav>
+        <nav className={styles.hoofdstukBalk} aria-label={t(HOOFDSTUK_NAV)}>
+          <div className={styles.balkLijst}><HoofdstukLinks actief={actiefHoofdstukIndex} /></div>
+        </nav>
 
         {lowiCelHoofdstukken.map((hoofdstuk, index) => <HoofdstukMetTracking key={hoofdstuk.id} hoofdstuk={hoofdstuk} index={index}
           deelFase={hoofdstuk.id === "groei" ? deelFase : null} />)}

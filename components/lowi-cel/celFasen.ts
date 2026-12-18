@@ -208,7 +208,9 @@ export const LABEL_ANKERS: Record<CelFase, readonly LabelAnker[]> = {
     { id: "tves", x: 607, y: 221, kant: "l", primair: false },
   ],
   deling1: [{ id: "d1", x: 404, y: 336, kant: "r", primair: true }],
-  deling2: [{ id: "d2", x: 290, y: 385, kant: "l", primair: true }],
+  // het vlaggetje wijst naar rechts, over de spoel: links zou het onder de
+  // papierovergang naast de tekstkolom schuiven
+  deling2: [{ id: "d2", x: 290, y: 385, kant: "r", primair: true }],
   deling3: [
     { id: "d3", x: 555, y: 336, kant: "r", primair: true },
     { id: "furrow", x: 400, y: 320, kant: "l", primair: false },

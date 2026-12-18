@@ -1,6 +1,5 @@
 /* De echte foto (Portret.tsx), half over de bovenrand van het eerste
    kaartje, als een vastgeprikt papieren medaillon. */
-
 .portret {
   --maat: 188px;
   flex: none;
@@ -16,10 +15,33 @@
   filter: drop-shadow(0 5px 10px rgb(0 0 0 / 0.35));
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
   .portret {
     --maat: 128px;
     /* het kaartje heeft hier 22px padding-top */
     margin: calc(-22px - var(--maat) * 0.5) 0 -4px -4px;
+  }
+}
+
+/* Lage schermen (telefoon in landscape): de foto klein in de rechterbovenhoek
+   van het kaartje in plaats van half erboven, anders snijdt de header ze af
+   en valt de knop onder de vouw. Het kaartje is hier position: relative. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .portret {
+    --maat: 64px;
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    margin: 0;
+  }
+}
+
+/* Op papier: klein naast de naam, zonder de negatieve marges van het scherm */
+@media print {
+  .portret {
+    --maat: 22mm;
+    float: right;
+    margin: 0 0 0 6mm;
+    filter: none;
   }
 }

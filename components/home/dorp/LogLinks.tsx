@@ -8,11 +8,12 @@ import { localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
 import styles from "./DorpScene.module.css";
 
-// De log-posts onder Nidus op de halte "werk": een titel en één zin, rustig,
-// zonder knoppen. De kerstcase staat er al als eigen blok (DorpScene), dus
+// De log-posts onder Nidus op de halte "werk": enkel de titels, rustig en
+// zonder knoppen, zodat het kaartje op één scherm past. De zin per post staat
+// op de overzichtspagina /log, waar "Alle posts" naartoe gaat. De kerstcase staat er al als eigen blok (DorpScene), dus
 // niet nog eens in dit lijstje. Bovenaan de gesloten posts (content/gesloten):
 // enkel de publieke titel en zin, met nofollow; bots krijgen er een 404.
-export default function LogLinks({ kop }: { kop: Bilingual }) {
+export default function LogLinks({ kop, alle }: { kop: Bilingual; alle: Bilingual }) {
   const { language, t } = useLanguage();
 
   return (
@@ -24,7 +25,6 @@ export default function LogLinks({ kop }: { kop: Bilingual }) {
             <Link className={styles.logLink} href={localizedPath(post.basePath, language)} rel="nofollow" prefetch={false}>
               {t(post.titel)}
             </Link>
-            <p className={styles.logZin}>{t(post.samenvatting)}</p>
           </li>
         ))}
         {LOG_LIJST.filter((post) => post.slug !== "een-kerst-in-wol").map((post) => (
@@ -32,10 +32,15 @@ export default function LogLinks({ kop }: { kop: Bilingual }) {
             <Link className={styles.logLink} href={localizedPath(post.href, language)}>
               {t(post.titel)}
             </Link>
-            <p className={styles.logZin}>{t(post.samenvatting)}</p>
           </li>
         ))}
       </ul>
+      <Link className={styles.tekstLink} href={localizedPath("/log", language)}>
+        <span>{t(alle)}</span>
+        <span className={styles.pijl} aria-hidden="true">
+          →
+        </span>
+      </Link>
     </div>
   );
 }

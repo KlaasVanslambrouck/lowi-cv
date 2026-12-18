@@ -15,15 +15,15 @@ export default function NidusDashboardDetail({
 
   return (
     <div className={styles.dashboardDetail}>
-      <header className={styles.dashboardHeader}>
+      <div className={styles.dashboardHeader}>
         <p className={styles.dashboardDate}>{t(detail.greetingDate)}</p>
         <p className={styles.dashboardGreeting}>
           {language === "nl" ? "Goedemiddag" : "Good afternoon"},{" "}
           <span>{detail.greetingName}.</span>
         </p>
-      </header>
+      </div>
 
-      <article className={styles.aiInsightCard}>
+      <div className={styles.aiInsightCard}>
         <div className={styles.aiInsightHeading}>
           <span className={styles.aiInsightIcon} aria-hidden="true">
             ✦
@@ -31,9 +31,9 @@ export default function NidusDashboardDetail({
           <p className={styles.detailEyebrow}>{t(detail.aiInsightLabel)}</p>
         </div>
         <p className={styles.aiInsightText}>{t(detail.aiInsight)}</p>
-      </article>
+      </div>
 
-      <article className={styles.weekReportCard}>
+      <div className={styles.weekReportCard}>
         <p className={styles.detailEyebrow}>{t(detail.weekrapportLabel)}</p>
         <div className={styles.weekReportRows}>
           {detail.weekrapport.map((line) => (
@@ -57,10 +57,10 @@ export default function NidusDashboardDetail({
             </div>
           ))}
         </div>
-      </article>
+      </div>
 
       <div className={styles.dashboardMiniGrid}>
-        <article className={styles.weatherCard}>
+        <div className={styles.weatherCard}>
           <div className={styles.weatherPrimary}>
             <p className={styles.weatherTemp}>{detail.weather.temp}</p>
             <div>
@@ -73,9 +73,9 @@ export default function NidusDashboardDetail({
           <p className={styles.weatherTomorrow}>
             {t(detail.weather.tomorrow)}
           </p>
-        </article>
+        </div>
 
-        <article className={styles.agendaCard}>
+        <div className={styles.agendaCard}>
           <p className={styles.detailEyebrow}>{t(detail.agendaLabel)}</p>
           <ol className={styles.agendaList}>
             {detail.agenda.map((item) => (
@@ -85,10 +85,10 @@ export default function NidusDashboardDetail({
               </li>
             ))}
           </ol>
-        </article>
+        </div>
       </div>
 
-      <article className={styles.healthCard}>
+      <div className={styles.healthCard}>
         <div className={styles.healthSummary}>
           <p className={styles.healthScore}>{detail.health.score}</p>
           <p className={styles.healthScoreLabel}>
@@ -123,15 +123,15 @@ export default function NidusDashboardDetail({
             );
           })}
         </div>
-      </article>
+      </div>
 
-      <article className={styles.energyLiveCard}>
+      <div className={styles.energyLiveCard}>
         <p className={styles.energyWatts}>{detail.energyLive.watts}</p>
         <p className={styles.liveBadge}>
           <span className={styles.liveDot} aria-hidden="true" />
           {t(detail.energyLive.badge)}
         </p>
-      </article>
+      </div>
     </div>
   );
 }

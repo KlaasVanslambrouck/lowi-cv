@@ -73,7 +73,7 @@
 
 .rig {
   position: absolute;
-  left: 50%;
+  left: var(--rig-links, 50%);
   top: var(--rig-top, 52%);
   width: 0;
   height: 0;
@@ -85,6 +85,22 @@
 @keyframes binnen {
   from {
     transform: scale3d(0.86, 0.86, 0.86) rotateX(-14deg) rotateY(-22deg) translate3d(0, calc(24 * var(--u)), 0);
+  }
+}
+
+/* 761 tot 1100 px in landscape: de kaartjes nemen bijna de helft van het
+   scherm, dus het brandpunt schuift naar rechts tot het vrij staat */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: landscape) {
+  .rig {
+    --rig-links: 60%;
+  }
+}
+
+/* Tablet in portret (mobiele opstelling): de strook boven het kaartje is
+   hier laag, dus het brandpunt staat hoger dan op een telefoon */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .rig {
+    top: 15%;
   }
 }
 

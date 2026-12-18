@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { celLabels, kernzinMarkering } from "@/content/lowiCelTekst";
 import { lowiCelHoofdstukken } from "@/content/lowiCellContent";
-import CelTekening from "./CelTekening";
+import PapierCel from "./PapierCel";
 import {
   CEL_FASEN,
   HOOFDSTUK_FASE,
@@ -77,16 +77,26 @@ describe("kernzinmarkering", () => {
   });
 });
 
-describe("CelTekening zonder JS", () => {
+describe("PapierCel zonder JS", () => {
   it("rendert server-side de volledige cel in het overzicht, met bijschrift", () => {
     const markup = renderToStaticMarkup(
-      <CelTekening fase="overzicht" bijschrift={{ nl: "Artistieke visualisatie · niet op schaal", en: "x" }} />,
+      <PapierCel fase="overzicht" bijschrift={{ nl: "Artistieke visualisatie · niet op schaal", en: "x" }} />,
     );
     expect(markup).toContain('role="img"');
     expect(markup).toContain('data-fase="overzicht"');
-    expect(markup).toContain("Artistieke visualisatie · niet op schaal");
-    expect(markup).toContain("de hele cel");
-    // vijf mitochondriën, kern en membraan zitten in de tekening
-    expect(markup.match(/<g class="[^"]*mito[^"]*" style="transform/g)).toHaveLength(5);
+    // het bijschrift staat onder de cel en in de naam van de afbeelding
+    expect(markup).toContain("<p");
+    expect(markup).toContain('aria-label="Artistieke visualisatie · niet op schaal: de hele cel"');
+    // vijf mitochondriën op het vel, elk met zijn papierdikte en zijn schaduw
+    expect(markup.match(/<g class="[^"]*mitoPlaats[^"]*" style="transform/g)).toHaveLength(5);
+    // zonder JS ligt de cel plat: geen kanteling en geen labels
+    expect(markup).toContain("rotateX(0deg) rotateZ(0deg)");
+    expect(markup).not.toContain("Mitochondrion");
+  });
+
+  it("de papierdikte is een tweede pad in de tekening, geen filter", () => {
+    const markup = renderToStaticMarkup(<PapierCel fase="kern" bijschrift={{ nl: "x", en: "x" }} stil />);
+    expect(markup).toMatch(/<g class="[^"]*dikte[^"]*" transform="translate\(0 1\.6\)"/);
+    expect(markup).not.toContain("drop-shadow");
   });
 });

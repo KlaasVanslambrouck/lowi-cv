@@ -5,6 +5,13 @@ import type { Bilingual } from "@/types/content";
 // van Klaas. Het aanbod komt uit llms.txt (lib/llmsTxt.ts), dus geen nieuwe
 // claims.
 
+/** Een punt uit het aanbod, optioneel met een link naar bewijs op de site. */
+export interface AanbodPunt {
+  kop: Bilingual;
+  tekst: Bilingual;
+  bewijs?: { naar: "nidus" | "proces"; label: Bilingual };
+}
+
 export const rondleiding = {
   // stop 1: overzicht
   fotoVan: { nl: "Foto van", en: "Photo of" },
@@ -16,6 +23,10 @@ export const rondleiding = {
   handtekening: { nl: "Eerst begrijpen. Dan bouwen.", en: "Understand first. Then build." },
   mailMe: { nl: "Mail me", en: "Email me" },
   bekijkCv: { nl: "Bekijk mijn CV", en: "See my CV" },
+  // onderwerp van de mail per plek, zodat de bezoeker niet met een leeg
+  // venster begint en Klaas ziet waar de vraag vandaan komt
+  mailOnderwerpHero: { nl: "Kennismaking via je website", en: "Introduction via your website" },
+  mailOnderwerpContact: { nl: "Vraag via je website", en: "Question via your website" },
 
   // stop 2: de studio
   aanbodEyebrow: { nl: "Wat ik doe", en: "What I do" },
@@ -42,6 +53,8 @@ export const rondleiding = {
         nl: "Een proces opnieuw tekenen rond wat AI mogelijk maakt, in plaats van de oude stappen te automatiseren.",
         en: "Redrawing a process around what AI makes possible, instead of automating the old steps.",
       },
+      // bewijs op de site: de log-post over het commerciële proces
+      bewijs: { naar: "proces", label: { nl: "Voorbeeld: een proces in kaart", en: "Example: mapping a process" } },
     },
     {
       kop: { nl: "Snel een prototype", en: "A prototype, fast" },
@@ -49,6 +62,7 @@ export const rondleiding = {
         nl: "Een idee testen met iets dat werkt, voor je groot bouwt.",
         en: "Testing an idea with something that works, before you build big.",
       },
+      bewijs: { naar: "nidus", label: { nl: "Voorbeeld: Nidus", en: "Example: Nidus" } },
     },
     {
       kop: { nl: "En dat het gebruikt wordt", en: "And making sure it gets used" },
@@ -74,6 +88,7 @@ export const rondleiding = {
   },
   kerstLink: { nl: "Lees hoe het gemaakt is", en: "Read how it was made" },
   logKop: { nl: "Uit mijn log", en: "From my log" },
+  allePosts: { nl: "Alle posts", en: "All posts" },
 
   // stop 4: de serre (LOWI)
   werkwijzeEyebrow: { nl: "Hoe ik werk", en: "How I work" },
@@ -109,6 +124,8 @@ export const rondleiding = {
   volledigeCv: { nl: "Volledige CV", en: "Full CV" },
   volledigeCvSluiten: { nl: "Volledige CV verbergen", en: "Hide full CV" },
   cvPdf: { nl: "Download mijn CV (PDF)", en: "Download my CV (PDF)" },
+  // gevolgd door maand en jaar uit CV_LAST_MODIFIED (lib/site.ts)
+  cvBijgewerkt: { nl: "CV bijgewerkt in", en: "CV updated in" },
   ervaring: { nl: "Ervaring", en: "Experience" },
   opleiding: { nl: "Opleiding", en: "Education" },
   talen: { nl: "Talen", en: "Languages" },
@@ -124,8 +141,13 @@ export const rondleiding = {
     nl: "Grotere trajecten lopen via In The Pocket. Een eerste gesprek kan gerust rechtstreeks met mij.",
     en: "Larger projects run through In The Pocket. A first conversation can happen directly with me.",
   },
+  // reactietijd (beslissing Klaas 18/12): een belofte, dus enkel hier wijzigen
+  contactAntwoord: { nl: "Ik antwoord meestal binnen twee werkdagen.", en: "I usually reply within two working days." },
+  kopieerAdres: { nl: "Kopieer adres", en: "Copy address" },
+  gekopieerd: { nl: "Gekopieerd", en: "Copied" },
+  kopierenMislukt: { nl: "Kopiëren lukte niet. Het adres is geselecteerd.", en: "Copying failed. The address is selected." },
   contactTekst: {
     nl: "Een vraag over AI in je organisatie, of een idee om samen uit te werken? Stuur me gerust een mail.",
     en: "A question about AI in your organisation, or an idea to work out together? Feel free to send me an email.",
   },
-} as const satisfies Record<string, Bilingual | readonly { kop: Bilingual; tekst: Bilingual }[]>;
+} as const satisfies Record<string, Bilingual | readonly AanbodPunt[]>;

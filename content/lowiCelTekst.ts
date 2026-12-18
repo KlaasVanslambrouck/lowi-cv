@@ -53,6 +53,12 @@ export const celTekst = {
 // LOWI-pagina
 export const lowiPaginaTekst = {
   introNotitie: { nl: "één cel, zeven blikken", en: "one cell, seven views" },
+  // de twee deelkoppen op elk hoofdstukkaartje (ook gelezen door de
+  // Markdown-versie van de pagina)
+  inDeCel: { nl: "In de cel", en: "In the cell" },
+  binnenLowi: { nl: "Binnen LOWI", en: "Within LOWI" },
+  // eyebrow boven de projecten
+  projectenEyebrow: { nl: "Één lab. Verschillende richtingen.", en: "One lab. Different directions." },
   deelstappenNoot: {
     nl: "Vereenvoudigde overgang, geen biologisch exacte simulatie.",
     en: "Simplified transition, not a biologically exact simulation.",

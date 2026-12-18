@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { placeholderContent } from "@/content/placeholderContent";
+import { siteChrome } from "@/content/siteChrome";
 import { useLanguage } from "@/hooks/useLanguage";
-import { localizedPath } from "@/lib/site";
+import { SITE_URL, localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
 import styles from "@/styles/siteChrome.module.css";
 
@@ -17,7 +17,7 @@ interface SiteFooterProps {
 const copy = {
   toTop: { nl: "Naar boven", en: "Back to top" },
   cv: { nl: "CV (PDF)", en: "CV (PDF)" },
-  contact: { nl: "Contact", en: "Contact" },
+  jarvis: { nl: "Vraag Jarvis", en: "Ask Jarvis" },
 } satisfies Record<string, Bilingual>;
 
 const PAGES: { id: SitePage; href: string; label: Bilingual }[] = [
@@ -31,16 +31,17 @@ const PAGES: { id: SitePage; href: string; label: Bilingual }[] = [
 // AnalyticsObserver al.
 export default function SiteFooter({ current }: SiteFooterProps) {
   const { language, t } = useLanguage();
-  const contact = placeholderContent.contact;
 
   return (
     <footer className={styles.footer}>
       <div className={styles.footerContact}>
-        <span className={styles.footerName}>{placeholderContent.hero.name}</span>
-        <a className={styles.footerMail} href={`mailto:${contact.email}`}>
-          {contact.email}
+        <span className={styles.footerName}>{siteChrome.name}</span>
+        <a className={styles.footerMail} href={`mailto:${siteChrome.email}`}>
+          {siteChrome.email}
         </a>
-        <p className={styles.footerNoot}>{t(placeholderContent.uiLabels.analyticsTransparencyNote)}</p>
+        {/* enkel op papier: waar deze pagina vandaan komt */}
+        <span className={styles.footerPrintUrl}>{SITE_URL.replace(/^https?:\/\//, "")}</span>
+        <p className={styles.footerNoot}>{t(siteChrome.analyticsTransparencyNote)}</p>
       </div>
       <nav className={styles.footerNav} aria-label="Footer">
         {/* #top = de SiteHeader */}
@@ -52,16 +53,26 @@ export default function SiteFooter({ current }: SiteFooterProps) {
             {t(page.label)}
           </Link>
         ))}
-        {contact.cvPdfAvailable ? (
-          <a className={styles.footerLink} href={contact.cvPdfUrl} download>
+        {siteChrome.cvPdfAvailable ? (
+          <a className={styles.footerLink} href={siteChrome.cvPdfUrl} download>
             {t(copy.cv)}
           </a>
         ) : null}
-        {contact.linkedinUrl ? (
-          <a className={styles.footerLink} href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer">
+        {siteChrome.linkedinUrl ? (
+          <a className={styles.footerLink} href={siteChrome.linkedinUrl} target="_blank" rel="noopener noreferrer">
             LinkedIn
           </a>
         ) : null}
+        {/* Enkel zichtbaar waar JarvisAsk gemount is (html[data-jarvis]). */}
+        <button
+          type="button"
+          className={`${styles.footerLink} ${styles.jarvisIngang}`}
+          onClick={(event) =>
+            window.dispatchEvent(new CustomEvent("cv-jarvis-open", { detail: { terug: event.currentTarget } }))
+          }
+        >
+          {t(copy.jarvis)}
+        </button>
       </nav>
     </footer>
   );

@@ -1,17 +1,23 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   FormEvent,
+  KeyboardEvent,
+  MouseEvent,
   useCallback,
   useEffect,
   useId,
   useRef,
   useState,
 } from "react";
+import { siteChrome } from "@/content/siteChrome";
 import { useAnalyticsSession } from "@/hooks/useAnalyticsSession";
 import { useLanguage } from "@/hooks/useLanguage";
+import type { AntwoordFragment } from "@/lib/ai/lokaalAntwoord";
 import { trackEvent } from "@/lib/analytics/trackEvent";
+import { localizedPath } from "@/lib/site";
 import type { Bilingual } from "@/types/content";
 import styles from "./JarvisAsk.module.css";
 
@@ -24,10 +30,25 @@ interface JarvisSuccessResponse {
   suggestedQuestions: string[];
 }
 
-type RequestStatus = "idle" | "loading" | "success" | "error";
+// "onbereikbaar": geen API en ook geen antwoord uit de lokale kennisbank.
+type RequestStatus = "idle" | "loading" | "success" | "onbereikbaar";
 type JarvisQuestionSource = "suggested" | "typed";
 
+// Een antwoord van de API is tekst; de lokale terugval geeft fragmenten uit
+// de kennisbank, elk met de pagina waar het vandaan komt.
+type Antwoord = { soort: "tekst"; tekst: string } | { soort: "fragmenten"; fragmenten: AntwoordFragment[] };
+
 const JARVIS_ENDPOINT_PATH = "/api/portfolio/jarvis";
+
+// AFSPRAAK met SiteHeader en SiteFooter: dit window-event opent het paneel
+// (detail.terug = het element dat na het sluiten de focus terugkrijgt), en
+// html[data-jarvis] zegt dat er een JarvisAsk op de pagina staat.
+const OPEN_EVENT = "cv-jarvis-open";
+
+// Kleine schermen (alles waar de navigatie achter de menuknop zit): de
+// zwevende knop staat er enkel onderaan de pagina, zodat hij nooit over
+// tekst ligt. Ingangen onderweg: het menu en de footer.
+const KLEIN_SCHERM = "(max-width: 1023px), (max-height: 500px)";
 
 const copy = {
   openButton: {
@@ -59,32 +80,28 @@ const copy = {
     en: "Ask",
   },
   loading: {
-    nl: "Jarvis zoekt in de portfolio-context...",
-    en: "Jarvis is searching the portfolio context...",
+    nl: "Jarvis denkt na…",
+    en: "Jarvis is thinking…",
   },
-  missingSession: {
-    nl: "Ik kan geen tijdelijke sessie starten in deze browser. Probeer opnieuw in een normale browsersessie.",
-    en: "I cannot start a temporary session in this browser. Try again in a regular browser session.",
+  onbereikbaar: {
+    nl: "Jarvis is even niet bereikbaar. Je vraag mag ook rechtstreeks naar mij:",
+    en: "Jarvis is unavailable right now. You can also send your question straight to me:",
   },
-  missingConfig: {
-    nl: "Jarvis is nog niet gekoppeld aan de Nidus API.",
-    en: "Jarvis is not connected to the Nidus API yet.",
+  ofBekijk: {
+    nl: "Of bekijk",
+    en: "Or have a look at",
   },
-  rateLimit: {
-    nl: "Te veel vragen in korte tijd. Probeer later opnieuw.",
-    en: "Too many questions in a short time. Please try again later.",
-  },
-  genericError: {
-    nl: "Jarvis kon nu geen antwoord ophalen. Probeer straks opnieuw.",
-    en: "Jarvis could not fetch an answer right now. Please try again shortly.",
-  },
-  invalidResponse: {
-    nl: "Jarvis gaf een onverwacht antwoord terug. De koppeling moet nog even nagekeken worden.",
-    en: "Jarvis returned an unexpected response. The connection needs a quick check.",
+  mijnCv: {
+    nl: "mijn CV",
+    en: "my CV",
   },
   answerLabel: {
     nl: "Antwoord",
     en: "Answer",
+  },
+  leesVerder: {
+    nl: "Lees verder:",
+    en: "Read more:",
   },
   questionLabel: {
     nl: "Vraag",
@@ -95,12 +112,12 @@ const copy = {
     en: "Follow up",
   },
   contactPrompt: {
-    nl: "Vragen over een rol?",
-    en: "Questions about a role?",
+    nl: "Liever rechtstreeks?",
+    en: "Rather talk directly?",
   },
   contactLink: {
-    nl: "Contact",
-    en: "Contact",
+    nl: "Mail me",
+    en: "Email me",
   },
   close: {
     nl: "Sluit Jarvis",
@@ -108,18 +125,20 @@ const copy = {
   },
 } satisfies Record<string, Bilingual>;
 
-const starterQuestions: Bilingual[] = [
+// `bronnen`: de chunks van de lokale kennisbank die deze vraag beantwoorden
+// als de API niet bereikbaar is (lib/ai/lokaalAntwoord).
+const starterQuestions: { vraag: Bilingual; bronnen: string[] }[] = [
   {
-    nl: "Wat bouwde Klaas in Nidus?",
-    en: "What did Klaas build in Nidus?",
+    vraag: { nl: "Wat bouwde Klaas in Nidus?", en: "What did Klaas build in Nidus?" },
+    bronnen: ["system-lowi-nidus"],
   },
   {
-    nl: "Hoe pakt Klaas een AI-traject aan?",
-    en: "How does Klaas approach an AI project?",
+    vraag: { nl: "Hoe pakt Klaas een AI-traject aan?", en: "How does Klaas approach an AI project?" },
+    bronnen: ["system-about-me", "experience-in-the-pocket"],
   },
   {
-    nl: "Vat zijn ervaring samen.",
-    en: "Summarize his experience.",
+    vraag: { nl: "Vat zijn ervaring samen.", en: "Summarize his experience." },
+    bronnen: ["experience-in-the-pocket", "experience-itineris-nv"],
   },
 ];
 
@@ -167,12 +186,15 @@ function jarvisEndpoint(): string | null {
 }
 
 export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const sessionId = useAnalyticsSession();
   const titleId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  // wie na het sluiten de focus terugkrijgt (standaard de zwevende knop)
+  const terugRef = useRef<HTMLElement | null>(null);
 
   // Zwevende knop: tijdelijk weg tijdens naar beneden scrollen, terug bij
   // omhoog scrollen of onderaan de pagina, zodat hij geen tekst bedekt
@@ -181,74 +203,142 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
   useEffect(() => {
     if (placement !== "floating") return;
     let vorige = window.scrollY;
-    // Mobiel: start verborgen, zodat de knop niet over het eerste kaartje
-    // ligt; hij verschijnt bij omhoog scrollen of onderaan de pagina.
+    const klein = window.matchMedia?.(KLEIN_SCHERM);
     // Home: ook op desktop verstopt zolang het eerste kaartje (met Klaas'
     // foto) in beeld is; anders staan er vier Klaasen tegelijk in beeld
     // (logo, foto, standee, Jarvis). Met focus of open paneel blijft hij.
     const home = Boolean(document.querySelector("[data-portret-hero]"));
-    if (home || window.matchMedia?.("(max-width: 767px)").matches) rootRef.current?.classList.add(styles.verstopt);
     function opScroll() {
       const root = rootRef.current;
       if (!root) return;
       const y = window.scrollY;
       const onderaan = window.innerHeight + y >= document.documentElement.scrollHeight - 80;
-      if (home && y < window.innerHeight * 0.5) root.classList.add(styles.verstopt);
+      if (klein?.matches) {
+        // klein scherm: enkel onderaan, nooit over de tekst
+        root.classList.toggle(styles.verstopt, !onderaan);
+      } else if (home && y < window.innerHeight * 0.5) root.classList.add(styles.verstopt);
       else if (y - vorige > 6 && y > 160 && !onderaan) root.classList.add(styles.verstopt);
       else if (vorige - y > 6 || onderaan) root.classList.remove(styles.verstopt);
       vorige = y;
     }
+    if (home || klein?.matches) rootRef.current?.classList.add(styles.verstopt);
+    opScroll();
     window.addEventListener("scroll", opScroll, { passive: true });
-    return () => window.removeEventListener("scroll", opScroll);
+    window.addEventListener("resize", opScroll);
+    return () => {
+      window.removeEventListener("scroll", opScroll);
+      window.removeEventListener("resize", opScroll);
+    };
   }, [placement]);
+
   const isPanelOpenRef = useRef(false);
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [status, setStatus] = useState<RequestStatus>("idle");
   const [lastQuestion, setLastQuestion] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [antwoord, setAntwoord] = useState<Antwoord | null>(null);
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const closePanel = useCallback(() => {
+  // Na het sluiten (knop, Escape of een klik naast het paneel): de focus
+  // terug naar het element dat opende.
+  const afgesloten = useCallback(() => {
+    if (!isPanelOpenRef.current) return;
     isPanelOpenRef.current = false;
     setIsOpen(false);
-    // Focus terug naar de knop die het paneel opende.
-    openButtonRef.current?.focus({ preventScroll: true });
+    const terug = terugRef.current?.isConnected ? terugRef.current : openButtonRef.current;
+    terugRef.current = null;
+    terug?.focus({ preventScroll: true });
   }, []);
 
-  function handleOpenPanel() {
-    if (isPanelOpenRef.current) return;
+  const closePanel = useCallback(() => {
+    const dialog = dialogRef.current;
+    // close() vuurt het close-event, dat `afgesloten` aanroept
+    if (dialog?.open) dialog.close();
+    else afgesloten();
+  }, [afgesloten]);
 
-    isPanelOpenRef.current = true;
-    setIsOpen(true);
+  const openPanel = useCallback(
+    (terug?: HTMLElement | null) => {
+      if (isPanelOpenRef.current) return;
 
-    if (sessionId) {
-      trackEvent({
-        sessionId,
-        eventType: "interaction",
-        eventData: { interactionId: "jarvis_panel_open" },
-      });
-    }
-  }
+      isPanelOpenRef.current = true;
+      terugRef.current = terug ?? null;
+      setIsOpen(true);
 
+      if (sessionId) {
+        trackEvent({
+          sessionId,
+          eventType: "interaction",
+          eventData: { interactionId: "jarvis_panel_open" },
+        });
+      }
+    },
+    [sessionId],
+  );
+
+  // Andere ingangen (menu, footer) openen het paneel met een window-event;
+  // html[data-jarvis] laat hen weten dat er een paneel is.
   useEffect(() => {
-    if (!isOpen) return;
+    const opVraag = (event: Event) => {
+      const terug = (event as CustomEvent<{ terug?: HTMLElement | null }>).detail?.terug;
+      openPanel(terug instanceof HTMLElement ? terug : null);
+    };
+    document.documentElement.dataset.jarvis = "";
+    window.addEventListener(OPEN_EVENT, opVraag);
+    return () => {
+      window.removeEventListener(OPEN_EVENT, opVraag);
+      delete document.documentElement.dataset.jarvis;
+    };
+  }, [openPanel]);
+
+  // Echte modale dialoog: showModal() maakt de rest van de pagina inert,
+  // houdt de focus binnen het paneel en sluit met Escape.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !isOpen) return;
+    if (!dialog.open) dialog.showModal();
     inputRef.current?.focus();
   }, [isOpen]);
 
-  useEffect(() => {
-    if (!isOpen) return;
+  // Een klik op de scrim (::backdrop) komt op de <dialog> zelf terecht.
+  function handleDialogClick(event: MouseEvent<HTMLDialogElement>) {
+    if (event.target === event.currentTarget) closePanel();
+  }
 
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        closePanel();
+  // Tab loopt rond binnen het paneel. showModal() houdt de pagina al inert,
+  // maar na het laatste element gaat de focus anders even naar de browser.
+  function handleDialogKeyDown(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key !== "Tab") return;
+    const stops = [...event.currentTarget.querySelectorAll<HTMLElement>("a[href], button, input")];
+    const eerste = stops[0];
+    const laatste = stops[stops.length - 1];
+    if (!eerste || !laatste) return;
+    const actief = document.activeElement;
+    if (event.shiftKey && actief === eerste) {
+      event.preventDefault();
+      laatste.focus();
+    } else if (!event.shiftKey && actief === laatste) {
+      event.preventDefault();
+      eerste.focus();
+    }
+  }
+
+  // Terugval zonder API: de lokale kennisbank, pas geladen wanneer nodig.
+  async function antwoordLokaal(vraag: string, bronnen?: readonly string[]) {
+    try {
+      const { lokaalAntwoord } = await import("@/lib/ai/lokaalAntwoord");
+      const fragmenten = await lokaalAntwoord(vraag, language, bronnen);
+      if (fragmenten) {
+        setAntwoord({ soort: "fragmenten", fragmenten });
+        setInput("");
+        setStatus("success");
+        return;
       }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [closePanel, isOpen]);
+    } catch {
+      // laden mislukt: de vriendelijke uitweg hieronder
+    }
+    setStatus("onbereikbaar");
+  }
 
   async function askJarvis(
     question: string,
@@ -257,37 +347,30 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
     const normalizedQuestion = question.trim();
     if (!normalizedQuestion || status === "loading") return;
 
-    const endpoint = jarvisEndpoint();
-    if (endpoint === null) {
-      setStatus("error");
-      setAnswer(null);
-      setSuggestedQuestions([]);
-      setErrorMessage(t(copy.missingConfig));
-      return;
-    }
+    const bronnen = starterQuestions.find((starter) => t(starter.vraag) === normalizedQuestion)?.bronnen;
 
-    if (sessionId === null) {
-      setStatus("error");
-      setAnswer(null);
-      setSuggestedQuestions([]);
-      setErrorMessage(t(copy.missingSession));
-      return;
+    if (sessionId) {
+      trackEvent({
+        sessionId,
+        eventType: "interaction",
+        eventData: {
+          interactionId: "jarvis_question_asked",
+          questionSource,
+        },
+      });
     }
-
-    trackEvent({
-      sessionId,
-      eventType: "interaction",
-      eventData: {
-        interactionId: "jarvis_question_asked",
-        questionSource,
-      },
-    });
 
     setStatus("loading");
     setLastQuestion(normalizedQuestion);
-    setAnswer(null);
+    setAntwoord(null);
     setSuggestedQuestions([]);
-    setErrorMessage(null);
+
+    // Geen koppeling of geen sessie: meteen de lokale kennisbank.
+    const endpoint = jarvisEndpoint();
+    if (endpoint === null || sessionId === null) {
+      await antwoordLokaal(normalizedQuestion, bronnen);
+      return;
+    }
 
     try {
       const response = await fetch(endpoint, {
@@ -301,29 +384,24 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
         }),
       });
 
-      if (!response.ok) {
-        setStatus("error");
-        setErrorMessage(
-          response.status === 429 ? t(copy.rateLimit) : t(copy.genericError)
-        );
+      // Te veel vragen: geen lokale omweg, wel de rustige uitweg.
+      if (response.status === 429) {
+        setStatus("onbereikbaar");
         return;
       }
 
-      const payload: unknown = await response.json();
-      const parsed = parseJarvisResponse(payload);
+      const parsed = response.ok ? parseJarvisResponse((await response.json()) as unknown) : null;
       if (parsed === null) {
-        setStatus("error");
-        setErrorMessage(t(copy.invalidResponse));
+        await antwoordLokaal(normalizedQuestion, bronnen);
         return;
       }
 
-      setAnswer(parsed.answer);
+      setAntwoord({ soort: "tekst", tekst: parsed.answer });
       setSuggestedQuestions(parsed.suggestedQuestions);
       setInput("");
       setStatus("success");
     } catch {
-      setStatus("error");
-      setErrorMessage(t(copy.genericError));
+      await antwoordLokaal(normalizedQuestion, bronnen);
     }
   }
 
@@ -333,10 +411,13 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
   }
 
   function handleQuestionChip(question: string) {
+    // aria-disabled in plaats van disabled: de chip houdt de focus
+    if (status === "loading") return;
     setInput(question);
     void askJarvis(question, "suggested");
   }
 
+  const loading = status === "loading";
   const rootClassName =
     placement === "floating"
       ? `${styles.root} ${styles.rootFloating}`
@@ -344,7 +425,7 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
   const questions =
     suggestedQuestions.length > 0
       ? suggestedQuestions
-      : starterQuestions.map((question) => t(question));
+      : starterQuestions.map((starter) => t(starter.vraag));
 
   return (
     <div ref={rootRef} className={rootClassName}>
@@ -352,25 +433,28 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
         ref={openButtonRef}
         type="button"
         className={styles.openButton}
-        onClick={handleOpenPanel}
+        onClick={() => openPanel()}
+        aria-haspopup="dialog"
         aria-expanded={isOpen}
       >
         {/* de digitale Klaas: zijn wollen merkbeeld (de echte staat op foto) */}
         <span className={styles.openButtonAvatar} aria-hidden="true">
-          <Image src="/portret/klaas-wol.webp" width={480} height={559} sizes="40px" alt="" />
+          <Image src="/portret/klaas-wol.webp" width={480} height={559} sizes="52px" alt="" />
         </span>
         {t(copy.openButton)}
       </button>
 
-      {isOpen ? (
-        <>
-          <button
-            type="button"
-            className={styles.scrim}
-            onClick={closePanel}
-            aria-label={t(copy.close)}
-          />
-          <aside className={styles.panel} role="dialog" aria-labelledby={titleId}>
+      {/* De klik op de dialoog zelf is enkel de scrim; Escape en de sluitknop doen hetzelfde. */}
+      <dialog
+        ref={dialogRef}
+        className={styles.panel}
+        aria-labelledby={titleId}
+        onClose={afgesloten}
+        onClick={handleDialogClick}
+        onKeyDown={handleDialogKeyDown}
+      >
+        {isOpen ? (
+          <div className={styles.panelBinnen}>
             <div className={styles.panelHeader}>
               <span className={styles.panelAvatar} aria-hidden="true">
                 <Image src="/portret/klaas-wol.webp" width={480} height={559} sizes="48px" alt="" />
@@ -393,14 +477,14 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
               </button>
             </div>
 
-            <div className={styles.questionChips} aria-label={t(copy.starterLabel)}>
+            <div className={styles.questionChips} role="group" aria-label={t(copy.starterLabel)}>
               {questions.map((question) => (
                 <button
                   key={question}
                   type="button"
                   className={styles.questionChip}
                   onClick={() => handleQuestionChip(question)}
-                  disabled={status === "loading"}
+                  aria-disabled={loading}
                 >
                   {question}
                 </button>
@@ -419,79 +503,113 @@ export default function JarvisAsk({ placement = "floating" }: JarvisAskProps) {
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
                   placeholder={t(copy.inputPlaceholder)}
-                  disabled={status === "loading"}
+                  enterKeyHint="send"
+                  autoComplete="off"
+                  readOnly={loading}
                 />
                 <button
                   type="submit"
                   className={styles.submitButton}
-                  disabled={status === "loading" || input.trim().length === 0}
+                  aria-disabled={loading || input.trim().length === 0}
                 >
                   {t(copy.submit)}
                 </button>
               </div>
             </form>
 
-            <div className={styles.answerArea} aria-live="polite">
-              {status === "idle" ? null : (
-                <>
-                  {lastQuestion ? (
-                    <div className={styles.questionBlock}>
-                      <p className={styles.blockLabel}>{t(copy.questionLabel)}</p>
-                      <p>{lastQuestion}</p>
-                    </div>
-                  ) : null}
+            <div className={styles.answerArea}>
+              {status !== "idle" && lastQuestion ? (
+                <div className={styles.questionBlock}>
+                  <p className={styles.blockLabel}>{t(copy.questionLabel)}</p>
+                  <p>{lastQuestion}</p>
+                </div>
+              ) : null}
 
-                  {status === "loading" ? (
-                    <p className={styles.loadingText}>{t(copy.loading)}</p>
-                  ) : null}
+              {/* De live-regio bevat enkel de status en daarna het antwoord. */}
+              <div className={styles.live} aria-live="polite">
+                {loading ? <p className={styles.loadingText}>{t(copy.loading)}</p> : null}
 
-                  {status === "error" && errorMessage ? (
-                    <p className={styles.errorText} role="alert">
-                      {errorMessage}
+                {status === "success" && antwoord ? (
+                  <div className={styles.answerBlock}>
+                    <p className={styles.blockLabel}>{t(copy.answerLabel)}</p>
+                    {antwoord.soort === "tekst" ? (
+                      <p>{antwoord.tekst}</p>
+                    ) : (
+                      antwoord.fragmenten.map((deel) => (
+                        <div key={deel.chunkId} className={styles.fragment}>
+                          <p className={styles.fragmentTitel}>{deel.titel}</p>
+                          <p>{deel.tekst}</p>
+                          {deel.bron ? (
+                            <p>
+                              {t(copy.leesVerder)}{" "}
+                              <Link
+                                className={styles.contactLink}
+                                href={localizedPath(deel.bron.pad, language)}
+                                onClick={closePanel}
+                              >
+                                {t(deel.bron.label)}
+                              </Link>
+                            </p>
+                          ) : null}
+                        </div>
+                      ))
+                    )}
+                  </div>
+                ) : null}
+
+                {status === "onbereikbaar" ? (
+                  <div className={styles.uitweg}>
+                    <p>
+                      {t(copy.onbereikbaar)}{" "}
+                      <a className={styles.contactLink} href={`mailto:${siteChrome.email}`}>
+                        {siteChrome.email}
+                      </a>
                     </p>
-                  ) : null}
+                    <p>
+                      {t(copy.ofBekijk)}{" "}
+                      <Link className={styles.contactLink} href={localizedPath("/#cv", language)} onClick={closePanel}>
+                        {t(copy.mijnCv)}
+                      </Link>{" "}
+                      {language === "nl" ? "of" : "or"}{" "}
+                      <Link className={styles.contactLink} href={localizedPath("/nidus", language)} onClick={closePanel}>
+                        Nidus
+                      </Link>
+                      .
+                    </p>
+                  </div>
+                ) : null}
+              </div>
 
-                  {status === "success" && answer ? (
-                    <div className={styles.answerBlock}>
-                      <p className={styles.blockLabel}>{t(copy.answerLabel)}</p>
-                      <p>{answer}</p>
-                    </div>
-                  ) : null}
+              {status === "success" && suggestedQuestions.length > 0 ? (
+                <div className={styles.followUpBlock}>
+                  <p className={styles.blockLabel}>{t(copy.followUpLabel)}</p>
+                  <div className={styles.followUpChips}>
+                    {suggestedQuestions.map((question) => (
+                      <button
+                        key={question}
+                        type="button"
+                        className={styles.followUpChip}
+                        onClick={() => handleQuestionChip(question)}
+                      >
+                        {question}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
-                  {status === "success" && suggestedQuestions.length > 0 ? (
-                    <div className={styles.followUpBlock}>
-                      <p className={styles.blockLabel}>{t(copy.followUpLabel)}</p>
-                      <div className={styles.followUpChips}>
-                        {suggestedQuestions.map((question) => (
-                          <button
-                            key={question}
-                            type="button"
-                            className={styles.followUpChip}
-                            onClick={() => handleQuestionChip(question)}
-                          >
-                            {question}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  ) : null}
-
-                  <p className={styles.contactPrompt}>
-                    {t(copy.contactPrompt)}{" "}
-                    <a
-                      className={styles.contactLink}
-                      href="#contact"
-                      onClick={closePanel}
-                    >
-                      {t(copy.contactLink)}
-                    </a>
-                  </p>
-                </>
-              )}
+              {status === "success" ? (
+                <p className={styles.contactPrompt}>
+                  {t(copy.contactPrompt)}{" "}
+                  <a className={styles.contactLink} href={`mailto:${siteChrome.email}`}>
+                    {t(copy.contactLink)}
+                  </a>
+                </p>
+              ) : null}
             </div>
-          </aside>
-        </>
-      ) : null}
+          </div>
+        ) : null}
+      </dialog>
     </div>
   );
 }

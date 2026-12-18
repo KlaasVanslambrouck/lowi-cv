@@ -103,5 +103,5 @@ export async function proxy(request: NextRequest, event: NextFetchEvent) {
 }
 
 export const config = {
-  matcher: ["/beheer/dashboard/:path*", "/", "/en/:path*", "/nidus", "/lowi", "/lowi/oudenaarde-1550", "/log/:path*", "/projects/:path*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/cv.pdf", "/cv.json", "/kerst", "/kerst/:path*", "/k", "/k/:path*"],
+  matcher: ["/beheer/dashboard/:path*", "/", "/en/:path*", "/nidus", "/lowi", "/lowi/oudenaarde-1550", "/log/:path*", "/projects/:path*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/llms-full.txt", "/cv.pdf", "/cv.json", "/kerst", "/kerst/:path*", "/k", "/k/:path*"],
 };

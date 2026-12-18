@@ -9,7 +9,7 @@ import {
   Karla,
 } from "next/font/google";
 import { LanguageProvider } from "@/context/LanguageContext";
-import { XrayProvider } from "@/context/XrayContext";
+import { THEME_SCRIPT } from "@/components/themeScript";
 import type { Language } from "@/types/content";
 import "@/app/globals.css";
 
@@ -17,36 +17,36 @@ import "@/app/globals.css";
 // app/(en)/en/layout.tsx. Elke taal heeft een eigen root layout zodat
 // <html lang> al in de server-HTML klopt.
 
-// Fraunces: naam, headline en sectietitels
+// Fraunces, DM Sans en DM Mono: enkel nog voor het venster van de
+// Nidus-mockup, /beheer en /prototype. Geen preload: de zichtbare site
+// gebruikt Alfa Slab One en Karla, en elke preload concurreert met het
+// LCP-beeld.
 const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
   display: "swap",
+  preload: false,
 });
 
-// DM Sans: lopende CV-tekst. display "optional" omdat de hero-thesis het
-// LCP-element is: een late font-swap zou de LCP-meting met seconden
-// verschuiven. Op normale verbindingen laadt de font ruim binnen de
-// block-periode en is er geen visueel verschil.
 const dmSans = DM_Sans({
   subsets: ["latin"],
   variable: "--font-dm-sans",
-  display: "optional",
+  display: "swap",
+  preload: false,
 });
 
-// DM Mono: labels, cijfers, terminal-tekst en code-snippets
-// (gewicht 300 wordt nergens gebruikt en is bewust weggelaten — scheelt preload-bytes)
+// (gewicht 300 wordt nergens gebruikt en is bewust weggelaten)
 const dmMono = DM_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
   variable: "--font-dm-mono",
   display: "swap",
+  preload: false,
 });
 
 // --- Redesign (schetsboek) ---------------------------------------------------
-// Staan naast de drie families hierboven, niet in plaats ervan: NidusMockups
-// blijft Fraunces/DM Sans/DM Mono gebruiken. De tokens in
-// styles/sketchbook.module.css verwijzen naar deze variabelen.
+// De tokens in styles/sketchbook.module.css verwijzen naar deze variabelen.
+// Enkel deze twee worden gepreload.
 
 // Alfa Slab One: display (koppen)
 const alfaSlabOne = Alfa_Slab_One({
@@ -56,13 +56,24 @@ const alfaSlabOne = Alfa_Slab_One({
   display: "swap",
 });
 
-// Karla: lopende tekst in het redesign. display "optional" om dezelfde
-// LCP-reden als DM Sans hierboven.
+// Karla: lopende tekst. display "swap" zodat ook een trage verbinding het
+// echte lettertype krijgt; next/font meet het fallbackfont op (adjustFontFallback,
+// standaard aan), zodat de wissel de regels niet laat verspringen.
 const karla = Karla({
   subsets: ["latin"],
-  style: ["normal", "italic"],
+  style: ["normal"],
   variable: "--font-karla",
-  display: "optional",
+  display: "swap",
+});
+
+// Karla cursief: een aparte declaratie zonder preload, want ze staat enkel
+// in een citaat of bijschrift. Gebruik via --font-body-cursief (sketchbook).
+const karlaCursief = Karla({
+  subsets: ["latin"],
+  style: ["italic"],
+  variable: "--font-karla-cursief",
+  display: "swap",
+  preload: false,
 });
 
 // Caveat: alleen kantlijnnotities. Nooit LCP, dus geen preload.
@@ -80,6 +91,7 @@ export const FONT_CLASS_NAMES = [
   dmMono.variable,
   alfaSlabOne.variable,
   karla.variable,
+  karlaCursief.variable,
   caveat.variable,
 ].join(" ");
 
@@ -91,11 +103,16 @@ interface RootDocumentProps {
 export default function RootDocument({ lang, children }: RootDocumentProps) {
   return (
     <html lang={lang} className={FONT_CLASS_NAMES} suppressHydrationWarning>
+      {/* App Router: <head> in de root layout is de juiste plek (de lintregel
+          is voor de pages-router bedoeld). */}
+      {/* eslint-disable-next-line @next/next/no-head-element */}
+      <head>
+        {/* Thema, beweging en data-js vóór de eerste paint (geen flits). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <AnalyticsObserver />
-        <LanguageProvider language={lang}>
-          <XrayProvider>{children}</XrayProvider>
-        </LanguageProvider>
+        <LanguageProvider language={lang}>{children}</LanguageProvider>
       </body>
     </html>
   );

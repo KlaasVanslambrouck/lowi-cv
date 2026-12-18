@@ -31,6 +31,9 @@ export function rigTransform([fx, fy, fz, rx, ry, zoom]: readonly number[]): str
 }
 
 const lijn = { stroke: INKT, strokeWidth: 1.4, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+// De beginstand van de rig; daarna schrijft useScrollCamera de transform zelf.
+// Eén vast object: React raakt de stijl dan niet meer aan bij een standwissel.
+const RIG_START: CSSProperties = { transform: rigTransform(CAMERA.overzicht) };
 const svgVol: CSSProperties = { display: "block", width: "100%", height: "100%", overflow: "visible" };
 
 // Wolleke: turquoise met strepen in koraal, mosterd, appelgroen, roze en crème.
@@ -295,87 +298,117 @@ const SOKKEN = [
 // Platenkast: midden x, diepte z, gedraaid naar het midden van de kamer.
 const KAST = { x: -104, z: -86, w: 84, h: 66, draai: 22 } as const;
 
+const rad = (KAST.draai * Math.PI) / 180;
+// een punt op de voorkant van de kast, op afstand d van het midden
+const opKast = (d: number) => ({ x: KAST.x + d * Math.cos(rad), z: KAST.z - d * Math.sin(rad) + 2 });
+
+// Alles wat niet van de stand afhangt, staat hier één keer als vast element.
+// React slaat een element dat hetzelfde object blijft over, dus een
+// standwissel tekent enkel de Regio's (data-vaag) en de twee Wollekes opnieuw,
+// niet de tekeningen zelf.
+const KAMER = (
+  <>
+    <div className={styles.vloer}>
+      <Vloer r={182} dikte={12} />
+    </div>
+    <OpDeVloer x={0} z={-20} w={250} d={170} className={styles.tapijt} />
+    <Wand
+      r={160}
+      h={118}
+      bereik={200}
+      segmenten={11}
+      inhoud={(i) => (i % 2 === 0 ? <WandSter links={30 + (i % 3) * 20} boven={18 + (i % 4) * 12} /> : null)}
+    />
+    <OpDeVloer x={96} z={-80} w={90} d={60} className={styles.gloed} />
+  </>
+);
+
+const RAAM = <Uitknip x={2} z={-138} y={14} w={116} h={86} schaduw={false}><Raam /></Uitknip>;
+const BOOM = <Uitknip x={104} z={-92} w={50} h={100} draai={-18}><Kerstboom /></Uitknip>;
+
+const KAST_MET_SOKKEN = (
+  <>
+    <Uitknip x={KAST.x} z={KAST.z} w={KAST.w} h={KAST.h} draai={KAST.draai}><Platenkast /></Uitknip>
+    <Uitknip x={opKast(-10).x} z={opKast(-10).z - 4} y={KAST.h} w={28} h={11} draai={KAST.draai} schaduw={false}><Platenspeler /></Uitknip>
+    <Uitknip x={opKast(24).x} z={opKast(24).z - 4} y={KAST.h} w={18} h={21} draai={KAST.draai} schaduw={false}><Rudy /></Uitknip>
+    {SOKKEN.map((sok, i) => {
+      const p = opKast(-32 + i * 16);
+      return (
+        <Uitknip key={i} x={p.x} z={p.z} y={KAST.h - 28} w={13} h={20} draai={KAST.draai} schaduw={false}>
+          <Sok kleur={sok.kleur} streep={sok.streep} />
+        </Uitknip>
+      );
+    })}
+  </>
+);
+
+const KLEINE_SOK = <KleineSok />;
+
+const ZETEL = (
+  <>
+    <Uitknip x={0} z={-70} w={150} h={50}><Zetel /></Uitknip>
+    <Uitknip x={-44} z={-62} y={20} w={30} h={18} schaduw={false}><Kattenkussen lijf="#e98a3a" accent="#f6e6c8" /></Uitknip>
+    <Uitknip x={-12} z={-62} y={20} w={36} h={20} schaduw={false}><Kattenkussen lijf="#d8cdbc" accent="#4a4f55" naad /></Uitknip>
+  </>
+);
+
+const WOLLEKE = <Uitknip x={-58} z={-22} w={14} h={15}><Wolleke /></Uitknip>;
+
+const KERSTBALLEN = [
+  { x: -38, z: -32, kleur: PALET.oranjerood },
+  { x: -24, z: -26, kleur: PALET.fluo },
+  { x: -78, z: -10, kleur: PALET.teal },
+].map((bal, i) => (
+  <Uitknip key={i} x={bal.x} z={bal.z} w={5} h={5.5} schaduw={false}><Kerstbal kleur={bal.kleur} /></Uitknip>
+));
+
+const TAFEL_MET_KAART = (
+  <>
+    <Uitknip x={8} z={0} w={64} h={18}><Salontafel /></Uitknip>
+    <Uitknip x={14} z={2} y={16} w={14} h={18} draai={-10} schaduw={false}><Kerstkaart /></Uitknip>
+  </>
+);
+
+const STATIEF = <Uitknip x={76} z={62} w={22} h={52} draai={-24}><Statief /></Uitknip>;
+
 export default function Kerstkamer({ stand, rigRef }: { stand: KamerStand; rigRef?: RefObject<HTMLDivElement | null> }) {
   const overzicht = stand === "overzicht" || stand === "slot";
   const slaapt = stand === "sokken" || stand === "slot";
   const focus = (deze: KamerStand) => !overzicht && stand !== deze;
-  const rad = (KAST.draai * Math.PI) / 180;
-  // een punt op de voorkant van de kast, op afstand d van het midden
-  const opKast = (d: number) => ({ x: KAST.x + d * Math.cos(rad), z: KAST.z - d * Math.sin(rad) + 2 });
 
   return (
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.camera}>
-        <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
-          <Vloer r={182} dikte={12} />
-          <OpDeVloer x={0} z={-20} w={250} d={170} className={styles.tapijt} />
-          <Wand
-            r={160}
-            h={118}
-            bereik={200}
-            segmenten={11}
-            inhoud={(i) => (i % 2 === 0 ? <WandSter links={30 + (i % 3) * 20} boven={18 + (i % 4) * 12} /> : null)}
-          />
-          <OpDeVloer x={96} z={-80} w={90} d={60} className={styles.gloed} />
+        <div ref={rigRef} className={styles.rig} style={RIG_START}>
+          {KAMER}
 
           {/* achteraan: het raam met sneeuw, de boom in de hoek */}
-          <Regio vaag={!overzicht}>
-            <Uitknip x={2} z={-138} y={14} w={116} h={86} schaduw={false}><Raam /></Uitknip>
-          </Regio>
-          <Regio vaag={focus("sokken") && stand !== "spel"}>
-            <Uitknip x={104} z={-92} w={50} h={100} draai={-18}><Kerstboom /></Uitknip>
-          </Regio>
+          <Regio vaag={!overzicht}>{RAAM}</Regio>
+          <Regio vaag={focus("sokken") && stand !== "spel"}>{BOOM}</Regio>
 
           {/* links: de platenkast met de sokken (en Rudy) */}
           <Regio vaag={focus("sokken")}>
-            <Uitknip x={KAST.x} z={KAST.z} w={KAST.w} h={KAST.h} draai={KAST.draai}><Platenkast /></Uitknip>
-            <Uitknip x={opKast(-10).x} z={opKast(-10).z - 4} y={KAST.h} w={28} h={11} draai={KAST.draai} schaduw={false}><Platenspeler /></Uitknip>
-            <Uitknip x={opKast(24).x} z={opKast(24).z - 4} y={KAST.h} w={18} h={21} draai={KAST.draai} schaduw={false}><Rudy /></Uitknip>
-            {SOKKEN.map((sok, i) => {
-              const p = opKast(-32 + i * 16);
-              return (
-                <Uitknip key={i} x={p.x} z={p.z} y={KAST.h - 28} w={13} h={20} draai={KAST.draai} schaduw={false}>
-                  <Sok kleur={sok.kleur} streep={sok.streep} />
-                </Uitknip>
-              );
-            })}
+            {KAST_MET_SOKKEN}
             {/* de vijfde, kleinste sok hangt lager */}
             <Uitknip x={opKast(34).x} z={opKast(34).z} y={KAST.h - 40} w={11} h={18} draai={KAST.draai} schaduw={false}>
-              <div className={styles.kleineSok} data-wolleke={slaapt}><KleineSok /></div>
+              <div className={styles.kleineSok} data-wolleke={slaapt}>{KLEINE_SOK}</div>
             </Uitknip>
           </Regio>
 
           {/* midden: de zetel met Maurice en Marcel (ook het onderwerp van de foto) */}
-          <Regio vaag={focus("spel") && stand !== "film"}>
-            <Uitknip x={0} z={-70} w={150} h={50}><Zetel /></Uitknip>
-            <Uitknip x={-44} z={-62} y={20} w={30} h={18} schaduw={false}><Kattenkussen lijf="#e98a3a" accent="#f6e6c8" /></Uitknip>
-            <Uitknip x={-12} z={-62} y={20} w={36} h={20} schaduw={false}><Kattenkussen lijf="#d8cdbc" accent="#4a4f55" naad /></Uitknip>
-          </Regio>
+          <Regio vaag={focus("spel") && stand !== "film"}>{ZETEL}</Regio>
 
           {/* het spel: Wolleke op de vloer, met kerstballetjes */}
           <Regio vaag={focus("spel")}>
-            <div className={styles.wollekeVloer} data-weg={slaapt}>
-              <Uitknip x={-58} z={-22} w={14} h={15}><Wolleke /></Uitknip>
-            </div>
-            {[
-              { x: -38, z: -32, kleur: PALET.oranjerood },
-              { x: -24, z: -26, kleur: PALET.fluo },
-              { x: -78, z: -10, kleur: PALET.teal },
-            ].map((bal, i) => (
-              <Uitknip key={i} x={bal.x} z={bal.z} w={5} h={5.5} schaduw={false}><Kerstbal kleur={bal.kleur} /></Uitknip>
-            ))}
+            <div className={styles.wollekeVloer} data-weg={slaapt}>{WOLLEKE}</div>
+            {KERSTBALLEN}
           </Regio>
 
           {/* vooraan: de salontafel met de kaart */}
-          <Regio vaag={focus("kaart")}>
-            <Uitknip x={8} z={0} w={64} h={18}><Salontafel /></Uitknip>
-            <Uitknip x={14} z={2} y={16} w={14} h={18} draai={-10} schaduw={false}><Kerstkaart /></Uitknip>
-          </Regio>
+          <Regio vaag={focus("kaart")}>{TAFEL_MET_KAART}</Regio>
 
           {/* de camera op het statief, gericht op de zetel */}
-          <Regio vaag={focus("film")}>
-            <Uitknip x={76} z={62} w={22} h={52} draai={-24}><Statief /></Uitknip>
-          </Regio>
+          <Regio vaag={focus("film")}>{STATIEF}</Regio>
         </div>
       </div>
     </div>

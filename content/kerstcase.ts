@@ -23,7 +23,10 @@ export const KERSTCASE: LogPost = {
   slug: "een-kerst-in-wol",
   basePath: "/log/een-kerst-in-wol",
   jaar: "2026",
-  soort: b("Persoonlijk project · december 2026", "Personal project · December 2026"),
+  periode: { label: b("december 2026", "December 2026"), dateTime: "2026-12" },
+  gepubliceerd: "2026-12-17",
+  bijgewerkt: "2026-12-18",
+  soort: b("Persoonlijk project", "Personal project"),
   titel: b("Een kerst in wol en papier", "A Christmas in wool and paper"),
   samenvatting: b(
     "Een kerstkaart met een QR-code, een film van 47 seconden, een 3D-spel en een AI die het einde schrijft. Hoe ik dat in elf dagen maakte met AI, en wat ik eruit meeneem naar elk AI-traject.",

@@ -25,6 +25,11 @@ const EXPLICITLY_ALLOWED_BOTS = [
   "Perplexity-User",
   "Google-Extended",
   "Applebot",
+  "Applebot-Extended",
+  "Meta-ExternalAgent",
+  "Amazonbot",
+  "DuckAssistBot",
+  "MistralAI-User",
 ];
 
 export default function robots(): MetadataRoute.Robots {
@@ -39,7 +44,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: DISALLOWED_PATHS,
       })),
     ],
+    // Geen "host": dat is geen standaard-directive (enkel Yandex las ze ooit).
     sitemap: `${SITE_URL}/sitemap.xml`,
-    host: SITE_URL,
   };
 }

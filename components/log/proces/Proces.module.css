@@ -36,7 +36,8 @@ h1.sceneTitel {
 
 .verhaal {
   display: grid;
-  grid-template-columns: minmax(0, 680px);
+  /* zelfde tekstkolom als de gewone log-post (LogPost.module.css) */
+  grid-template-columns: minmax(0, 620px);
   justify-content: center;
   padding: 72px 24px 112px;
 }
@@ -50,8 +51,8 @@ h1.sceneTitel {
 .artikel {
   grid-column: 1;
   gap: 56px;
-  /* "Lees verder" landt onder de sticky header, niet erachter */
-  scroll-margin-top: 104px;
+  /* "Lees verder" landt met wat lucht onder de sticky header */
+  scroll-margin-top: 12px;
 }
 
 .slot {
@@ -80,11 +81,15 @@ h1.sceneTitel {
   line-height: 0.8;
 }
 
+/* Elke waarde op één regel, dus alle bijschriften op dezelfde bovenrand. De
+   kolommen volgen hun inhoud: een lange waarde ("4,8 × 7,2 km") krijgt meer
+   plaats dan een korte. Iets breder dan de tekst, zoals de beelden. */
 .cijfers {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(4, auto);
+  justify-content: space-between;
   gap: 20px 24px;
-  margin: -8px 0 0;
+  margin: -8px calc((100% - max(100%, min(680px, 100vw - 48px))) / 2) 0;
   padding: 24px 0;
   border-block: 2px dashed var(--rule);
 }
@@ -100,18 +105,20 @@ h1.sceneTitel {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: clamp(1.8rem, 1.2vw + 1.3rem, 2.3rem);
+  font-size: clamp(1.5rem, 1vw + 1.15rem, 2rem);
   line-height: 1.05;
+  white-space: nowrap;
 }
 
 .cijfers dt {
+  max-width: 16ch;
   color: var(--ink2);
-  font-size: 0.9375rem;
+  font-size: var(--tekst-2, 0.9375rem);
   line-height: 1.4;
 }
 
 .sectie {
-  scroll-margin-top: 104px;
+  scroll-margin-top: 12px;
 }
 
 .sectieNummer {
@@ -120,7 +127,7 @@ h1.sceneTitel {
   color: var(--accent);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.15rem;
 }
 
@@ -164,7 +171,7 @@ h1.sceneTitel {
 .kaartjeNummer {
   color: var(--accent);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.12rem;
 }
 
@@ -178,26 +185,46 @@ h1.sceneTitel {
 
 .kaartjeTekst {
   color: var(--ink2);
-  font-size: 1rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.55;
 }
 
 /* ---------- hoofdstukken, compact (smal en middel) ---------- */
 
+/* Eén regel die onder de site-header plakt zolang het verhaal duurt: het
+   label, het hoofdstuk dat je leest en een plusje. De lijst klapt eronder
+   open, over de tekst (geen verspringen). Het papier loopt tot de randen van
+   het scherm via een brede box-shadow, afgesneden boven en onder (de lijn
+   eronder via border-image-outset); de
+   voortgangslijn op de onderrand van de header blijft zo vrij. Onder de
+   header (20), het mobiele menu en het Jarvis-paneel. */
+/* Ankers en focus landen onder de header én onder deze regel (44px): de
+   site telt --anker-extra bij scroll-padding-top op html (app/globals.css). */
+:global(html):has(.inhoudKlein) {
+  --anker-extra: 44px;
+}
+
 .inhoudKlein {
-  border-block: 1px solid color-mix(in srgb, var(--rule) 80%, transparent);
+  position: sticky;
+  top: var(--header-offset, 76px);
+  z-index: 10;
+  --lijn: var(--rule);
+}
+
+.inhoudKlein summary,
+.inhoudKlein nav {
+  border-bottom: 1px solid var(--lijn);
+  border-image: linear-gradient(var(--lijn), var(--lijn)) 1 / 0 0 1px / 0 100vmax;
+  background-color: var(--paper);
+  box-shadow: 0 0 0 100vmax var(--paper);
+  clip-path: inset(0 -100vmax);
 }
 
 .inhoudKlein summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 48px;
-  color: var(--teal);
-  font-weight: 700;
-  font-size: 0.8125rem;
-  letter-spacing: 0.15rem;
-  text-transform: uppercase;
+  gap: 14px;
+  min-height: 44px;
   cursor: pointer;
   list-style: none;
 }
@@ -206,21 +233,67 @@ h1.sceneTitel {
   display: none;
 }
 
+/* de afgesneden rand zou een buitenlijn wegknippen: teken ze naar binnen */
+.inhoudKlein summary:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
+  border-radius: 4px;
+}
+
+.inhoudKleinLabel {
+  flex: none;
+  color: var(--teal);
+  font-weight: 700;
+  font-size: var(--tekst-1, 0.8125rem);
+  letter-spacing: 0.15rem;
+  text-transform: uppercase;
+}
+
+.inhoudKleinNu {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  font-size: var(--tekst-2, 0.9375rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inhoudKleinNu span {
+  color: color-mix(in srgb, var(--accent) 84%, var(--ink));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .inhoudKlein summary::after {
   content: "+";
+  flex: none;
+  margin-left: auto;
+  color: var(--teal);
+  font-weight: 700;
   font-size: 1.25rem;
-  letter-spacing: 0;
 }
 
 .inhoudKlein[open] summary::after {
   content: "\2212";
 }
 
+.inhoudKlein nav {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: calc(100vh - var(--header-offset, 76px) - 68px);
+  max-height: calc(100svh - var(--header-offset, 76px) - 68px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
 .inhoudKlein ol {
   display: flex;
   flex-direction: column;
-  margin: 0 0 14px;
-  padding: 0;
+  margin: 0;
+  padding: 4px 0 12px;
   list-style: none;
 }
 
@@ -230,15 +303,24 @@ h1.sceneTitel {
   min-height: 44px;
   align-items: center;
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--tekst-3, 1.0625rem);
   text-decoration: none;
 }
 
 .inhoudKlein a span {
   color: var(--accent);
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: var(--tekst-2, 0.9375rem);
   font-variant-numeric: tabular-nums;
+}
+
+.inhoudKlein a[aria-current] {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.inhoudKlein a:focus-visible {
+  outline-offset: -3px;
 }
 
 /* ---------- hoofdstukken (enkel breed) ---------- */
@@ -249,8 +331,8 @@ h1.sceneTitel {
 
 @media (min-width: 1240px) {
   .verhaal {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 680px) minmax(0, 1fr);
-    column-gap: 80px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 620px) minmax(0, 1fr);
+    column-gap: 110px;
   }
 
   .artikel,
@@ -273,7 +355,12 @@ h1.sceneTitel {
 
   .hoofdstukkenBinnen {
     position: sticky;
-    top: 112px;
+    top: calc(var(--header-offset, 76px) + 36px);
+  }
+
+  /* de tafel staat ernaast: geen extra ruimte boven een anker */
+  :global(html):has(.inhoudKlein) {
+    --anker-extra: 0px;
   }
 
   .inhoudKlein {
@@ -295,7 +382,7 @@ h1.sceneTitel {
   margin-bottom: 10px;
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.15rem;
   text-transform: uppercase;
 }
@@ -306,7 +393,7 @@ h1.sceneTitel {
   padding: 6px 10px;
   border-left: 2px solid var(--rule);
   color: var(--ink2);
-  font-size: 0.875rem;
+  font-size: var(--tekst-2, 0.9375rem);
   line-height: 1.35;
   text-decoration: none;
   transition: color 160ms, border-color 160ms;
@@ -346,5 +433,28 @@ h1.sceneTitel {
 
   .kaartjes {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Afdrukken: geen inhoudstafel, het verhaal over de volle breedte. */
+@media print {
+  .verhaal {
+    display: block;
+    padding: 0;
+  }
+
+  .inhoudKlein,
+  .hoofdstukken {
+    display: none;
+  }
+
+  .cijfers {
+    margin-inline: 0;
+  }
+
+  .cijfers,
+  .citaat,
+  .kaartje {
+    break-inside: avoid;
   }
 }

@@ -1,5 +1,5 @@
 /* De cel als papieren diorama (PapierCel.tsx). Draagt ook .cel uit
-   CelTekening.module.css (maat, kader, standtekst, pauzeknop).
+   CelTekening.module.css (maat, stempel, bijschrift).
 
    Opbouw: .papierCel (container, perspectief) → .ruimte → .kijk (muis-
    parallax) → .rig (camera: kantel en zoom per stand) → vellen (svg's op hun
@@ -14,14 +14,32 @@
   --kijk-x: 0deg;
   --kijk-y: 0deg;
   --papier-inkt: #1d3f4e;
+  /* De vellen worden op 2× getekend en weer verkleind, zodat er resolutie is
+     als de camera tot 3× inzoomt (een laag in perspectief rastert de browser
+     op de schermdichtheid, niet op de zoom). Gemeten op dubbele dichtheid:
+     1,5× is ingezoomd zichtbaar kartelig en scrolt niet vlotter, dus 2×
+     blijft op elk scherm. */
+  --vel-schaal: 2;
 }
 
-/* lichtbak achter de cel: warme gloed op het papier van de pagina */
+/* lichtbak achter de cel: warme gloed op het papier van de pagina. Het
+   verloop dooft in kleine stappen uit (geen lineaire val naar nul): zo is er
+   nergens een rand te zien, ook niet op de donkere pagina. */
 .licht {
+  --gloed-kleur: 255 236 190;
+  --gloed-sterkte: 0.75;
+  --gloed:
+    rgb(var(--gloed-kleur) / var(--gloed-sterkte)) 0%,
+    rgb(var(--gloed-kleur) / calc(var(--gloed-sterkte) * 0.74)) 22%,
+    rgb(var(--gloed-kleur) / calc(var(--gloed-sterkte) * 0.46)) 40%,
+    rgb(var(--gloed-kleur) / calc(var(--gloed-sterkte) * 0.24)) 55%,
+    rgb(var(--gloed-kleur) / calc(var(--gloed-sterkte) * 0.1)) 68%,
+    rgb(var(--gloed-kleur) / calc(var(--gloed-sterkte) * 0.03)) 80%,
+    rgb(var(--gloed-kleur) / 0) 92%;
   position: absolute;
   inset: -12%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(255 236 190 / 0.75), rgb(255 236 190 / 0) 72%);
+  background: radial-gradient(closest-side, var(--gloed));
   pointer-events: none;
   transition: opacity 900ms ease;
   opacity: 0.4;
@@ -33,12 +51,14 @@
 
 :global(html[data-cv-theme="dark"]) .licht,
 :global(html:not([data-cv-theme])) .licht {
-  background: radial-gradient(closest-side, rgb(255 214 140 / 0.32), rgb(255 214 140 / 0) 72%);
+  --gloed-kleur: 255 214 140;
+  --gloed-sterkte: 0.3;
 }
 
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .licht {
-    background: radial-gradient(closest-side, rgb(255 236 190 / 0.75), rgb(255 236 190 / 0) 72%);
+    --gloed-kleur: 255 236 190;
+    --gloed-sterkte: 0.75;
   }
 }
 
@@ -83,28 +103,44 @@
 
 /* ---------- vellen ---------- */
 
-/* Elk vel wordt op dubbele grootte getekend en verkleind (scale 0.5): zo is
-   er genoeg resolutie als de camera tot 3× inzoomt, anders rastert de
-   browser de laag op de kleine maat en wordt ze ingezoomd pixelig.
-   Filterwaarden in het vel tellen daardoor dubbel (×2 hieronder). */
+/* Elk vel wordt op --vel-schaal getekend en weer verkleind (zie .papierCel).
+   Geen filter op een vel: de papierdikte is een tweede pad in de SVG (.dikte)
+   en de zachte schaduwen zijn radiale verlopen. Een filter op een 3D-laag
+   moest de GPU bij elk cameraframe opnieuw toepassen. */
 .vel {
   position: absolute;
   left: 0;
   top: 0;
-  width: 200%;
-  height: 200%;
+  width: calc(100% * var(--vel-schaal));
+  height: calc(100% * var(--vel-schaal));
   /* globals.css begrenst svg op max-width: 100% */
   max-width: none;
   max-height: none;
   overflow: visible;
   pointer-events: none;
   transform-origin: 0 0;
-  transform: translateZ(calc(var(--z) * var(--m))) scale(0.5);
+  transform: translateZ(calc(var(--z) * var(--m))) scale(calc(1 / var(--vel-schaal)));
   transition:
     transform 1150ms cubic-bezier(0.34, 1.3, 0.5, 1) calc(max(var(--z), 0) * 7ms),
     opacity 700ms ease;
-  /* papierdikte: een harde donkere rand en een zachte schaduw */
-  filter: drop-shadow(0 calc(3.2 * var(--m)) 0 rgb(29 63 78 / 0.35));
+}
+
+/* papierdikte: het silhouet van het vel in één donkere tint, als één geheel
+   doorschijnend (overlappende vormen tellen niet dubbel) */
+.dikte {
+  opacity: 0.35;
+}
+
+.dikte :is(path, circle, ellipse, rect) {
+  fill: var(--papier-inkt) !important;
+  stroke: var(--papier-inkt) !important;
+}
+
+/* vormen die enkel een lijn zijn, blijven een lijn */
+.dikte .ruwERAansluiting,
+.dikte :is(.ribosomen, .chromatineDeling, .insnoering) path,
+.chromosoomVel .dikte path {
+  fill: none !important;
 }
 
 .stil .vel,
@@ -113,13 +149,7 @@
 }
 
 .celSchaduw {
-  filter: blur(calc(28 * var(--m)));
-  transform: translateZ(calc(var(--z) * var(--m))) translate(calc(14 * var(--m)), calc(22 * var(--m))) scale(0.5);
-  opacity: 0.55;
-}
-
-.celSchaduw path {
-  fill: rgb(20 40 50 / 0.55);
+  transform: translateZ(calc(var(--z) * var(--m))) translate(calc(14 * var(--m)), calc(22 * var(--m))) scale(calc(1 / var(--vel-schaal)));
 }
 
 .membraanBuiten {
@@ -137,13 +167,13 @@
   stroke-width: 10;
 }
 
+.papierCel[data-fase="membraan"] .dikte .membraanBuiten {
+  fill: rgb(29 63 78 / 0.16) !important;
+}
+
 .cytosol {
   stroke: #9cc8cf;
   stroke-width: 4;
-}
-
-.detailVel {
-  filter: none;
 }
 
 .cytoskelet path {
@@ -168,12 +198,7 @@
 }
 
 .organelSchaduw {
-  filter: blur(calc(16 * var(--m)));
-  transform: translateZ(calc(var(--z) * var(--m))) translate(calc(3 * var(--m)), calc(5 * var(--m))) scale(0.5);
-}
-
-.organelSchaduw path {
-  fill: rgb(30 45 55 / 0.09);
+  transform: translateZ(calc(var(--z) * var(--m))) translate(calc(3 * var(--m)), calc(5 * var(--m))) scale(calc(1 / var(--vel-schaal)));
 }
 
 .mitoPlaats {
@@ -286,10 +311,6 @@
 .nucleolusGlans {
   fill: #c9c9e6;
   opacity: 0.7;
-}
-
-.spoelVel {
-  filter: none;
 }
 
 .spoelVel path {
@@ -434,7 +455,7 @@
   from { opacity: 0; }
 }
 
-/* bijschrift (klasse uit CelTekening) gecentreerd onder de cel: weg van de
+/* bijschrift (klasse uit CelTekening.module.css) gecentreerd onder de cel: weg van de
    papierovergang links en van de Jarvis-knop rechts */
 .papierCel > p {
   left: 50%;
@@ -477,6 +498,7 @@
 /* Beweging uit: de knop (hooks/useBeweging) of de systeeminstelling. */
 :global(html[data-beweging="uit"]) .rig,
 :global(html[data-beweging="uit"]) .vel,
+:global(html[data-beweging="uit"]) .mitoPlaats,
 :global(html[data-beweging="uit"]) .kijk,
 :global(html[data-beweging="uit"]) .licht {
   transition: none !important;
@@ -492,6 +514,7 @@
 @media (prefers-reduced-motion: reduce) {
   .rig,
   .vel,
+  .mitoPlaats,
   .kijk,
   .licht {
     transition: none !important;

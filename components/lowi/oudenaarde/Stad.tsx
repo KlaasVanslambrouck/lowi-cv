@@ -1,8 +1,9 @@
-import type { CSSProperties, RefObject } from "react";
-import { OpDeVloer, Regio, Uitknip, Vloer } from "@/components/diorama/Kamer";
+import { memo, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { OpDeVloer, Regio, Vloer } from "@/components/diorama/Kamer";
 import { u } from "@/components/diorama/maat";
 import { INKT } from "@/components/diorama/papier";
 import type { StadStand } from "@/content/oudenaarde1550";
+import { CAMERA } from "./stadCamera";
 import styles from "./Stad.module.css";
 
 // Oudenaarde rond 1550 als papieren stad in CSS-3D, naar het dorp op de home
@@ -12,15 +13,6 @@ import styles from "./Stad.module.css";
 // links Eine en rechts de abdij van Ename met het veer. Puur decoratief
 // (aria-hidden): alle inhoud staat als HTML in de kaartjes (StadScene). Geen
 // woorden in de tekeningen.
-
-// [focus x, focus hoogte, focus z, rotateX, rotateY, zoom]
-export const CAMERA: Record<StadStand, readonly [number, number, number, number, number, number]> = {
-  overzicht: [-26, 18, -8, -27, 8, 1.02],
-  markt: [-46, 30, 44, -13, 12, 2.3],
-  muur: [-58, 22, 2, -15, 26, 2.05],
-  schelde: [28, 18, 40, -17, -16, 2.25],
-  ename: [34, 22, -116, -14, -16, 2.2],
-};
 
 /** Transform van de rig voor een camera [x, hoogte, z, rotateX, rotateY, zoom]. */
 export function rigTransform([fx, fy, fz, rx, ry, zoom]: readonly number[]): string {
@@ -66,11 +58,60 @@ const ARMEN = ["M26 90 C4 82 -6 66 -2 50 C2 36 10 30 16 34", "M40 104 C14 104 -1
 const MUUR_STAD = { cx: -48, cz: 52, rx: 62, rz: 46 };
 const MUUR_PAMELE = { cx: 54, cz: 62, rx: 34, rz: 28 };
 
+// Waterlijntjes: korte, licht gebogen golfjes, onregelmatig verspreid over
+// de lengte en de breedte van de Schelde, in de stroomrichting. Bewust geen
+// doorlopende lijn in het midden: die las als de middenstreep van een weg.
+// [x, z, lengte, draaiing in graden], berekend op het lint zelf.
+const GOLFJES: readonly (readonly [number, number, number, number])[] = (() => {
+  const getallen = (SCHELDE.match(/-?\d+/g) ?? []).map(Number);
+  const r = willekeur(19);
+  const afgerond = (n: number) => Math.round(n * 10) / 10;
+  const uit: [number, number, number, number][] = [];
+  let [x0, z0] = getallen;
+  for (let i = 2; i + 5 < getallen.length; i += 6) {
+    const [x1, z1, x2, z2, x3, z3] = getallen.slice(i, i + 6);
+    // drie golfjes per bocht, op onregelmatige afstand
+    for (let k = 0; k < 3; k += 1) {
+      const t = (k + 0.2 + r() * 0.6) / 3;
+      const s = 1 - t;
+      const x = s * s * s * x0 + 3 * s * s * t * x1 + 3 * s * t * t * x2 + t * t * t * x3;
+      const z = s * s * s * z0 + 3 * s * s * t * z1 + 3 * s * t * t * z2 + t * t * t * z3;
+      const dx = 3 * s * s * (x1 - x0) + 6 * s * t * (x2 - x1) + 3 * t * t * (x3 - x2);
+      const dz = 3 * s * s * (z1 - z0) + 6 * s * t * (z2 - z1) + 3 * t * t * (z3 - z2);
+      const lang = Math.hypot(dx, dz) || 1;
+      // naast de as: afwisselend links en rechts, nooit tegen de oever
+      const opzij = (k % 2 ? 1 : -1) * (1.2 + r() * 1.8);
+      uit.push([
+        afgerond(x + (-dz / lang) * opzij),
+        afgerond(z + (dx / lang) * opzij),
+        afgerond(6.5 + r() * 3),
+        afgerond((Math.atan2(dz, dx) * 180) / Math.PI + (r() - 0.5) * 8),
+      ]);
+    }
+    [x0, z0] = [x3, z3];
+  }
+  return uit;
+})();
+
+function Golfje({ x, z, lengte, draai }: { x: number; z: number; lengte: number; draai: number }) {
+  const h = lengte / 2;
+  return (
+    <path
+      d={`M${-h} 0 q${h / 2} -1 ${h} 0 t${h} 0`}
+      transform={`translate(${x} ${z}) rotate(${draai})`}
+      className={styles.rimpel}
+      strokeWidth="0.8"
+      strokeLinecap="round"
+      fill="none"
+    />
+  );
+}
+
 function Ovaal({ o, groei = 0, ...rest }: { o: typeof MUUR_STAD; groei?: number } & Record<string, unknown>) {
   return <ellipse cx={o.cx} cy={o.cz} rx={o.rx + groei} ry={o.rz + groei} {...rest} />;
 }
 
-function Kaart() {
+const Kaart = memo(function Kaart() {
   const r = willekeur(7);
   // kouters: open akkers in stroken, op de hogere grond links en rechts achteraan
   const kouters: { x: number; z: number; w: number; d: number; draai: number }[] = [
@@ -90,6 +131,11 @@ function Kaart() {
           <rect width="6" height="6" className={styles.kouter} />
           <path d="M0 3 H6" className={styles.kouterLijn} strokeWidth="1.2" />
         </pattern>
+        {/* slagschaduw van een uitknipsel (Schaduwen leest dit verloop) */}
+        <radialGradient id="stad-schaduw">
+          <stop offset="0" className={styles.schaduwStop} />
+          <stop offset="1" className={styles.schaduwStop} stopOpacity="0" />
+        </radialGradient>
       </defs>
       <g clipPath="url(#stad-eiland)">
         {/* meersen: het natte dal langs de rivier */}
@@ -138,7 +184,9 @@ function Kaart() {
         {ARMEN.map((d) => (
           <path key={d} d={d} fill="none" className={styles.rivier} strokeWidth="5" strokeLinecap="round" />
         ))}
-        <path d={SCHELDE} fill="none" className={styles.rimpel} strokeWidth="1" strokeDasharray="6 10" />
+        {GOLFJES.map(([x, z, lengte, draai]) => (
+          <Golfje key={`${x} ${z}`} x={x} z={z} lengte={lengte} draai={draai} />
+        ))}
         {/* het veer: een pont op het water bij Ename */}
         <rect x="22" y="-108" width="12" height="6" rx="1" fill={STEEN.hout} stroke={INKT} strokeWidth="0.8" transform="rotate(-20 28 -105)" />
         <path d="M-8 -104 L58 -112" stroke={INKT} strokeWidth="0.5" strokeDasharray="1.5 1.5" />
@@ -146,7 +194,7 @@ function Kaart() {
       <circle cx="0" cy="0" r="188" fill="none" stroke="rgb(255 255 255 / 0.35)" strokeWidth="3" />
     </svg>
   );
-}
+});
 
 // ---------- gebouwen ----------
 
@@ -393,14 +441,160 @@ function Boom({ donker = false }: { donker?: boolean }) {
   );
 }
 
-// Torens langs de muur van de linkeroeverstad (hoek in graden op het ovaal).
-const TORENS_STAD = [-160, -120, -60, -20, 20, 60, 120, 160];
-const TORENS_PAMELE = [-120, -40, 30, 100];
+// ---------- de uitknipsels op hun plek ----------
+
+// Een rechtopstaand uitknipsel op vloerpositie (x, z). Eén element per
+// uitknipsel (de bouwsteen Uitknip uit components/diorama gebruikt er drie:
+// schaduw, houder en tekening), want elk 3D-element is een eigen laag voor
+// de GPU en deze scène telt meer dan vijftig uitknipsels.
+interface Stuk {
+  x: number;
+  z: number;
+  w: number;
+  h: number;
+  /** draai rond de verticale as, in graden */
+  draai?: number;
+  teken: ReactNode;
+}
+
+function Knip({ stuk }: { stuk: Stuk }) {
+  const { x, z, w, h, draai } = stuk;
+  return (
+    <div
+      className={styles.knip}
+      style={{ width: u(w), height: u(h), transform: `translate3d(${u(x - w / 2)}, ${u(-h)}, ${u(z)})${draai ? ` rotateY(${draai}deg)` : ""}` }}
+    >
+      {stuk.teken}
+    </div>
+  );
+}
+
+// De slagschaduwen van een plek: één plat vel net boven de kaart, met een
+// zachte ellips onder elk uitknipsel (zelfde maat als de schaduw van Uitknip).
+function Schaduwen({ stukken }: { stukken: readonly Stuk[] }) {
+  const ellipsen = stukken.map(({ x, z, w }) => ({ x, z, rx: w * 0.55, rz: Math.min(w * 0.25, 20) }));
+  const x0 = Math.floor(Math.min(...ellipsen.map((e) => e.x - e.rx)));
+  const x1 = Math.ceil(Math.max(...ellipsen.map((e) => e.x + e.rx)));
+  const z0 = Math.floor(Math.min(...ellipsen.map((e) => e.z - e.rz)));
+  const z1 = Math.ceil(Math.max(...ellipsen.map((e) => e.z + e.rz)));
+  const breed = x1 - x0;
+  const diep = z1 - z0;
+  return (
+    <div
+      className={styles.schaduwen}
+      style={{ width: u(breed), height: u(diep), transform: `translate3d(${u(x0)}, ${u(-diep / 2 - 1)}, ${u((z0 + z1) / 2)}) rotateX(90deg)` }}
+    >
+      <svg viewBox={`${x0} ${z0} ${breed} ${diep}`} style={svgVol}>
+        {ellipsen.map((e) => (
+          <ellipse key={`${e.x} ${e.z}`} cx={e.x} cy={e.z} rx={e.rx} ry={e.rz} fill="url(#stad-schaduw)" />
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+/** Alle uitknipsels van één plek, met hun schaduwen. */
+function plek(stukken: readonly Stuk[]): ReactNode {
+  return (
+    <>
+      <Schaduwen stukken={stukken} />
+      {stukken.map((stuk) => (
+        <Knip key={`${stuk.x} ${stuk.z}`} stuk={stuk} />
+      ))}
+    </>
+  );
+}
 
 function opOvaal(o: typeof MUUR_STAD, hoek: number) {
   const rad = (hoek * Math.PI) / 180;
   return { x: o.cx + o.rx * Math.cos(rad), z: o.cz + o.rz * Math.sin(rad) };
 }
+
+// Torens langs de muur van de linkeroeverstad (hoek in graden op het ovaal).
+const TORENS_STAD = [-160, -120, -60, -20, 20, 60, 120, 160];
+const TORENS_PAMELE = [-120, -40, 30, 100];
+
+// De inhoud van elke plek staat vast (ze hangt niet af van de stand): React
+// tekent ze één keer en slaat ze over wanneer de camera van halte wisselt.
+
+// de muur met torens en de Einepoort (noordkant van de stad)
+const MUUR = plek([
+  ...TORENS_STAD.map((hoek) => ({ ...opOvaal(MUUR_STAD, hoek), w: 6, h: 13, teken: <Toren /> })),
+  { x: -58, z: 6, w: 30, h: 24, teken: <Poort /> },
+  // de Eindries: een voorstad langs de heirweg buiten de poort
+  { x: -74, z: -22, w: 22, h: 10, teken: <HuizenRij aantal={6} zaad={41} /> },
+]);
+
+// de Markt, het stadhuis, de lakenhalle en Sint-Walburga
+const MARKT = plek([
+  { x: -25, z: 40, w: 20, h: 15, teken: <Lakenhalle /> },
+  { x: -84, z: 30, w: 30, h: 30, teken: <Walburga /> },
+  { x: -47, z: 46, w: 24, h: 32, teken: <Stadhuis /> },
+  { x: -96, z: 62, w: 34, h: 11, teken: <HuizenRij aantal={9} zaad={3} /> },
+  { x: -24, z: 64, w: 30, h: 11, teken: <HuizenRij aantal={8} zaad={5} /> },
+  { x: -64, z: 80, w: 38, h: 11, teken: <HuizenRij aantal={10} zaad={11} /> },
+  { x: -22, z: 22, w: 22, h: 10, teken: <HuizenRij aantal={6} zaad={13} /> },
+  { x: -100, z: 88, w: 20, h: 10, teken: <HuizenRij aantal={5} zaad={17} /> },
+]);
+
+// de oversteek naar Pamele en Pamele zelf
+const SCHELDE_PLEK = plek([
+  { x: 12, z: 58, w: 22, h: 10, draai: -28, teken: <Brug /> },
+  { x: -6, z: 44, w: 10, h: 10, teken: <Watermolen /> },
+  { x: 56, z: 56, w: 26, h: 27, teken: <Pamelekerk /> },
+  { x: 44, z: 80, w: 26, h: 10, teken: <HuizenRij aantal={7} zaad={23} /> },
+  { x: 72, z: 40, w: 18, h: 9, teken: <HuizenRij aantal={5} zaad={29} /> },
+  ...TORENS_PAMELE.map((hoek) => ({ ...opOvaal(MUUR_PAMELE, hoek), w: 5, h: 11, teken: <Toren /> })),
+]);
+
+// Ename: de abdij, het dorp en het Bos t'Ename op de helling
+const ENAME = plek([
+  { x: 46, z: -124, w: 34, h: 30, teken: <Abdij /> },
+  { x: 84, z: -104, w: 22, h: 8, teken: <HuizenRij aantal={6} zaad={31} landelijk /> },
+  ...[
+    [96, -140],
+    [108, -122],
+    [82, -154],
+    [116, -100],
+    [70, -162],
+  ].map(([x, z]) => ({ x, z, w: 9, h: 13, teken: <Boom donker /> })),
+]);
+
+// Eine: decor, scherp in het overzicht en bij de muur
+const EINE = plek([
+  { x: -114, z: -112, w: 18, h: 19, teken: <Einekerk /> },
+  { x: -136, z: -94, w: 18, h: 7, teken: <HuizenRij aantal={5} zaad={37} landelijk /> },
+]);
+
+// het landschap: knotwilgen in de meersen en bomen op de kouters
+const LANDSCHAP = plek([
+  ...[
+    [-34, -60],
+    [-48, -82],
+    [-20, -132],
+    [62, 6],
+    [76, -40],
+    [98, 120],
+    [116, 150],
+    [-60, -126],
+  ].map(([x, z]) => ({ x, z, w: 6, h: 8, teken: <Knotwilg /> })),
+  ...[
+    [-160, 60],
+    [-150, 90],
+    [150, 80],
+    [-30, 150],
+    [-160, -70],
+  ].map(([x, z]) => ({ x, z, w: 9, h: 13, teken: <Boom /> })),
+]);
+
+const VLOER = (
+  <>
+    <Vloer r={196} dikte={12} />
+    <OpDeVloer x={0} z={0} w={380} d={380}>
+      <Kaart />
+    </OpDeVloer>
+  </>
+);
 
 export default function Stad({ stand, rigRef }: { stand: StadStand; rigRef?: RefObject<HTMLDivElement | null> }) {
   // Eén plek tegelijk scherp: de rest gaat uit focus (behalve in het overzicht).
@@ -410,142 +604,13 @@ export default function Stad({ stand, rigRef }: { stand: StadStand; rigRef?: Ref
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.camera}>
         <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
-          <Vloer r={196} dikte={12} />
-          <OpDeVloer x={0} z={0} w={380} d={380}>
-            <Kaart />
-          </OpDeVloer>
-
-          {/* de muur met torens en de Einepoort (noordkant van de stad) */}
-          <Regio vaag={vaag("muur")}>
-            {TORENS_STAD.map((hoek) => {
-              const p = opOvaal(MUUR_STAD, hoek);
-              return (
-                <Uitknip key={hoek} x={p.x} z={p.z} w={6} h={13}>
-                  <Toren />
-                </Uitknip>
-              );
-            })}
-            <Uitknip x={-58} z={6} w={30} h={24}>
-              <Poort />
-            </Uitknip>
-            {/* de Eindries: een voorstad langs de heirweg buiten de poort */}
-            <Uitknip x={-74} z={-22} w={22} h={10}>
-              <HuizenRij aantal={6} zaad={41} />
-            </Uitknip>
-          </Regio>
-
-          {/* de Markt, het stadhuis, de lakenhalle en Sint-Walburga */}
-          <Regio vaag={vaag("markt")}>
-            <Uitknip x={-25} z={40} w={20} h={15}>
-              <Lakenhalle />
-            </Uitknip>
-            <Uitknip x={-84} z={30} w={30} h={30}>
-              <Walburga />
-            </Uitknip>
-            <Uitknip x={-47} z={46} w={24} h={32}>
-              <Stadhuis />
-            </Uitknip>
-            <Uitknip x={-96} z={62} w={34} h={11}>
-              <HuizenRij aantal={9} zaad={3} />
-            </Uitknip>
-            <Uitknip x={-24} z={64} w={30} h={11}>
-              <HuizenRij aantal={8} zaad={5} />
-            </Uitknip>
-            <Uitknip x={-64} z={80} w={38} h={11}>
-              <HuizenRij aantal={10} zaad={11} />
-            </Uitknip>
-            <Uitknip x={-22} z={22} w={22} h={10}>
-              <HuizenRij aantal={6} zaad={13} />
-            </Uitknip>
-            <Uitknip x={-100} z={88} w={20} h={10}>
-              <HuizenRij aantal={5} zaad={17} />
-            </Uitknip>
-          </Regio>
-
-          {/* de oversteek naar Pamele en Pamele zelf */}
-          <Regio vaag={vaag("schelde")}>
-            <Uitknip x={12} z={58} w={22} h={10} draai={-28}>
-              <Brug />
-            </Uitknip>
-            <Uitknip x={-6} z={44} w={10} h={10}>
-              <Watermolen />
-            </Uitknip>
-            <Uitknip x={56} z={56} w={26} h={27}>
-              <Pamelekerk />
-            </Uitknip>
-            <Uitknip x={44} z={80} w={26} h={10}>
-              <HuizenRij aantal={7} zaad={23} />
-            </Uitknip>
-            <Uitknip x={72} z={40} w={18} h={9}>
-              <HuizenRij aantal={5} zaad={29} />
-            </Uitknip>
-            {TORENS_PAMELE.map((hoek) => {
-              const p = opOvaal(MUUR_PAMELE, hoek);
-              return (
-                <Uitknip key={hoek} x={p.x} z={p.z} w={5} h={11}>
-                  <Toren />
-                </Uitknip>
-              );
-            })}
-          </Regio>
-
-          {/* Ename: de abdij, het dorp en het Bos t'Ename op de helling */}
-          <Regio vaag={vaag("ename")}>
-            <Uitknip x={46} z={-124} w={34} h={30}>
-              <Abdij />
-            </Uitknip>
-            <Uitknip x={84} z={-104} w={22} h={8}>
-              <HuizenRij aantal={6} zaad={31} landelijk />
-            </Uitknip>
-            {[
-              [96, -140],
-              [108, -122],
-              [82, -154],
-              [116, -100],
-              [70, -162],
-            ].map(([x, z], i) => (
-              <Uitknip key={i} x={x} z={z} w={9} h={13}>
-                <Boom donker />
-              </Uitknip>
-            ))}
-          </Regio>
-
-          {/* Eine en het landschap: decor, scherp in het overzicht */}
-          <Regio vaag={stand !== "overzicht" && stand !== "muur"}>
-            <Uitknip x={-114} z={-112} w={18} h={19}>
-              <Einekerk />
-            </Uitknip>
-            <Uitknip x={-136} z={-94} w={18} h={7}>
-              <HuizenRij aantal={5} zaad={37} landelijk />
-            </Uitknip>
-          </Regio>
-          <Regio vaag={stand !== "overzicht"}>
-            {[
-              [-34, -60],
-              [-48, -82],
-              [-20, -132],
-              [62, 6],
-              [76, -40],
-              [98, 120],
-              [116, 150],
-              [-60, -126],
-            ].map(([x, z], i) => (
-              <Uitknip key={i} x={x} z={z} w={6} h={8}>
-                <Knotwilg />
-              </Uitknip>
-            ))}
-            {[
-              [-160, 60],
-              [-150, 90],
-              [150, 80],
-              [-30, 150],
-              [-160, -70],
-            ].map(([x, z], i) => (
-              <Uitknip key={i} x={x} z={z} w={9} h={13}>
-                <Boom />
-              </Uitknip>
-            ))}
-          </Regio>
+          {VLOER}
+          <Regio vaag={vaag("muur")}>{MUUR}</Regio>
+          <Regio vaag={vaag("markt")}>{MARKT}</Regio>
+          <Regio vaag={vaag("schelde")}>{SCHELDE_PLEK}</Regio>
+          <Regio vaag={vaag("ename")}>{ENAME}</Regio>
+          <Regio vaag={stand !== "overzicht" && stand !== "muur"}>{EINE}</Regio>
+          <Regio vaag={stand !== "overzicht"}>{LANDSCHAP}</Regio>
         </div>
       </div>
     </div>

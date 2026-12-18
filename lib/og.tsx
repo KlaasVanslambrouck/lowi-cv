@@ -2,6 +2,7 @@
 import { join } from "node:path";
 import type { ReactNode } from "react";
 import { ImageResponse } from "next/og";
+import { LOG_INDEX, logPost, type LogSlug } from "@/content/logPosts";
 import { ogAltFor, ogSubtitleFor } from "@/content/role";
 import { SITE_URL, localizedPath } from "@/lib/site";
 import type { Bilingual, Language } from "@/types/content";
@@ -127,10 +128,12 @@ interface CvOgCardProps {
   subtitle: string;
   footer: string;
   motif: ReactNode;
+  /** Kleinere kop voor lange titels (log-posts). Standaard 96. */
+  titleSize?: number;
 }
 
 // Kaart in het donkere standaardthema, gebruikt door "/" en "/nidus".
-export function CvOgCard({ eyebrow, title, subtitle, footer, motif }: CvOgCardProps) {
+export function CvOgCard({ eyebrow, title, subtitle, footer, motif, titleSize = 96 }: CvOgCardProps) {
   return (
     <div
       style={{
@@ -183,8 +186,8 @@ export function CvOgCard({ eyebrow, title, subtitle, footer, motif }: CvOgCardPr
           <div
             style={{
               fontFamily: OG_FONT.serif,
-              fontSize: 96,
-              lineHeight: 1.04,
+              fontSize: titleSize,
+              lineHeight: titleSize < 96 ? 1.1 : 1.04,
               color: OG_COLORS.text,
             }}
           >
@@ -311,8 +314,8 @@ const NIDUS_OG_SUBTITLE: Bilingual = {
 };
 
 const NIDUS_OG_ALT: Bilingual = {
-  nl: "Nidus — case study door Klaas Vanslambrouck",
-  en: "Nidus — case study by Klaas Vanslambrouck",
+  nl: "Nidus: case study door Klaas Vanslambrouck",
+  en: "Nidus: case study by Klaas Vanslambrouck",
 };
 
 export function nidusOgAlt(language: Language): string {
@@ -336,6 +339,87 @@ export async function nidusOgImage(language: Language) {
   );
 }
 
+// --- Log -------------------------------------------------------------------
+
+// Een blad met regels: drie berichten onder elkaar, het bovenste gemarkeerd.
+// Enkel vormen, geen beelden uit de posts zelf (ook niet voor de kerstcase).
+const LOG_NODES: readonly MotifNode[] = [
+  { id: "a", x: 150, y: 170, r: 12, color: OG_COLORS.copper, glow: true },
+  { id: "a2", x: 400, y: 170, r: 5, color: OG_COLORS.text },
+  { id: "b", x: 150, y: 315, r: 9, color: OG_COLORS.blue },
+  { id: "b2", x: 340, y: 315, r: 5, color: OG_COLORS.text },
+  { id: "c", x: 150, y: 460, r: 9, color: OG_COLORS.violet },
+  { id: "c2", x: 370, y: 460, r: 5, color: OG_COLORS.text },
+];
+
+const LOG_LINKS: readonly (readonly [string, string])[] = [
+  ["a", "a2"],
+  ["b", "b2"],
+  ["c", "c2"],
+  ["a", "b"],
+  ["b", "c"],
+];
+
+const LOG_OG_BY: Bilingual = { nl: "door", en: "by" };
+
+// Lange titels krijgen een kleinere kop, zodat ze in drie regels passen.
+function logTitleSize(title: string): number {
+  if (title.length <= 16) return 96;
+  if (title.length <= 32) return 76;
+  return 64;
+}
+
+function logCard(
+  basePath: `/${string}`,
+  language: Language,
+  eyebrow: string,
+  title: string,
+  subtitle = "Klaas Vanslambrouck",
+) {
+  return (
+    <CvOgCard
+      eyebrow={eyebrow}
+      title={title}
+      titleSize={logTitleSize(title)}
+      subtitle={subtitle}
+      footer={ogFooterUrl(basePath, language)}
+      motif={<NetworkMotif width={480} height={630} nodes={LOG_NODES} links={LOG_LINKS} />}
+    />
+  );
+}
+
+// Een log-post: soort ("Proefcase", "Persoonlijk project …"), titel en naam.
+export function logOgAlt(slug: LogSlug, language: Language): string {
+  const post = logPost(slug);
+  return `${post.titel[language]}: ${post.soort[language]} ${LOG_OG_BY[language]} Klaas Vanslambrouck`;
+}
+
+export async function logOgImage(slug: LogSlug, language: Language) {
+  const post = logPost(slug);
+  return new ImageResponse(
+    logCard(post.basePath, language, post.soort[language], post.titel[language]),
+    { ...OG_SIZE, fonts: await loadOgFonts() },
+  );
+}
+
+// Het logoverzicht (/log).
+export function logIndexOgAlt(language: Language): string {
+  return `${LOG_INDEX.titel[language]} ${LOG_OG_BY[language]} Klaas Vanslambrouck`;
+}
+
+export async function logIndexOgImage(language: Language) {
+  return new ImageResponse(
+    logCard(
+      LOG_INDEX.basePath,
+      language,
+      "Klaas Vanslambrouck",
+      LOG_INDEX.titel[language],
+      LOG_INDEX.lead[language],
+    ),
+    { ...OG_SIZE, fonts: await loadOgFonts() },
+  );
+}
+
 // --- LOWI ------------------------------------------------------------------
 
 const LOWI_OG_KICKER: Bilingual = {
@@ -344,8 +428,8 @@ const LOWI_OG_KICKER: Bilingual = {
 };
 
 const LOWI_OG_ALT: Bilingual = {
-  nl: "LOWI — Lab of Wonder and Imagination, een persoonlijk lab van Klaas Vanslambrouck",
-  en: "LOWI — Lab of Wonder and Imagination, a personal lab by Klaas Vanslambrouck",
+  nl: "LOWI, Lab of Wonder and Imagination: een persoonlijk lab van Klaas Vanslambrouck",
+  en: "LOWI, Lab of Wonder and Imagination: a personal lab by Klaas Vanslambrouck",
 };
 
 export function lowiOgAlt(language: Language): string {

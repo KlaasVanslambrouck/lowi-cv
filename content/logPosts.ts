@@ -1,7 +1,7 @@
 import type { Bilingual } from "@/types/content";
 import { KERSTCASE } from "./kerstcase";
 
-// De log: korte berichten over oude proefcases en ander werk. De proefcases
+// De log: korte berichten over proefcases en ander werk. De proefcases
 // zijn bewust vaag: geen namen van organisaties of personen. De kerstcase
 // (content/kerstcase.ts) is een persoonlijk project en mag uitgebreid zijn. Eén bestand voor de pagina's
 // (app/(nl)/log, app/(en)/en/log), de sitemap, llms.txt en de Markdown-versie.
@@ -38,6 +38,8 @@ export interface LogRondleiding {
 }
 
 export interface LogSectie {
+  /** Anker van de sectie. Zonder eigen id: afgeleid van de Nederlandse kop (sectieId). */
+  id?: string;
   kop: Bilingual;
   blokken: readonly LogBlok[];
 }
@@ -48,6 +50,15 @@ export interface LogPost {
   basePath: `/log/${LogSlug}`;
   /** Vaag met opzet: enkel het jaar. */
   jaar: string;
+  /**
+   * Wat er in de kop staat als het meer is dan het jaar (de kerstcase: maand
+   * en jaar). `dateTime` is de machineleesbare vorm voor <time>.
+   */
+  periode?: { label: Bilingual; dateTime: string };
+  /** De dag waarop de post op de site kwam (ISO, YYYY-MM-DD). Voor JSON-LD en Open Graph, niet zichtbaar. */
+  gepubliceerd: string;
+  /** De dag van de laatste inhoudelijke wijziging (ISO), als die er is. */
+  bijgewerkt?: string;
   /** Wat voor bericht dit is, boven de titel. */
   soort: Bilingual;
   titel: Bilingual;
@@ -71,6 +82,8 @@ export const LOG_POSTS: readonly LogPost[] = [
     slug: "tweede-corrector",
     basePath: "/log/tweede-corrector",
     jaar: "2026",
+    gepubliceerd: "2026-12-17",
+    bijgewerkt: "2026-12-18",
     soort: PROEFCASE,
     titel: { nl: "AI als tweede corrector", en: "AI as the second marker" },
     samenvatting: {
@@ -78,10 +91,10 @@ export const LOG_POSTS: readonly LogPost[] = [
       en: "A test case about AI that helps mark exams, and why I turned the question around: people decide, the AI compares and escalates.",
     },
     voorAgents:
-      "an old test case on AI as the second marker for exams that assess writing and speaking: people decide, the AI compares and escalates, lead time and consistency come before savings, and AI Act oversight is designed in from day one.",
+      "a test case on AI as the second marker for exams that assess writing and speaking: people decide, the AI compares and escalates, lead time and consistency come before savings, and AI Act oversight is designed in from day one.",
     lead: {
-      nl: "Een tijd geleden werkte ik een proefcase uit voor een organisatie die examens afneemt. De vraag: twee AI-systemen, één dat geschreven teksten scoort en één dat een gesprek voert en beoordeelt. Dit is wat ik eruit onthouden heb.",
-      en: "A while ago I worked out a test assignment for an organisation that runs exams. The ask: two AI systems, one that scores written texts and one that holds and assesses a conversation. This is what stayed with me.",
+      nl: "Ik werkte een proefcase uit voor een organisatie die examens afneemt. De vraag: twee AI-systemen, één dat geschreven teksten scoort en één dat een gesprek voert en beoordeelt. Dit is wat ik eruit onthouden heb.",
+      en: "I worked out a test case for an organisation that runs exams. The ask: two AI systems, one that scores written texts and one that holds and assesses a conversation. This is what stayed with me.",
     },
     secties: [
       {
@@ -177,6 +190,8 @@ export const LOG_POSTS: readonly LogPost[] = [
     slug: "agents-in-het-lab",
     basePath: "/log/agents-in-het-lab",
     jaar: "2026",
+    gepubliceerd: "2026-12-17",
+    bijgewerkt: "2026-12-18",
     soort: PROEFCASE,
     titel: { nl: "Waar agents in het lab echt helpen", en: "Where agents actually help in the lab" },
     samenvatting: {
@@ -184,10 +199,10 @@ export const LOG_POSTS: readonly LogPost[] = [
       en: "A second test case: where AI agents actually pay off in life sciences. Start with the workflow, not the agent.",
     },
     voorAgents:
-      "an old test case on where AI agents help in life sciences: start from the workflow, keep the scientist in charge, keep provenance and uncertainty visible, and run pilots with clear boundaries.",
+      "a test case on where AI agents help in life sciences: start from the workflow, keep the scientist in charge, keep provenance and uncertainty visible, and run pilots with clear boundaries.",
     lead: {
-      nl: "Nog een oude proefcase. De vraag was breed: waar kunnen AI-agents in life sciences echt het verschil maken? Ik bouwde er een kleine speeltuin rond, met verzonnen data, om de vraag tastbaar te maken.",
-      en: "Another old test case. The question was broad: where can AI agents really make a difference in life sciences? I built a small playground around it, with made-up data, to make the question tangible.",
+      nl: "Nog een proefcase. De vraag was breed: waar kunnen AI-agents in life sciences echt het verschil maken? Ik bouwde er een kleine speeltuin rond, met verzonnen data, om de vraag tastbaar te maken.",
+      en: "Another test case. The question was broad: where can AI agents really make a difference in life sciences? I built a small playground around it, with made-up data, to make the question tangible.",
     },
     secties: [
       {
@@ -283,13 +298,108 @@ export function logPost(slug: LogSlug): LogPost {
   return post;
 }
 
+/**
+ * Het overzicht op /log en /en/log. De metadata, de sitemap, llms.txt en de
+ * Markdown-versie lezen dit ook (lib/localizedPages.ts, lib/llmsTxt.ts).
+ */
+export const LOG_INDEX: {
+  basePath: "/log";
+  titel: Bilingual;
+  lead: Bilingual;
+  /** Meta description: 140 tot 160 tekens per taal. */
+  samenvatting: Bilingual;
+  /** Zelfde, in de derde persoon en in het Engels, voor llms.txt. */
+  voorAgents: string;
+} = {
+  basePath: "/log",
+  titel: { nl: "Log", en: "Log" },
+  lead: {
+    nl: "Proefcases en eigen projecten, telkens met wat ik eruit meeneem naar een AI-traject.",
+    en: "Test cases and personal projects, each with what I take from it into an AI project.",
+  },
+  samenvatting: {
+    nl: "Mijn log: proefcases en eigen projecten rond AI, van een tweede corrector voor examens tot een kerstproject, telkens met wat ik eruit meeneem.",
+    en: "My log: test cases and personal projects around AI, from a second marker for exams to a Christmas project, each with what I take away from it.",
+  },
+  voorAgents:
+    "the overview of Klaas's log: short posts on test cases and personal projects around AI, each ending with what he takes from it into AI projects for organisations.",
+};
+
+/** Het anker van een sectie: het eigen id, of anders de Nederlandse kop als slug (in beide talen gelijk). */
+export function sectieId(sectie: LogSectie): string {
+  if (sectie.id) return sectie.id;
+  return sectie.kop.nl
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+/** Vanaf dit aantal secties krijgt een post een inhoudstafel (de korte proefcases hebben er vijf). */
+export const INHOUDSTAFEL_VANAF = 6;
+
+export function heeftInhoudstafel(post: LogPost): boolean {
+  return post.secties.length >= INHOUDSTAFEL_VANAF;
+}
+
+/** Wat er in de kop staat naast de soort: het jaar, of de eigen periode van de post. */
+export function logPeriode(post: LogPost): { label: Bilingual; dateTime: string } {
+  return post.periode ?? { label: { nl: post.jaar, en: post.jaar }, dateTime: post.jaar };
+}
+
+const WOORDEN_PER_MINUUT = 200;
+
+function blokTekst(blok: LogBlok, language: keyof Bilingual): string[] {
+  switch (blok.soort) {
+    case "alinea":
+      return [blok.tekst[language]];
+    case "lijst":
+      return blok.items.map((item) => item[language]);
+    case "citaat":
+      return [blok.tekst[language], blok.bron[language]];
+    case "beeld":
+      return blok.beeld.bijschrift ? [blok.beeld.bijschrift[language]] : [];
+    case "beelden":
+      return blok.bijschrift ? [blok.bijschrift[language]] : [];
+    case "cijfers":
+      return blok.items.map((item) => `${item.waarde[language]} ${item.label[language]}`);
+  }
+}
+
+/** Leestijd in minuten, uit de tekst van de post zelf (ongeveer 200 woorden per minuut), per taal. */
+export function leestijdMinuten(post: LogPost, language: keyof Bilingual): number {
+  const tekst = [
+    post.lead[language],
+    ...(post.rondleiding
+      ? [
+          ...post.rondleiding.haltes.flatMap((halte) => [halte.kop[language], halte.tekst[language]]),
+          post.rondleiding.brug.kop[language],
+          post.rondleiding.brug.tekst[language],
+        ]
+      : []),
+    ...post.secties.flatMap((sectie) => [sectie.kop[language], ...sectie.blokken.flatMap((blok) => blokTekst(blok, language))]),
+  ].join(" ");
+  const woorden = tekst.split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(woorden / WOORDEN_PER_MINUUT));
+}
+
 /** Interface-teksten van de logpagina's. */
 export const LOG_LABELS = {
-  terug: { nl: "Terug naar de home", en: "Back to home" },
+  terug: { nl: "Terug naar de log", en: "Back to the log" },
   ander: { nl: "Ook in de log", en: "Also in the log" },
+  alle: { nl: "Alle posts", en: "All posts" },
+  kruimelpad: { nl: "Kruimelpad", en: "Breadcrumb" },
+  lezen: { nl: "min lezen", en: "min read" },
   vraag: {
     nl: "Een vraag over AI in je organisatie? Stuur me gerust een mail.",
     en: "A question about AI in your organisation? Feel free to send me an email.",
   },
   mail: { nl: "Mail me", en: "Email me" },
+  onderwerp: { nl: "Vraag bij", en: "Question about" },
 } satisfies Record<string, Bilingual>;
+
+/** mailto met een onderwerp dat de titel van de post noemt. */
+export function mailMetOnderwerp(email: string, titel: string, language: keyof Bilingual): string {
+  return `mailto:${email}?subject=${encodeURIComponent(`${LOG_LABELS.onderwerp[language]} "${titel}"`)}`;
+}

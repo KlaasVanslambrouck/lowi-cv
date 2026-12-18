@@ -17,7 +17,7 @@ export default function NidusEnergyDetail({
 
   return (
     <div className={styles.energyDetail}>
-      <article className={styles.energyHero}>
+      <div className={styles.energyHero}>
         <svg
           className={styles.energyHeroScene}
           viewBox="0 0 900 300"
@@ -63,32 +63,32 @@ export default function NidusEnergyDetail({
           <span className={styles.liveDot} aria-hidden="true" />
           {t(detail.hero.badge)}
         </p>
-      </article>
+      </div>
 
-      <aside className={styles.energyTip}>
+      <div className={styles.energyTip}>
         <span aria-hidden="true">●</span>
         <p>{t(detail.tip)}</p>
-      </aside>
+      </div>
 
       <div className={styles.energyStats}>
         {detail.stats.map((stat) => (
-          <article key={stat.label.en} className={styles.energyStatCard}>
+          <div key={stat.label.en} className={styles.energyStatCard}>
             <p className={styles.detailEyebrow}>{t(stat.label)}</p>
             <p className={styles.energyStatValue}>
               <strong>{stat.value}</strong>
               <span>{stat.unit}</span>
             </p>
-          </article>
+          </div>
         ))}
       </div>
 
       <div className={styles.energyMainGrid}>
         <div className={styles.energyChartColumn}>
-          <article className={styles.energyChartCard}>
-            <header className={styles.energyCardHeader}>
+          <div className={styles.energyChartCard}>
+            <div className={styles.energyCardHeader}>
               <p className={styles.mockKop}>{t(detail.powerChart.title)}</p>
               <p>{t(detail.powerChart.subtitle)}</p>
-            </header>
+            </div>
 
             <svg
               className={styles.energyChart}
@@ -116,13 +116,13 @@ export default function NidusEnergyDetail({
                 points="58,88 82,82 105,91 129,76 152,84 176,79 199,92 223,86 246,95 270,89 293,99 316,93 340,106 363,121 387,145 410,134 434,161 457,149 481,168 504,142 528,154 551,126 580,137"
               />
             </svg>
-          </article>
+          </div>
 
-          <article className={styles.energyChartCard}>
-            <header className={styles.energyCardHeader}>
+          <div className={styles.energyChartCard}>
+            <div className={styles.energyCardHeader}>
               <p className={styles.mockKop}>{t(detail.gasChart.title)}</p>
               <p>{t(detail.gasChart.subtitle)}</p>
-            </header>
+            </div>
 
             <svg
               className={styles.energyChart}
@@ -154,18 +154,18 @@ export default function NidusEnergyDetail({
                 <rect x="467" y="151" width="14" height="21" rx="3" />
               </g>
             </svg>
-          </article>
+          </div>
         </div>
 
         <div className={styles.energySideColumn}>
-          <article className={styles.energyDeviceCard}>
-            <header className={styles.energyCardHeader}>
+          <div className={styles.energyDeviceCard}>
+            <div className={styles.energyCardHeader}>
               <p className={styles.mockKop}>
                 <span aria-hidden="true">🔌</span>
                 {t(detail.deviceCard.title)}
               </p>
               <p>{t(detail.deviceCard.subtitle)}</p>
-            </header>
+            </div>
             <div className={styles.energyDeviceControls}>
               <div className={styles.energyFakeSelect}>
                 <span>{t(detail.deviceCard.selectValue)}</span>
@@ -175,9 +175,9 @@ export default function NidusEnergyDetail({
                 {t(detail.deviceCard.buttonLabel)}
               </span>
             </div>
-          </article>
+          </div>
 
-          <article className={styles.energyPeakCard}>
+          <div className={styles.energyPeakCard}>
             <div className={styles.energyPeakHeading}>
               <p className={styles.mockKop}>{t(detail.peakCard.title)}</p>
               {detail.peakCard.statusOk ? (
@@ -203,9 +203,9 @@ export default function NidusEnergyDetail({
             <p className={styles.energyPeakRemaining}>
               {t(detail.peakCard.remaining)}
             </p>
-          </article>
+          </div>
 
-          <article className={styles.energyMeterCard}>
+          <div className={styles.energyMeterCard}>
             <p className={styles.mockKop}>{t(detail.meterCard.title)}</p>
             <p className={styles.energyMeterValue}>
               <strong>{detail.meterCard.value}</strong>
@@ -214,7 +214,7 @@ export default function NidusEnergyDetail({
             <p className={styles.energyMeterSubtitle}>
               {t(detail.meterCard.subtitle)}
             </p>
-          </article>
+          </div>
         </div>
       </div>
     </div>

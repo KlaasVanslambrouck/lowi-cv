@@ -46,7 +46,7 @@ interface Opties {
    */
   boog?: { positie: readonly number[]; zoom: number; perEenheid: number; max: number };
   /**
-   * Mobiel (≤ 760 px): meet op het kaartje (eerste kind van de halte) in
+   * Mobiele opstelling (zie MOBIEL): meet op het kaartje (eerste kind van de halte) in
    * plaats van op het midden van de halte. Zolang een kaartje door het
    * midden van het scherm loopt, blijft de camera op zijn plek; hij reist
    * enkel in de strook scène tussen twee kaartjes. Zo past de scène bij de
@@ -55,7 +55,9 @@ interface Opties {
   kaartAnker?: boolean;
 }
 
-const MOBIEL = "(max-width: 760px)";
+// AFSPRAAK "mobiele opstelling": exact dezelfde query als in
+// components/diorama/Scene.module.css (telefoons en tablets in portret).
+export const MOBIEL = "(max-width: 760px), (max-width: 1023px) and (orientation: portrait)";
 
 function metBoog(camera: number[], a: Camera, b: Camera, f: number, boog: NonNullable<Opties["boog"]>): number[] {
   const afstand = Math.hypot(...boog.positie.map((i) => (b[i] ?? 0) - (a[i] ?? 0)));

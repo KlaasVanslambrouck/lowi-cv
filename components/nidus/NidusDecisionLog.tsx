@@ -5,12 +5,13 @@ import type { NidusDecisionLogEntry } from "@/types/nidusCaseStudy";
 import { SketchScope } from "@/components/sketch/SketchScope";
 import Strike from "@/components/sketch/Strike";
 import { NIDUS_DECISION_STRIKES } from "@/components/nidus/nidusRedesignCopy";
-import type { Bilingual } from "@/types/content";
-
-const LES_LABEL: Bilingual = { nl: "Voor een organisatie:", en: "For an organisation:" };
+import { formatLongDate } from "@/content/role";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useSketchReveal } from "@/hooks/useSketchReveal";
+import type { Bilingual } from "@/types/content";
 import styles from "@/styles/nidus.module.css";
+
+const LES_LABEL: Bilingual = { nl: "Voor een organisatie:", en: "For an organisation:" };
 
 interface NidusDecisionLogProps {
   entries: NidusDecisionLogEntry[];
@@ -29,7 +30,8 @@ function DecisionEntry({ entry }: { entry: NidusDecisionLogEntry }) {
       <SketchScope state={sketchState}>
         <div className={styles.decisionMeta}>
           <time className={styles.decisionDate} dateTime={entry.date}>
-            {entry.date}
+            {/* voluit per taal; dateTime houdt de ISO-waarde */}
+            {t(formatLongDate(entry.date))}
           </time>
           {strike ? (
             <Strike

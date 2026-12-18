@@ -1,6 +1,7 @@
 /* ---------------------------------------------------------------------------
-   Design tokens + CSS-reset voor LOWI CV.
-   Component-specifieke styling leeft in styles/cv.module.css.
+   Design tokens + CSS-reset. De --cv-*-tokens hieronder zijn het oude palet:
+   de Nidus-mockup, /beheer en /prototype gebruiken ze nog. Het redesign heeft
+   zijn eigen tokens in styles/sketchbook.module.css.
 
    LET OP — dit is het huidige, definitieve kleurenpalet. Er bestond een
    eerdere spec met andere hexwaarden (ink #13141B, bone #EDE7DC, copper
@@ -164,13 +165,18 @@ ol {
   list-style: none;
 }
 
-h1,
-h2,
-h3,
-h4 {
+/* :where houdt de specificiteit op nul, zodat de regel voor het redesign
+   hieronder ([data-portfolio]) hem kan overschrijven. Elke klasse won al. */
+:where(h1, h2, h3, h4) {
   font-family: var(--cv-font-serif);
   font-weight: 500;
   line-height: 1.15;
+}
+
+/* Redesign: koppen erven de bodyfamilie (Karla). Koppen met een eigen klasse
+   (Alfa Slab One) zetten hun familie zelf. */
+:where([data-portfolio]) :where(h1, h2, h3, h4) {
+  font-family: inherit;
 }
 
 code,
@@ -208,4 +214,72 @@ pre {
 /* skip-link-doel: de focus mag erop landen zonder rand rond de hele pagina */
 #inhoud:focus {
   outline: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Redesign (schetsboek): globale regels die enkel gelden waar
+   components/PortfolioDesign.tsx staat (attribuut data-portfolio). /beheer,
+   /prototype en de kerstpagina's blijven zoals ze waren.
+--------------------------------------------------------------------------- */
+
+/* Focus en ankers nooit onder de plakkende header (WCAG 2.4.11). 76 px =
+   de SiteHeader; --anker-extra zet een pagina met een plakkende
+   hoofdstukbalk zelf op html. */
+html:has([data-portfolio]) {
+  scroll-padding-top: calc(76px + var(--anker-extra, 0px) + 16px);
+}
+
+/* lage schermen: de header plakt daar niet */
+@media (max-height: 500px) {
+  html:has([data-portfolio]) {
+    scroll-padding-top: calc(var(--anker-extra, 0px) + 16px);
+  }
+}
+
+/* Eén focusring: teal, 3 px. Lage specificiteit: een component met een eigen
+   ring wint. */
+:where([data-portfolio]) :focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+/* De knop "Beweging" uit doet hetzelfde als prefers-reduced-motion hierboven.
+   Geen animation: none, want schetsaccenten en reveals halen hun eindstand
+   uit de animatie (fill-mode). */
+html[data-beweging="uit"]:has([data-portfolio]) {
+  scroll-behavior: auto;
+}
+
+html[data-beweging="uit"] [data-portfolio] *,
+html[data-beweging="uit"] [data-portfolio] *::before,
+html[data-beweging="uit"] [data-portfolio] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html:has([data-portfolio]),
+  html:has([data-portfolio]) body {
+    background: #fff;
+    color: #000;
+  }
+
+  /* achter externe links het adres; niet achter mailto of interne links */
+  [data-portfolio] a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    overflow-wrap: anywhere;
+  }
+
+  [data-portfolio] * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
 }

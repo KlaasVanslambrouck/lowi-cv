@@ -2,12 +2,21 @@
    LOWI-pagina, redesign. Bron: docs/redesign/artboards/Lowi.dc.html
    (.celgrid/.celstick/.chbar/.chnav/.chap/.two/.nx). Tokens uit
    styles/sketchbook.module.css. Inhoud max. 1248 px breed, zoals de andere
-   pagina's; mobiel 1.25rem rand.
+   pagina's; mobiel 1.25rem rand. Lopende tekst en labels staan op de schaal
+   van de site (--tekst-1 tot --tekst-5); de display-koppen houden hun clamp.
 --------------------------------------------------------------------------- */
 
 /* de ingezoomde papieren cel mag de pagina niet breder maken */
 .pagina {
+  /* hoogte van de plakkende hoofdstukbalk (0 waar hij niet plakt) */
+  --balk-hoogte: 54px;
   overflow-x: clip;
+}
+
+/* AFSPRAAK met de shell (app/globals.css): ankers en focus vallen onder de
+   header plus deze balk. */
+:global(html):has(.hoofdstukBalk) {
+  --anker-extra: 54px;
 }
 
 .pagina :is(a, summary, button):focus-visible {
@@ -19,7 +28,7 @@
 .eyebrow {
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.1625rem;
   line-height: 1.3;
   text-transform: uppercase;
@@ -93,24 +102,24 @@
 
 .celPlek {
   position: sticky;
-  top: 76px;
+  top: var(--header-offset, 76px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - var(--header-offset, 76px));
+  min-height: calc(100svh - var(--header-offset, 76px));
   padding: 12px 0 24px;
 }
 
 .cel {
   width: min(100%, 720px, calc(100vh - 150px));
+  width: min(100%, 720px, calc(100svh - 150px));
 }
 
-/* nummerknoppen onder de cel: alleen mobiel; boven de 3D-cel */
+/* nummerknoppen onder de cel: alleen in de mobiele opstelling */
 .hoofdstukKnoppen {
-  position: relative;
-  z-index: 3;
   display: none;
   justify-content: center;
   gap: 4px;
@@ -126,7 +135,7 @@
   border-radius: 999px;
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: var(--tekst-1, 0.8125rem);
   text-decoration: none;
 }
 
@@ -179,7 +188,7 @@
 
 .introTekst {
   color: var(--ink2);
-  font-size: 1.25rem;
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.6;
 }
 
@@ -191,16 +200,6 @@
   margin-top: 14px;
 }
 
-.scrollHint {
-  color: var(--accent);
-  font-family: var(--font-display);
-  font-size: 1.625rem;
-  line-height: 1.3;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 8px;
-}
-
 /* ===== Hoofdstukbalk (desktop) ===== */
 
 /* Rustiger (feat/diorama-paginas): enkel nummers; de naam verschijnt bij het
@@ -210,7 +209,7 @@
   margin-left: 6px;
 }
 
-.hoofdstukBalk a:not([aria-current]):not(:hover):not(:focus-visible) .balkNaam {
+.hoofdstukBalk a:not([aria-current]):not([data-start]):not(:hover):not(:focus-visible) .balkNaam {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -219,15 +218,35 @@
   white-space: nowrap;
 }
 
+/* De balk heeft de kleur van de pagina, is wat breder dan de kaartjes en
+   loopt naar onder zacht uit: een kaartje dat eronder schuift, vervaagt in
+   plaats van afgeknipt te worden. */
 .hoofdstukBalk {
   position: sticky;
-  top: 76px;
+  top: var(--header-offset, 76px);
   z-index: 8;
+  margin-inline: -24px;
+  padding-inline: 24px;
+  background-color: var(--paper);
+}
+
+.hoofdstukBalk::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 32px;
+  background: linear-gradient(var(--paper), color-mix(in srgb, var(--paper) 0%, transparent));
+  pointer-events: none;
+}
+
+.balkLijst {
   display: flex;
-  gap: 16px;
+  gap: 4px;
+  /* de links hebben 6 px lucht voor de focusring; de nummers blijven op de
+     rand van de kaartjes staan */
+  margin-inline: -6px;
   overflow-x: auto;
   border-bottom: 1px solid color-mix(in srgb, var(--rule) 70%, transparent);
-  background-color: var(--paper);
   scrollbar-width: none;
 }
 
@@ -236,12 +255,17 @@
   align-items: center;
   gap: 7px;
   min-height: 52px;
-  margin-bottom: -2px;
+  padding-inline: 6px;
   border-bottom: 3px solid transparent;
   color: var(--ink);
-  font-size: 0.84375rem;
+  font-size: var(--tekst-1, 0.8125rem);
   text-decoration: none;
   white-space: nowrap;
+}
+
+/* binnenring: de lijst scrollt horizontaal en zou een buitenring afsnijden */
+.hoofdstukBalk a:focus-visible {
+  outline-offset: -3px;
 }
 
 .hoofdstukBalk a b {
@@ -259,6 +283,26 @@
   color: var(--accent);
 }
 
+/* Lage schermen (400 % zoom, telefoon in landscape): de balk plakt niet,
+   anders nemen header en balk samen het halve beeld in. */
+@media (max-height: 500px) {
+  .pagina {
+    --balk-hoogte: 0px;
+  }
+
+  :global(html):has(.hoofdstukBalk) {
+    --anker-extra: 0px;
+  }
+
+  .hoofdstukBalk {
+    position: static;
+  }
+
+  .hoofdstukBalk::after {
+    display: none;
+  }
+}
+
 /* ===== Hoofdstukken ===== */
 
 .hoofdstuk {
@@ -269,20 +313,28 @@
   min-height: 760px;
   padding: 96px 0 80px;
   border-top: 2px dashed var(--rule);
-  scroll-margin-top: 140px;
+  /* de ruimte onder header en balk komt van scroll-padding-top op html */
 }
 
 .hoofdstuk:first-of-type {
   border-top: 0;
 }
 
+/* een hoofdstuklink zet de focus op het hoofdstuk (tabindex -1): de lezer
+   en de schermlezer staan dan in het hoofdstuk, zonder ring rond de sectie */
+.hoofdstuk:focus {
+  outline: none;
+}
+
 .hoofdstukDeling {
-  min-height: 1100px;
+  min-height: 0;
 }
 
 /* De papieren cel loopt ingezoomd onder de tekst door (de cel is de scène);
    de tekst staat daarom op een papieren kaartje erboven. */
 .kaartje {
+  /* de kop schaalt mee met de breedte van het kaartje (zie .hoofdstukTitel) */
+  container-type: inline-size;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -324,7 +376,7 @@
   margin-bottom: 6px;
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.12rem;
   text-transform: uppercase;
 }
@@ -332,7 +384,11 @@
 /* Op het kaartje: één leesbare kolom in plaats van twee smalle, en een
    kleinere titel (één display-element, rustiger). */
 .kaartje .hoofdstukTitel {
-  font-size: clamp(2.25rem, 3.2vw, 3.25rem);
+  /* begrensd op de kaartbreedte: de langste kop ("De mitochondriën") past
+     dan altijd op één regel; een nog langer woord breekt af. */
+  font-size: clamp(1.5rem, 10.4cqi, 3.25rem);
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 
 .kaartje .twee {
@@ -347,15 +403,11 @@
   border-left: 0;
 }
 
-.kaartje .tweeLink {
-  display: none;
-}
-
 .nummer {
   /* een tikje naar de inkt: 4,5:1 op het kaartje (review 17/12) */
   color: color-mix(in srgb, var(--accent) 84%, var(--ink));
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.1625rem;
   text-transform: uppercase;
 }
@@ -372,7 +424,7 @@
 .kernzin {
   color: var(--ink);
   font-weight: 700;
-  font-size: 1.375rem;
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.35;
 }
 
@@ -389,25 +441,6 @@
 .twee > div + div {
   padding-left: 40px;
   border-left: 1.5px solid var(--rule);
-}
-
-.tweeLink {
-  position: absolute;
-  top: -16px;
-  left: 50%;
-  width: 60px;
-  max-width: none;
-  height: 30px;
-  margin-left: -30px;
-  overflow: visible;
-}
-
-.tweeLink path {
-  fill: none;
-  stroke: var(--teal);
-  stroke-width: 2.2;
-  stroke-dasharray: 5 5;
-  stroke-linecap: round;
 }
 
 /* overschrijft de h3-regel uit app/globals.css */
@@ -430,14 +463,13 @@
 
 .tweeTekst {
   color: var(--ink2);
-  font-size: 1.0625rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.62;
 }
 
 /* Uitklapper "Van idee naar systeem · Nidus" */
 .bewijs {
   margin-top: 14px;
-  padding: 0 22px;
   border: 2px solid var(--ink);
   border-radius: 10px;
   background-color: var(--card);
@@ -450,10 +482,23 @@
   align-items: center;
   gap: 12px;
   min-height: 56px;
+  padding: 0 22px;
+  /* de ring volgt de rand van het kader (één contour, niet twee) */
+  border-radius: 8px;
   font-weight: 700;
   font-size: 1rem;
   list-style: none;
   cursor: pointer;
+}
+
+.pagina .bewijs summary:focus-visible {
+  border-radius: 8px;
+}
+
+/* bij focus enkel de ring: de harde schaduw ernaast leest anders als een
+   tweede, verschoven contour */
+.bewijs:has(summary:focus-visible) {
+  box-shadow: none;
 }
 
 .bewijs summary::-webkit-details-marker {
@@ -474,22 +519,39 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding-bottom: 20px;
+  padding: 0 22px 20px;
 }
 
-/* Drie deelstanden van de deling */
+/* Drie deelstanden van de deling: een compacte lijst op een eigen kaartje
+   dat onder de hoofdstukbalk blijft plakken terwijl de cel deelt. De
+   scrollafstand zit in .deelRuimte, buiten het kaartje. */
+.deelKaart {
+  gap: 12px;
+  padding-block: 18px 20px;
+}
+
+@media (min-height: 560px) {
+  .deelKaart {
+    position: sticky;
+    top: calc(var(--header-offset, 76px) + var(--balk-hoogte) + 16px);
+  }
+}
+
 .deelstappen {
   display: flex;
   flex-direction: column;
-  margin-top: 34px;
 }
 
 .deelstap {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  min-height: 220px;
-  padding-top: 8px;
+  align-items: center;
+  gap: 14px;
+  min-height: 46px;
+  padding-block: 6px;
+  color: var(--ink2);
+}
+
+.deelstap + .deelstap {
   border-top: 1.5px dashed var(--rule);
 }
 
@@ -497,34 +559,57 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
-  border: 2px solid var(--ink);
+  border: 1.5px solid var(--mute);
   border-radius: 50%;
-  color: var(--ink);
+  color: var(--ink2);
   font-weight: 700;
+  font-size: var(--tekst-2, 0.9375rem);
   transition:
     background-color 300ms ease,
+    border-color 300ms ease,
     color 300ms ease;
 }
 
+/* actieve stap: gevuld bolletje én vette tekst (niet enkel kleur) */
 .deelstapActief {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.deelstapActief .deelstapLetter {
+  border-color: var(--ink);
   background-color: var(--ink);
   color: var(--paper);
 }
 
 .deelstapTekst {
-  padding-top: 5px;
-  font-size: 1.0625rem;
-  line-height: 1.5;
+  font-size: var(--tekst-3, 1.0625rem);
+  line-height: 1.4;
 }
 
 .deelstappenNoot {
-  margin-top: 6px;
   color: var(--mute);
-  font-size: 0.9375rem;
+  font-size: var(--tekst-2, 0.9375rem);
   line-height: 1.5;
+}
+
+.deelRuimte {
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.deelHalte {
+  height: 300px;
+}
+
+/* de laatste stand gaat in op het midden van het scherm: daarna moet de cel
+   nog een tijd blijven staan voor de sectie eindigt */
+.deelHalte:last-child {
+  height: calc(50svh + 220px);
 }
 
 /* ===== Projecten ===== */
@@ -536,7 +621,6 @@
   gap: 72px;
   padding: 112px max(96px, calc((100% - 1248px) / 2));
   border-top: 2px dashed var(--rule);
-  scroll-margin-top: 76px;
 }
 
 .projecten:focus {
@@ -560,7 +644,7 @@
 
 .projectenTekst {
   color: var(--ink2);
-  font-size: 1.1875rem;
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.62;
 }
 
@@ -621,7 +705,7 @@
   border-radius: 999px;
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.125rem;
   line-height: 1.3;
   text-transform: uppercase;
@@ -645,7 +729,7 @@
 .kaartTagline {
   color: var(--ink);
   font-weight: 700;
-  font-size: 1.25rem;
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.35;
 }
 
@@ -665,9 +749,22 @@
 
 /* ===== Mobiel: kleine sticky cel bovenaan, nummerknoppen ===== */
 
-@media (max-width: 760px) {
+/* Geldt onder 900 px en altijd in tablet-portret: daarboven pas zijn de
+   kaartjes naast de cel breed genoeg om te lezen. */
+@media (max-width: 900px), (max-width: 1023px) and (orientation: portrait) {
   /* Mobiel = hetzelfde systeem als home en Nidus: de cel staat sticky als
      scène bovenaan, de hoofdstukken schuiven er als papieren kaartjes over. */
+  .pagina {
+    --balk-hoogte: 0px;
+    /* onderkant van de cel met haar nummerknoppen, gemeten vanaf de header */
+    --cel-onder: calc(10px + min(82vw, 40svh) + 6px + 44px);
+  }
+
+  /* de balk is hier verborgen: ankers hoeven er niet onder te passen */
+  :global(html):has(.hoofdstukBalk) {
+    --anker-extra: 0px;
+  }
+
   .celgrid {
     display: block;
     padding: 0 1.25rem;
@@ -678,14 +775,13 @@
   }
 
   .celPlek {
-    top: 76px;
     z-index: 1;
     justify-content: flex-start;
     gap: 6px;
     margin: 0 -1.25rem;
     padding: 10px 1.25rem 0;
-    height: calc(100vh - 76px);
-    height: calc(100svh - 76px);
+    height: calc(100vh - var(--header-offset, 76px));
+    height: calc(100svh - var(--header-offset, 76px));
     min-height: 0;
     overflow: hidden;
     background-color: var(--paper);
@@ -696,8 +792,8 @@
   }
 
   .tekstKolom {
-    margin-top: calc(-100vh + 76px);
-    margin-top: calc(-100svh + 76px);
+    margin-top: calc(-100vh + var(--header-offset, 76px));
+    margin-top: calc(-100svh + var(--header-offset, 76px));
   }
 
   .tekstKolom::before {
@@ -705,14 +801,43 @@
   }
 
   .kaartje {
+    align-self: center;
+    width: 100%;
+    max-width: 560px;
     margin: 0;
     padding: 22px 20px 24px;
     gap: 16px;
   }
 
+  .intro {
+    align-items: center;
+  }
+
+  /* Een eigen plakkende laag zonder hoogte, net onder de cel: tussen de
+     cel en de kaartjes in. Krijgt een knop toetsenbordfocus, dan komt de rij
+     boven de kaartjes te liggen, op papier (WCAG 2.4.11). */
   .hoofdstukKnoppen {
+    position: sticky;
+    top: calc(var(--header-offset, 76px) + var(--cel-onder) - 44px);
+    z-index: 2;
     display: flex;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    height: 0;
+    /* ook waar de header niet plakt (laag scherm) en de pagina nog bovenaan
+       staat, hoort de rij onder de cel: haar plaats in de stroom is dezelfde
+       als haar plakpositie */
+    margin-top: calc(var(--cel-onder) - 44px);
+    margin-bottom: calc(44px - var(--cel-onder));
+  }
+
+  .hoofdstukKnoppen:has(a:focus-visible) {
+    z-index: 9;
+  }
+
+  .hoofdstukKnoppen:has(a:focus-visible) a:not([aria-current="step"]) {
+    background-color: var(--paper);
+    box-shadow: 0 0 0 4px var(--paper);
+    color: var(--ink);
   }
 
   .hoofdstukBalk {
@@ -723,7 +848,7 @@
      introkaartje staat even hoog als de hoofdstukken, zodat de boodschap
      in het eerste scherm staat (UX-onderzoek 17/12). */
   .intro {
-    min-height: calc(100svh - 76px);
+    min-height: calc(100svh - var(--header-offset, 76px));
     justify-content: flex-start;
     padding: 30svh 0 6svh;
   }
@@ -733,7 +858,6 @@
     min-height: 100svh;
     padding: 30svh 0 8svh;
     border-top: 0;
-    scroll-margin-top: 0;
   }
 
   .twee {
@@ -748,12 +872,26 @@
     border-left: 0;
   }
 
-  .tweeLink {
-    display: none;
+  /* het lijstje plakt net onder de cel: de cel blijft erboven zichtbaar
+     terwijl ze deelt */
+  .deelKaart {
+    gap: 10px;
+    padding-block: 14px 16px;
+    top: calc(var(--header-offset, 76px) + var(--cel-onder) + 12px);
   }
 
-  .deelstap {
-    min-height: 90px;
+  /* de haltes beginnen ter hoogte van het lijstje, zodat de eerste stand
+     niet langer duurt dan de andere */
+  .deelRuimte {
+    margin-top: -200px;
+  }
+
+  .deelHalte {
+    height: 240px;
+  }
+
+  .deelHalte:last-child {
+    height: calc(50svh + 240px);
   }
 
   .projecten {
@@ -768,6 +906,19 @@
 
   .kaart {
     padding: 24px;
+  }
+}
+
+/* laag scherm in de mobiele opstelling: het lijstje plakt niet (het past
+   niet onder de cel), dus er is ook minder scrollafstand nodig */
+@media (max-height: 559px) {
+  .deelRuimte {
+    margin-top: 0;
+  }
+
+  .deelHalte,
+  .deelHalte:last-child {
+    height: 120px;
   }
 }
 

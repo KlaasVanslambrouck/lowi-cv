@@ -1,0 +1,37 @@
+/* Eigen regels van de Nidus-scène bovenop de gedeelde opmaak
+   (components/diorama/Scene.module.css). Enkel de korte intro op lage
+   schermen: daar moet het huis met het nest boven het titelkaartje zichtbaar
+   blijven. De queries volgen de mobiele opstelling van Scene.module.css
+   (telefoons, en tablets in portret), beperkt tot lage schermen. */
+
+@media (max-width: 760px) and (max-height: 780px), (max-width: 1023px) and (orientation: portrait) and (max-height: 780px) {
+  /* De tweede zin van de pitch valt visueel weg; schermlezers lezen hem nog. */
+  .zinKort {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* de drie ankerlinks op één regel (dubbele klasse: wint van .pageNav) */
+  .introNav.introNav {
+    flex-wrap: nowrap;
+    gap: 4px 14px;
+    font-size: var(--tekst-2, 0.9375rem);
+    white-space: nowrap;
+  }
+}
+
+/* Heel laag scherm (telefoon in landscape): enkel de eerste zin. */
+@media (orientation: landscape) and (max-width: 1023px) and (max-height: 500px) {
+  .zinLaag {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
