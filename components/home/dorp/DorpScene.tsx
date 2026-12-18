@@ -11,6 +11,7 @@ import { aanbodBewijs, aanbodBewijsZin } from "@/components/home/aanbodBewijs";
 import { cvMaand } from "@/components/home/cvVersie";
 import { rondleiding as copy, type AanbodPunt } from "@/components/home/rondleidingCopy";
 import { GESLOTEN_TEASERS } from "@/content/gesloten/openbaar";
+import { ROLE } from "@/content/role";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useSectionTracking } from "@/hooks/useSectionTracking";
 import { useSketchReveal } from "@/hooks/useSketchReveal";
@@ -241,7 +242,7 @@ const Kaarten = memo(function Kaarten({ content }: DorpSceneProps) {
           <h2 id="contact-titel" className={scene.kop}>{t(copy.contactKop)}</h2>
           <p className={scene.tekst}>{t(copy.contactTekst)}</p>
           {/* de relatie met het bureau hoort bij de vraag "wie mail ik?" */}
-          <p className={styles.klein}>{t(copy.contactBureau)}</p>
+          <p className={scene.tekst}>{metWerkgeverLink(t(copy.contactBureau))}</p>
           <div className={styles.mailRij}>
             <a id="contact-adres" className={styles.mail} href={mailto(contact.email, t(copy.mailOnderwerpContact))}>
               {contact.email}
@@ -270,6 +271,22 @@ const Kaarten = memo(function Kaarten({ content }: DorpSceneProps) {
     </div>
   );
 });
+
+// de eerste vermelding van de werkgever in een zin wordt een link naar zijn site
+function metWerkgeverLink(zin: string) {
+  const { name, url } = ROLE.employer;
+  const i = zin.indexOf(name);
+  if (i === -1 || !url) return zin;
+  return (
+    <>
+      {zin.slice(0, i)}
+      <a className={styles.aanbodLink} href={url} target="_blank" rel="noopener noreferrer">
+        {name}
+      </a>
+      {zin.slice(i + name.length)}
+    </>
+  );
+}
 
 export default function DorpScene({ content }: DorpSceneProps) {
   // de container met alle [data-phase]-haltes: het podium leest er de stand

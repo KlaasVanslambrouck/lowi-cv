@@ -135,11 +135,12 @@ export const rondleiding = {
   // stop 6: de brievenbus
   contactEyebrow: { nl: "Contact", en: "Contact" },
   contactKop: { nl: "Zullen we eens praten?", en: "Shall we talk?" },
-  // relatie met het bureau (beslissing Klaas 17/12): trajecten lopen normaal
-  // via In The Pocket, maar een klant mag ook via Klaas binnenkomen
+  // relatie met het bureau (beslissing Klaas 17/12, aangescherpt 18/12): Klaas
+  // is geen zelfstandige; trajecten lopen via In The Pocket, maar een klant
+  // mag ook via Klaas binnenkomen
   contactBureau: {
-    nl: "Grotere trajecten lopen via In The Pocket. Een eerste gesprek kan gerust rechtstreeks met mij.",
-    en: "Larger projects run through In The Pocket. A first conversation can happen directly with me.",
+    nl: "Ik ben geen zelfstandige: ik werk als AI Transformation Expert bij In The Pocket. Trajecten lopen dus via In The Pocket, maar een eerste gesprek kan gerust rechtstreeks met mij.",
+    en: "I'm not a freelancer: I work as an AI Transformation Expert at In The Pocket. Projects therefore run through In The Pocket, but a first conversation can happen directly with me.",
   },
   // reactietijd (beslissing Klaas 18/12): een belofte, dus enkel hier wijzigen
   contactAntwoord: { nl: "Ik antwoord meestal binnen twee werkdagen.", en: "I usually reply within two working days." },
