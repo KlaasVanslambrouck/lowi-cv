@@ -1,3 +1,5 @@
+> **Verouderd (archief).** Dit document beschrijft de site van juli 2026, van voor de diorama-pagina's, de log en het huidige agent-oppervlak. Het staat hier enkel als historiek. De actuele toestand staat in `AGENTS.md`, `ARCHITECTURE.md` en `docs/redesign-3d/DIORAMA.md`.
+
 # AUDIT — lowi-cv (2026-07-06)
 
 Onafhankelijke review van de huidige staat van het project, uitgevoerd op commit

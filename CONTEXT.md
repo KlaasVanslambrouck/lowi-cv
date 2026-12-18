@@ -1,50 +1,77 @@
-# Context — klaasvanslambrouck.dev
+# Context: klaasvanslambrouck.dev
 
-Woordenlijst van de portfolio-site. Enkel begrippen, geen implementatie.
+Woordenlijst van de portfolio-site. Enkel begrippen, geen implementatie. De
+ontwerpkeuzes staan in `docs/redesign-3d/DIORAMA.md`, de werkafspraken in
+`AGENTS.md`.
 
 ## Begrippen
 
 **Schetsboek**
-De visuele laag van handgetekende accenten over de content: fluo (*Highlight*), onderlijning, doorhaling, annotatie in de marge (*MarginNote*), pijl en stempel. Het schetsboek blijft in elke weergave bestaan, ook zonder 3D.
+De visuele laag van handgetekende accenten over de inhoud: fluo, onderlijning, doorhaling, annotatie, pijl en stempel. Het schetsboek hoort bij elke weergave, ook bij de rustige weergave en de print.
 _Niet:_ scratchboek, kladboek.
 
 **Fluo**
 Een accent uit het schetsboek dat een stuk tekst markeert alsof er een markeerstift over gaat.
 
 **Annotatie**
-Een korte notitie in de marge van het schetsboek die commentaar geeft bij de content. Het is echte, leesbare tekst, geen decoratie.
+Een korte notitie in de marge die commentaar geeft bij de inhoud. Het is echte, leesbare tekst, geen decoratie.
 
-**Wereld**
-De 3D-scène die de site vormt. Je navigeert door de wereld, maar de wereld is nooit de enige plek waar content staat.
+**Diorama**
+Een papieren kijkdoos in 3D: vellen papier op verschillende dieptes, met schaduw. Elke hoofdpagina heeft er een: het dorp op de home, de cel op LOWI, het poppenhuis op Nidus.
+_Niet:_ wereld, 3D-wereld (dat is Oudenaarde 1550, een apart project).
+
+**Scène**
+Het diorama zoals het op een pagina staat. De scène is de pagina: ze vult het scherm, en de inhoud schuift er op kaartjes overheen. De scène zelf is decoratief; alle inhoud staat in de kaartjes.
+
+**Camera**
+Het standpunt van waaruit je de scène ziet. De camera volgt de scroll, met lichte inertie, en glijdt van halte naar halte.
+
+**Halte**
+Een punt in de scroll waar de camera stilstaat bij één plek. Elke halte hoort bij één kaartje.
 
 **Plek**
-Een herkenbaar deel van de wereld dat bij één onderwerp hoort (bv. LOWI, Nidus). Elke plek staat op een eigen plateau en heeft een eigen URL of anker.
+Een herkenbaar deel van een scène dat bij één onderwerp hoort, bijvoorbeeld de serre van LOWI in het dorp of de zolder in het poppenhuis. Er is altijd één plek tegelijk scherp; de rest wijkt naar de achtergrond.
 
-**Held-object**
-Het herkenbare model dat een plek voorstelt (bv. het huisje met het nest voor Nidus).
+**Kaartje**
+Een papieren kaart met de inhoud van één halte: een kop, een korte tekst en hoogstens een link. Kaartjes zijn gewone, leesbare tekst.
 
-**Pop-up-wereld**
-De vorm van de wereld: het schetsboek slaat open, de camera duikt erin en de pagina wordt een miniatuurlandschap met de plekken op gloeiende plateaus. Na de opening is het boek zelf niet meer te zien. De bezoeker kan de wereld ronddraaien en plekken aantikken.
+**Beweging-knop**
+De knop waarmee de bezoeker alle beweging uitzet. Zonder eigen keuze volgt hij de instelling van het toestel voor minder beweging. Met beweging uit springt de camera van halte naar halte.
 
-**Paneel**
-De korte versie van een plek. Het opent in de wereld wanneer je de plek aantikt en linkt door naar de volledige pagina van die plek.
+**Rustige weergave / print**
+De pagina zonder beweging en zonder scène: dezelfde inhoud als een vlak, leesbaar blad. Bedoeld voor wie snel wil lezen of afdrukken, zoals een recruiter met de CV.
 
-**Fallback**
-De weergave zonder live 3D (geen WebGL, reduced motion, zuinig toestel). Die toont dezelfde content als een vlak schetsboek. Het is een volwaardige weergave, geen foutmelding.
+**Log**
+De plek voor korte berichten over proefcases en eigen projecten, met een overzicht.
 
-**Rustige weergave**
-De fallback die de bezoeker zelf kiest: het vlakke schetsboek met de volledige CV, zonder 3D. Bedoeld voor wie snel wil lezen of afdrukken.
+**Log-post**
+Eén bericht in de log. Een rustige leespagina zonder eigen diorama.
 
-**CV-samenvatting**
-De eerste opengeslagen pagina van het schetsboek: wie, rol, werkgever, kernvaardigheden, contact en de PDF. Ze is altijd meteen zichtbaar, voordat de wereld openvouwt.
+**Proefcase**
+Een log-post over een oefencase, bewust vaag gehouden: zonder klant, werkgever of personen.
 
-**Blauwdrukmodus**
-Wat de X-ray-knop met de wereld doet: alles wordt blauwdruk, en per plek tonen annotaties hoe het gebouwd is.
+**Gesloten post**
+Een log-post die enkel voor menselijke lezers open is. Machines krijgen hem niet te zien, en hij staat in geen enkel overzicht voor zoekmachines of agents.
+
+**Wollen Klaas**
+De gebreide figuur van Klaas. Het is bewust het logo en het merkbeeld van de site.
+
+**Portret**
+De echte foto van Klaas, groot in de hero en bij het contact. Het portret is het vertrouwensbewijs; de wollen Klaas is het merk.
+
+**Kernzin**
+De ene zin die een bezoeker moet onthouden: "Ik help organisaties van AI-ambitie naar iets dat echt werkt." Met "Eerst begrijpen. Dan bouwen." als handtekening.
 
 **Jarvis**
-Het AI-personage dat in de wereld met de bezoeker meebeweegt en vragen over Klaas beantwoordt.
+De assistent op de site. Hij beantwoordt vragen over Klaas en antwoordt uit de inhoud van de site zelf.
+
+**Agent-oppervlak**
+Alles wat de site aan machines aanbiedt in plaats van aan mensen: het overzicht voor agents, de Markdown-versie van elke pagina, de CV als gestructureerde data en de gestructureerde gegevens in elke pagina. Het zegt hetzelfde als de zichtbare pagina's.
 
 ## Relaties
 
-- De **wereld** bevat **plekken**. Elke plek verwijst naar content die ook zonder de wereld te lezen is.
-- Het **schetsboek** ligt over de content, zowel in de wereld als in de **fallback**.
+- Een **scène** bestaat uit **plekken**. De **camera** bezoekt ze langs **haltes**, en elke halte heeft één **kaartje**.
+- De inhoud staat altijd in de **kaartjes**, nooit enkel in de **scène**. Daardoor zeggen de **rustige weergave** en het **agent-oppervlak** hetzelfde als de pagina.
+- Het **schetsboek** ligt over de inhoud, in elke weergave.
+- De **log** bevat **log-posts**. Een **proefcase** en een **gesloten post** zijn soorten log-posts.
+- De **wollen Klaas** is het merk, het **portret** is het bewijs. Ze vervangen elkaar niet.

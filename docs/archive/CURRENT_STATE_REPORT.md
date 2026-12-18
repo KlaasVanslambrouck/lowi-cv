@@ -1,3 +1,5 @@
+> **Verouderd (archief).** Dit document beschrijft de site van juli 2026, van voor de diorama-pagina's, de log en het huidige agent-oppervlak. Het staat hier enkel als historiek. De actuele toestand staat in `AGENTS.md`, `ARCHITECTURE.md` en `docs/redesign-3d/DIORAMA.md`.
+
 # CURRENT STATE REPORT
 
 - Datum van analyse: 2026-07-07

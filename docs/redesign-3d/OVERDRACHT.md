@@ -1,5 +1,7 @@
 # 3D-redesign — overdracht
 
+> **Niet meer actueel.** Dit document beschrijft de three.js-richting van begin december 2026 (pop-up-wereld, panelen, blauwdrukmodus). Die richting is verlaten: de site gebruikt nu papieren CSS-3D-diorama's en heeft geen X-ray meer. Lees `docs/redesign-3d/DIORAMA.md` en `AGENTS.md` voor de huidige keuzes; dit bestand blijft enkel als historiek.
+
 Voor de volgende Claude-sessie (ander account, met Higgsfield). Lees dit volledig voor je iets doet. Dit document staat op zichzelf: je hebt geen toegang tot de vorige sessie of haar geheugen.
 
 Stand: 2026-12-07, branch `feat/3d-redesign` (lokaal, niet gepusht).

@@ -4,16 +4,87 @@
 
 Elke publieke pagina bestaat twee keer: Nederlands op `/` en Engels onder `/en`
 (zie "Talen"). De paginabestanden zijn dun. Ze halen hun metadata uit
-`lib/localizedPages.ts` en renderen een route-component uit `components/routes/`,
-die de JSON-LD meegeeft en de eigenlijke pagina aanroept. De CV-one-pager zelf
-staat als clientcomponent in `components/HomePage.tsx`, op basis van
-`content/placeholderContent.ts`. De pagina gebruikt providers voor taal, thema,
-X-ray, Jarvis-uitleg en sessie-inzichten. De content blijft lokaal en tweetalig.
+`lib/localizedPages.ts` en renderen een route-component (`components/routes/`,
+`components/log/`), die de JSON-LD meegeeft en de eigenlijke pagina aanroept.
 
-De Three.js-onderdelen laden lazy met `next/dynamic` en `ssr: false`.
-`hooks/useSceneSupport.ts` bepaalt of live WebGL veilig is. Bij klein scherm,
-lage viewport, ontbrekende WebGL-support of reduced motion toont de app de
-bestaande fallbacks.
+| Pagina | Scène | Componenten | Inhoud |
+|---|---|---|---|
+| `/` | het papieren dorp | `components/home/dorp/` | `components/home/rondleidingCopy.ts`, `content/placeholderContent.ts`, `content/role.ts` |
+| `/nidus` | het poppenhuis | `components/nidus/` | `content/nidusCaseStudy.ts`, `components/nidus/nidusRedesignCopy.ts` |
+| `/lowi` | de papieren cel | `components/lowi-cel/` | `content/lowiCellContent.ts`, `content/lowiCelTekst.ts` |
+| `/lowi/oudenaarde-1550` | een kleine scène bovenaan | `components/lowi/` | `content/oudenaarde1550.ts` |
+| `/log`, `/log/*` | geen (rustige leespagina's) | `components/log/` | `content/logPosts.ts`, `content/kerstcase.ts` |
+
+**Scène = pagina.** Elke hoofdpagina is een papieren diorama in CSS-3D en SVG.
+De gedeelde bouwstenen staan in `components/diorama/`. De camera volgt de scroll
+(`hooks/useScrollCamera.ts`): elk element met `data-phase` is een halte, en de
+camera glijdt ertussen met lichte inertie. Er is altijd één plek scherp. De knop
+"Beweging" (`hooks/useBeweging.ts`) en `prefers-reduced-motion` zetten alle
+beweging uit. De scènes zijn decoratief (`aria-hidden`); alle inhoud staat als
+gewone HTML in de kaartjes. De keuzes en hun redenen staan in
+`docs/redesign-3d/DIORAMA.md`, de woordenschat in `CONTEXT.md`.
+
+De pagina's gebruiken providers voor taal, thema, beweging, Jarvis-uitleg en
+sessie-inzichten. De inhoud blijft lokaal en tweetalig.
+
+**Gesloten log-post.** `/log/proces-in-kaart` is enkel voor mensen: de tekst
+staat versleuteld in `content/gesloten/`, en `proxy.ts` geeft bots dezelfde 404
+als bij een onbekende URL. Zie `AGENTS.md`.
+
+## Agent-oppervlak
+
+Alles wat de site aan machines aanbiedt, wordt afgeleid uit dezelfde inhoud als
+de pagina's. Tests bewaken dat de formaten niet uit elkaar lopen.
+
+| Adres | Wat | Bron |
+|---|---|---|
+| `/llms.txt` | Overzicht volgens llmstxt.org: wie, hoe samenwerken, pagina's met hun Markdown-link, en `## Optional` | `lib/llmsTxt.ts` |
+| `/llms-full.txt` | Alle Engelse pagina's als Markdown in één bestand | `llmsFullText()` in `lib/markdownPages.ts` |
+| `/markdown/<nl\|en>/<pagina>` | De Markdown-versie van een pagina | `lib/markdownPages.ts`, `lib/markdownRoutes.ts` |
+| de pagina-URL met `Accept: text/markdown` | Dezelfde Markdown via content negotiation | rewrites in `next.config.ts` |
+| de pagina-URL plus `.md` (home: `/index.md`) | Dezelfde Markdown, als leesbare alias | `markdownAlias` in `lib/markdownRoutes.ts`, rewrites in `next.config.ts` |
+| `/cv.json` | De CV als JSON Resume v1, met projecten | `lib/cvResume.ts` |
+| `/cv.pdf` | De CV als PDF | `app/cv.pdf/route.ts`, `lib/cvPdf.ts` |
+| JSON-LD | Person, ProfilePage, WebPage, BlogPosting, CollectionPage, BreadcrumbList | `lib/structuredData.ts` |
+| `/sitemap.xml`, `/robots.txt` | | `app/sitemap.ts`, `app/robots.ts` |
+| `/.well-known/security.txt` | Contact voor beveiligingsmeldingen | `app/.well-known/security.txt/route.ts` |
+
+**Markdown.** Elke pagina in `MARKDOWN_ROUTES` heeft een Markdown-versie op
+`/markdown/<taal>/<slug>`. De HTML-pagina noemt dat adres in
+`<link rel="alternate" type="text/markdown">` (`lib/pageMetadata.ts`) en
+llms.txt linkt ernaar, zodat een agent zonder eigen Accept-header de Markdown
+ook vindt. De respons draagt `X-Robots-Tag: noindex`, een canonical `Link` naar
+de HTML-pagina en `Vary: Accept`. Een onbekend pad onder `/markdown/` en een
+onbekende URL met `Accept: text/markdown` krijgen een 404 in Markdown
+(`app/markdown/missing`). `lib/markdownRoutes.ts` heeft bewust geen
+`@/`-imports, want `next.config.ts` laadt het. De Markdown volgt de pagina kop
+per kop; `lib/markdownPages.test.ts` vergelijkt ze.
+
+**Eén positionering.** De kernzin komt uit `rondleiding.stelling`
+(`components/home/rondleidingCopy.ts`). llms.txt en de Person-node gebruiken de
+derde persoon (`PERSON_THESIS`), `/cv.json` de eerste. Het samenwerkingsmodel
+(grotere trajecten via In The Pocket, een eerste gesprek rechtstreeks) staat in
+alle drie.
+
+**Datums.** `PUBLIC_ROUTES` in `lib/site.ts` houdt per route `lastModified`
+bij. De sitemap, `dateModified` van de ProfilePage en van elke BlogPosting, en
+`article:modified_time` lezen die tabel. `ROUTE_SOURCES` noemt per route de
+bronbestanden; `lib/site.test.ts` faalt wanneer een bronbestand recenter
+gecommit is dan de datum van zijn route (en slaat zichzelf over zonder volledige
+git-historie).
+
+**Open Graph-afbeeldingen.** Elke pagina en elke open log-post heeft een eigen
+`opengraph-image.tsx` per taal, met de generators in `lib/og.tsx`. Next plakt in
+een route group een hash achter de bestandsnaam; `lib/ogImagePath.ts` rekent die
+na, zodat de BlogPosting naar dezelfde afbeelding wijst als `og:image`.
+
+**/cv.pdf.** nidus-api (`NIDUS_API_URL`) genereert het bestand. De route handler
+haalt het op met een timeout van drie seconden en geeft het door met een
+gedeelde cache. Lukt dat niet, dan volgt de statische kopie
+`public/cv/Klaas-Vanslambrouck-CV.pdf`, en als die ontbreekt een 503 met
+`Retry-After` en uitleg in het Nederlands en het Engels. `next.config.ts` neemt
+de kopie mee in de functie (`outputFileTracingIncludes`) en zet `noindex` op het
+rechtstreekse pad `/cv/...`. Verversen: zie AGENTS.md.
 
 ## Talen
 
@@ -26,16 +97,16 @@ op browsertaal en geen opgeslagen voorkeur meer.
 
 | Map | Inhoud | `<html lang>` |
 |---|---|---|
-| `app/(nl)/` | `/`, `/nidus`, `/lowi`, plus de NL-only routes `/cases/*` en `/beheer/*` | `nl` |
-| `app/(en)/en/` | `/en`, `/en/nidus`, `/en/lowi` | `en` |
+| `app/(nl)/` | `/`, `/nidus`, `/lowi`, `/lowi/oudenaarde-1550`, `/log`, `/log/*`, plus de NL-only routes `/beheer/*` | `nl` |
+| `app/(en)/en/` | dezelfde pagina's onder `/en` | `en` |
 
 Beide layouts renderen `components/RootDocument.tsx` (fonts, globale CSS,
 providers) en halen hun metadata uit `lib/rootMetadata.ts`. Omdat er twee root
 layouts zijn en dus geen gedeelde layout voor een 404, staat de globale
 niet-gevonden-pagina in `app/global-not-found.tsx`; die vereist
 `experimental.globalNotFound` in `next.config.ts`. Route handlers en
-metadata-routes (`app/api/`, `/cv.json`, `/llms.txt`, `sitemap.ts`, `robots.ts`,
-`icon.tsx`) staan buiten de groups: ze hebben geen layout nodig en bestaan in
+metadata-routes (`app/api/`, `/cv.json`, `/cv.pdf`, `/llms.txt`, `/llms-full.txt`,
+`app/markdown/`, `sitemap.ts`, `robots.ts`, `icon.tsx`) staan buiten de groups: ze hebben geen layout nodig en bestaan in
 één versie.
 
 **Paden.** `lib/site.ts` is de enige plek die weet hoe een URL per taal heet:
@@ -63,16 +134,16 @@ beschrijven.
 **Taalknop.** `components/LanguageToggle.tsx` is een `<Link>` naar dezelfde
 pagina in de andere taal. Het doel komt uit `TranslationContext`, dat de route
 vult met hetzelfde `pageLanguageLinks`-resultaat als de hreflang. Bestaat er
-geen vertaling (`/cases/*`, `/beheer/*`), dan verschijnt de knop niet. Omdat de
+geen vertaling (`/beheer/*`), dan verschijnt de knop niet. Omdat de
 talen aparte root layouts hebben, is de wissel een volledige page load.
 
 **Verder per taal:** de Open Graph-afbeeldingen (dunne `opengraph-image.tsx` per
-taal, gedeelde builders in `lib/og.tsx`), de JSON-LD-paginanodes (ProfilePage en
-WebPage met eigen `@id`, `url` en `inLanguage`; `Person`, LOWI en Nidus houden
-overal hetzelfde `@id`), de sitemap (beide URL's met `xhtml:link`-alternates) en
-`/llms.txt` (per pagina beide URL's). Machinebestanden — `/cv.json`, `/cv.pdf`,
-`/llms.txt`, `/sitemap.xml`, `/robots.txt` en de IndexNow-sleutel — bestaan in
-één versie en krijgen geen `/en`-variant.
+taal, gedeelde builders in `lib/og.tsx`), de JSON-LD-paginanodes (ProfilePage,
+WebPage, BlogPosting en BreadcrumbList met eigen `@id`, `url` en `inLanguage`;
+`Person`, LOWI en Nidus houden overal hetzelfde `@id`), de sitemap (beide URL's met `xhtml:link`-alternates) en
+`/llms.txt` (per pagina beide URL's). Machinebestanden (`/cv.json`, `/cv.pdf`,
+`/llms.txt`, `/llms-full.txt`, `/sitemap.xml`, `/robots.txt` en de
+IndexNow-sleutel) bestaan in één versie en krijgen geen `/en`-variant.
 
 ## Beheer
 
@@ -138,12 +209,20 @@ module: alleen paden en origins, geen query's, fragmenten of vrije tekst.
 - `Referrer-Policy: strict-origin-when-cross-origin`
 - `Permissions-Policy` voor ongebruikte browsercapabilities
 - `X-Frame-Options: DENY`
-- CSP met `frame-ancestors 'none'`, `object-src 'none'` en `base-uri 'self'`
-- HSTS alleen op Vercel production of wanneer `ENABLE_HSTS=true` is gezet
+- CSP met `frame-ancestors 'none'`, `object-src 'none'`, `base-uri 'self'` en
+  `form-action 'self'`
+- `Cross-Origin-Opener-Policy: same-origin`
+- HSTS en `upgrade-insecure-requests` alleen op Vercel production of wanneer
+  `ENABLE_HSTS=true` is gezet (op `http://localhost` zou de upgrade de
+  dev-server breken). De waarde is `max-age=63072000; includeSubDomains;
+  preload`. Het domein aanmelden op hstspreload.org doet Klaas zelf.
+- geen `X-Powered-By` (`poweredByHeader: false`)
 
 Een volledige script/style-CSP is bewust nog niet enforced. Next.js runtime
-scripts, font loading, Supabase calls en de WebGL-stack moeten daarvoor apart
-met nonces of hashes worden gevalideerd.
+scripts, de inline scripts voor thema en JSON-LD, font loading en Supabase calls
+moeten daarvoor apart met nonces of hashes worden gevalideerd.
+
+`images.formats` staat op AVIF en WebP voor alles wat via `next/image` loopt.
 
 ## IndexNow
 
@@ -163,6 +242,8 @@ IndexNow niet; daar blijven de sitemap en Search Console de weg.
   `NEXT_PUBLIC_SITE_URL` moet in `.env.local` op `https://klaasvanslambrouck.dev`
   staan, anders weigert het script (geen https, of nog `vercel.app`).
 - **Wanneer:** na een deploy met inhoudelijke wijzigingen, niet bij elke commit.
+  Werk eerst `lastModified` bij in `PUBLIC_ROUTES` (zie de synchronisatieregel
+  in `AGENTS.md`).
   Zonder echte wijziging pingen levert niets op en kan tot `429` leiden.
 
 ## Kerstspel (verborgen route)

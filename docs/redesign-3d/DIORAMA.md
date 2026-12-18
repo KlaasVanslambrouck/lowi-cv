@@ -95,7 +95,7 @@ Volgt op het UX- en tekstonderzoek (Obsidian: `UX- en tekstonderzoek portfolio 2
 **Beslist door Klaas:**
 - Klanten zijn de hoofddoelgroep, maar ook klanten willen de CV zien. Daarom staat "CV" overal op één klik.
 - De ene zin: "Ik help organisaties van AI-ambitie naar iets dat echt werkt.", met "Eerst begrijpen. Dan bouwen." als handtekening.
-- Linguix en biotech waren proefcases bij een sollicitatie. Ze worden vage log-posts, en Datashift wordt nergens vermeld.
+- Linguix en biotech waren proefcases bij een sollicitatie. Ze worden vage log-posts, en de naam van het bureau achter die proefcases wordt nergens vermeld (ook niet in deze docs).
 - X-ray verdwijnt.
 - Geen "Aanbod" in de navigatie.
 - Over het bureau: trajecten lopen normaal via In The Pocket, maar een klant mag ook via Klaas binnenkomen.
@@ -160,7 +160,7 @@ Volgt op het UX- en tekstonderzoek (Obsidian: `UX- en tekstonderzoek portfolio 2
 - Twee posts: `/log/tweede-corrector` en `/log/agents-in-het-lab`.
 - Ze zijn vaag gehouden, zonder klant, werkgever of sollicitatie. Het label is "Proefcase".
 - De oude `/cases/*`-URL's sturen permanent door.
-- Alle Linguix- en biotechcode en -content is verwijderd. Datashift staat wel nog in de git-historie (publieke repo). Op main blijft `/cases/linguix` live tot de merge; Klaas wil dat ook zo.
+- Alle Linguix- en biotechcode en -content is verwijderd. De naam van het bureau staat wel nog in de git-historie (publieke repo). Op main blijft `/cases/linguix` live tot de merge; Klaas wil dat ook zo.
 
 **Controle:**
 - Een onafhankelijke reviewer scoorde vier rondes. De scores staan in de tabel hieronder.
@@ -277,3 +277,7 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 - Ongebruikte componenten opruimen. Na deze ronde zijn onder meer niet meer in gebruik: `Hero`, `HomeDuo`, `SystemSketch`, `XrayStackStrip`, `LowiSection`, `ProjectCard`, `ContactFooter`, `ExperienceTimeline`, `Skills`, `EducationLanguages`, `NidusIntro`, `NidusArchitecture`, `NidusPlaceholder` (verwijderd), `CelTekening`, `ControlStack`/`XrayToggle` en de X-ray-context. Ook `three` en `@react-three/*` hingen enkel nog aan het verwijderde biotechlabo.
 - `docs/redesign-3d/OVERDRACHT.md` en `CONTEXT.md` bijwerken: de three.js-wereld (stijl D) is niet meer de richting.
 - Bij de merge naar main: `/cases/linguix` gaat dan offline (redirect zit in deze branch).
+
+## Wereldklasse-review (18/12)
+
+Op 2026-12-18 liep een review-fix-loop over de hele site met zes onafhankelijke reviewers. Scores, wat er gedaan is en de backlog voor 9/10 staan in [WERELDKLASSE-REVIEW.md](WERELDKLASSE-REVIEW.md).
