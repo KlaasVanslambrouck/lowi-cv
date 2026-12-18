@@ -17,9 +17,11 @@ import {
 } from "@/content/logPosts";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
+import { SITEFILM, SITEFILM_REGELS } from "@/content/sitefilm";
 import { placeholderContent } from "@/content/placeholderContent";
 import { ROLE, ROLE_PHASE } from "@/content/role";
 import { experienceFor } from "@/lib/experience";
+import { sitefilmBronnen } from "@/lib/sitefilm";
 import {
   MARKDOWN_ROUTES,
   markdownDestination,
@@ -134,6 +136,22 @@ function footer(basePath: `/${string}`, language: Language): string[] {
   ];
 }
 
+// De sitefilm uit het eerste kaartje van de home, enkel als hij online staat
+// (lib/sitefilm.ts): een link naar het bestand, wat erin gebeurt en wat de
+// stem zegt. Geen eigen kop: op de pagina is het een knopje in de hero.
+export function sitefilmMarkdown(language: Language, bronnen = sitefilmBronnen()): string[] {
+  if (!bronnen) return [];
+  const duur = language === "nl" ? "1 min, Engels gesproken" : "1 min";
+  return [
+    `**${SITEFILM.titel[language]}** (${duur}): [${bronnen.groot.split("/").pop()}](${bronnen.groot})`,
+    "",
+    SITEFILM.beschrijving[language],
+    "",
+    ...SITEFILM_REGELS.map((regel) => `> ${regel.en}`).flatMap((regel, index) => (index ? [">", regel] : [regel])),
+    "",
+  ];
+}
+
 // De home als rondleiding, in de volgorde van de pagina: stelling, aanbod,
 // werk, werkwijze, CV en contact. Bron: components/home/rondleidingCopy.ts,
 // lib/experience.ts en (voor opleiding, talen en vaardigheden)
@@ -173,6 +191,7 @@ export function homeMarkdown(
     "",
     copy.handtekening[language],
     "",
+    ...sitefilmMarkdown(language),
     `## ${copy.aanbodKop[language]}`,
     "",
     ...copy.aanbod.map((punt) => `- **${punt.kop[language]}** ${punt.tekst[language]}`),

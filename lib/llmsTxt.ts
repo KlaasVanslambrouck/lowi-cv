@@ -1,4 +1,6 @@
 import { rondleiding } from "@/components/home/rondleidingCopy";
+import { SITEFILM } from "@/content/sitefilm";
+import { sitefilmBronnen } from "@/lib/sitefilm";
 import { LOG_INDEX, LOG_POSTS } from "@/content/logPosts";
 import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
@@ -51,6 +53,12 @@ export function kort(description: string, sentences = 2): string {
 // Engelse URL en de Markdown-versie erbij, houdt de beschrijving op één plek:
 // een aparte Engelse sectie zou elke zin verdubbelen en kan uit elkaar gaan
 // lopen. De vorm blijft "link: een a twee zinnen".
+// De sitefilm, enkel als hij online staat (lib/sitefilm.ts).
+function sitefilmLines(): string[] {
+  const bronnen = sitefilmBronnen();
+  return bronnen ? [`${SITEFILM.voorMachines} The home page opens it; the file itself: ${bronnen.groot}`, ""] : [];
+}
+
 function pageLine(label: string, basePath: `/${string}`, description: string): string {
   const englishPath = localizedPath(basePath, "en");
   const markdownRoute = markdownRouteFor(basePath, "en");
@@ -149,6 +157,7 @@ export function buildLlmsTxt(phase: RolePhase = ROLE_PHASE): string {
     "",
     ...workingWithLines(phase, contact.email),
     "",
+    ...sitefilmLines(),
     "## Pages",
     "",
     pageLine(
