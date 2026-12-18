@@ -10,8 +10,8 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
       en: "Nidus: case study",
     },
     description: {
-      nl: "Nidus: een zelfgebouwd AI-platform voor het huishouden. Case study met architectuur, decision log en screenshots van web, mobiel, API en Raspberry Pi-workers.",
-      en: "Nidus: a self-built AI platform for running a household. Case study: architecture, decision log and screenshots of web, mobile, API and Raspberry Pi workers.",
+      nl: "Nidus: een zelfgebouwd AI-platform voor het huishouden. Case study met de architectuur (web, mobiel, API en Raspberry Pi), de beslissingen en de interface.",
+      en: "Nidus: a self-built AI platform for running a household. Case study with the architecture (web, mobile, API and Raspberry Pi), the decisions and the interface.",
     },
   },
   intro: {
@@ -135,20 +135,23 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
     },
   ],
 
+  // Volgorde (beslissing Klaas, 18/12): niet op datum, maar wat het best naar
+  // een organisatie vertaalt eerst. De niche-beslissing over VLamax staat
+  // onderaan. De Markdown-versie volgt deze volgorde vanzelf.
   decisionLog: [
     {
-      date: "2026-06-30",
+      date: "2026-07-08",
       title: {
-        nl: "Wanneer stoppen met zoeken: VLamax zonder bloedlactaat",
-        en: "Knowing when to stop: VLamax without blood lactate",
+        nl: "Gespreksgeheugen in de browser, niet de database",
+        en: "Conversation memory in the browser, not the database",
       },
       description: {
-        nl: "Voor VLamax bestaat geen gepubliceerde formule op basis van enkel vermogen of snelheid, bevestigd door twee onafhankelijke literatuuronderzoeken. In plaats van te blijven zoeken naar een preciezere aanpak, koos ik voor een pragmatische proxy (piekvermogen over 3 seconden × een constante, foutmarge ~21%) en markeerde die expliciet als 'indicatief' in de interface. Soms is de juiste technische beslissing niet het probleem oplossen, maar toegeven dat het met de beschikbare data niet preciezer kan, en dat eerlijk communiceren naar de gebruiker.",
-        en: "No published formula exists for VLamax based on power or speed alone, confirmed by two independent literature reviews. Rather than continuing to chase a more precise approach, I used a pragmatic proxy (peak 3-second power × a constant, ~21% error margin) and explicitly labelled it 'indicative' in the interface. Sometimes the right technical decision isn't solving the problem, but admitting the available data won't support more precision, and communicating that honestly to the user.",
+        nl: "Voor de AI-assistent op deze portfolio moest ik kiezen: gespreksgeschiedenis serverside opslaan zoals de assistent in Nidus zelf doet, of clientside bijhouden en meesturen bij elke vraag. Voor een kort, anoniem portfoliobezoek weegt het voordeel van serverside opslag niet op tegen de kost: een nieuwe databasetabel, een retentiebeleid, en extra privacy-oppervlak voor onbekende bezoekers. Dezelfde technologie, een bewust andere architectuurkeuze voor een andere context.",
+        en: "For this portfolio's AI assistant I had to choose: store conversation history server-side like the assistant in Nidus itself does, or keep it client-side and resend it with every question. For a short, anonymous portfolio visit, the benefit of server-side storage doesn't outweigh the cost: a new database table, a retention policy, and extra privacy surface for unknown visitors. Same technology, a deliberately different architecture for a different context.",
       },
       les: {
-        nl: "eerlijk zijn over onzekerheid is beter dan een cijfer dat preciezer lijkt dan het is. Dat geldt voor elk AI-systeem dat beslissingen ondersteunt.",
-        en: "Being honest about uncertainty beats a number that looks more precise than it is. That holds for every AI system that supports decisions.",
+        nl: "dezelfde technologie vraagt in een andere context een andere keuze. Minder bewaren is soms de beste privacykeuze.",
+        en: "The same technology needs a different choice in a different context. Storing less is sometimes the best privacy choice.",
       },
     },
     {
@@ -197,18 +200,18 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
       },
     },
     {
-      date: "2026-07-08",
+      date: "2026-06-30",
       title: {
-        nl: "Gespreksgeheugen in de browser, niet de database",
-        en: "Conversation memory in the browser, not the database",
+        nl: "Wanneer stoppen met zoeken: VLamax zonder bloedlactaat",
+        en: "Knowing when to stop: VLamax without blood lactate",
       },
       description: {
-        nl: "Voor de AI-assistent op deze portfolio moest ik kiezen: gespreksgeschiedenis serverside opslaan zoals de assistent in Nidus zelf doet, of clientside bijhouden en meesturen bij elke vraag. Voor een kort, anoniem portfoliobezoek weegt het voordeel van serverside opslag niet op tegen de kost: een nieuwe databasetabel, een retentiebeleid, en extra privacy-oppervlak voor onbekende bezoekers. Dezelfde technologie, een bewust andere architectuurkeuze voor een andere context.",
-        en: "For this portfolio's AI assistant I had to choose: store conversation history server-side like the assistant in Nidus itself does, or keep it client-side and resend it with every question. For a short, anonymous portfolio visit, the benefit of server-side storage doesn't outweigh the cost: a new database table, a retention policy, and extra privacy surface for unknown visitors. Same technology, a deliberately different architecture for a different context.",
+        nl: "Voor VLamax bestaat geen gepubliceerde formule op basis van enkel vermogen of snelheid, bevestigd door twee onafhankelijke literatuuronderzoeken. In plaats van te blijven zoeken naar een preciezere aanpak, koos ik voor een pragmatische proxy (piekvermogen over 3 seconden × een constante, foutmarge ~21%) en markeerde die expliciet als 'indicatief' in de interface. Soms is de juiste technische beslissing niet het probleem oplossen, maar toegeven dat het met de beschikbare data niet preciezer kan, en dat eerlijk communiceren naar de gebruiker.",
+        en: "No published formula exists for VLamax based on power or speed alone, confirmed by two independent literature reviews. Rather than continuing to chase a more precise approach, I used a pragmatic proxy (peak 3-second power × a constant, ~21% error margin) and explicitly labelled it 'indicative' in the interface. Sometimes the right technical decision isn't solving the problem, but admitting the available data won't support more precision, and communicating that honestly to the user.",
       },
       les: {
-        nl: "dezelfde technologie vraagt in een andere context een andere keuze. Minder bewaren is soms de beste privacykeuze.",
-        en: "The same technology needs a different choice in a different context. Storing less is sometimes the best privacy choice.",
+        nl: "eerlijk zijn over onzekerheid is beter dan een cijfer dat preciezer lijkt dan het is. Dat geldt voor elk AI-systeem dat beslissingen ondersteunt.",
+        en: "Being honest about uncertainty beats a number that looks more precise than it is. That holds for every AI system that supports decisions.",
       },
     },
   ],
@@ -529,7 +532,7 @@ export const nidusCaseStudy: NidusCaseStudyContent = {
 
   sectionTitles: {
     architecture: { nl: "Architectuur", en: "Architecture" },
-    decisionLog: { nl: "Beslissingen", en: "Decision log" },
+    decisionLog: { nl: "Beslissingen", en: "Decisions" },
     screenshots: { nl: "Interface", en: "Interface" },
     code: { nl: "Code", en: "Code" },
   },

@@ -13,13 +13,12 @@ import styles from "./PapierCel.module.css";
 
 // De cel van LOWI als papieren diorama (feat/diorama-paginas).
 //
-// Hetzelfde concept als CelTekening: één cel, zeven blikken, scroll opent de
-// cel. Dezelfde vormen (celVormen), dezelfde standen, camera en labels
-// (celFasen). Alleen is de cel hier geen vlakke tekening maar een papercut in
+// Eén cel, zeven blikken, scroll opent de cel. De vormen komen uit celVormen,
+// de standen, de camera en de labels uit celFasen. De cel is een papercut in
 // echte CSS-3D: membraan, cytoplasma, ER, organellen, kern en nucleolus zijn
 // elk een vel papier op een eigen hoogte, met hun schaduw op het vel eronder.
 //
-// - Bij het laden ligt de cel plat (zoals de tekening) en vouwt ze open.
+// - Bij het laden ligt de cel plat en vouwt ze open.
 // - Per stand vliegt en kantelt de camera naar het organel; dat organel komt
 //   omhoog uit het papier, de rest zakt weg (laagOpaciteit).
 // - Labels staan als speldjes met een papieren vlaggetje in de cel.
@@ -101,15 +100,24 @@ function rigStijl(camera: readonly number[]): CSSProperties {
   return { transform: rigTransform(camera), "--rx": `${rx}deg`, "--rz": `${rz}deg`, "--zoom": zoom } as CSSProperties;
 }
 
+// Papierdikte: dezelfde vormen nog eens, 1,6 eenheden lager en in één donkere
+// tint, onder het vel zelf. Dat was vroeger een CSS drop-shadow per vel; een
+// filter op een 3D-laag kost de GPU werk bij elk frame dat de camera beweegt,
+// een tweede pad in de SVG wordt één keer mee getekend.
+const DIKTE = 1.6;
+
 function Vel({
   z,
   opacity,
   className,
+  dikte = true,
   children,
 }: {
   z: number;
   opacity: number;
   className?: string;
+  /** true = de inhoud zelf als silhouet; een eigen silhouet; false = geen rand */
+  dikte?: ReactNode | boolean;
   children: ReactNode;
 }) {
   return (
@@ -120,10 +128,102 @@ function Vel({
       focusable="false"
       style={{ "--z": z.toFixed(2), opacity } as CSSProperties}
     >
+      {dikte ? <g className={styles.dikte} transform={`translate(0 ${DIKTE})`}>{dikte === true ? children : dikte}</g> : null}
       {children}
     </svg>
   );
 }
+
+// Zachte schaduwen zonder blur-filter: een ellips met een radiaal verloop dat
+// naar transparant uitloopt. [cx, cy, rx, ry, draaiing]: de omtrek van de vorm
+// (celVormen) plus de uitloop.
+type SchaduwEllips = readonly [cx: number, cy: number, rx: number, ry: number, hoek?: number];
+
+const CEL_UITLOOP = 28;
+const CEL_SCHADUW = {
+  gewoon: [[407, 401, 354 + CEL_UITLOOP, 313 + CEL_UITLOOP]],
+  ovaal: [[402, 400, 350 + CEL_UITLOOP, 292 + CEL_UITLOOP]],
+  // twee lobben, elk afgeknipt op de middellijn (anders vult de schaduw de insnoering)
+  insnoering: [[222, 405, 177 + CEL_UITLOOP, 240 + CEL_UITLOOP], [578, 405, 177 + CEL_UITLOOP, 240 + CEL_UITLOOP]],
+} as const satisfies Record<string, readonly SchaduwEllips[]>;
+
+const ORGANEL_SCHADUW = {
+  kern: [365, 385, 132, 131],
+  ruwER: [452, 486, 150, 64, -42],
+  golgi: [552, 247, 104, 56, 50],
+  mito: [0, 0, 66, 36],
+  deling3: [[245, 402, 85, 85], [557, 403, 85, 85]],
+} as const satisfies Record<string, SchaduwEllips | readonly SchaduwEllips[]>;
+
+function Ellips({ vorm, fill, className, style }: { vorm: SchaduwEllips; fill: string; className?: string; style?: CSSProperties }) {
+  const [cx, cy, rx, ry, hoek] = vorm;
+  return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={fill} transform={hoek ? `rotate(${hoek} ${cx} ${cy})` : undefined} className={className} style={style} />;
+}
+
+// De vaste inhoud van de vellen staat buiten het component: dezelfde
+// elementen bij elke render, dus React slaat ze over wanneer de stand wisselt
+// (en het vel en zijn papierdikte delen ze).
+const CYTOSKELET = T.CYTOSKELET.map((d) => <path key={d} d={d} />);
+const VRIJE_RIBOSOMEN = T.VRIJE_RIBOSOMEN.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" />);
+const GLAD_ER = T.GLAD_ER.map((d) => <path key={d} d={d} />);
+const BLAASJES = (
+  <>
+    {T.BLAASJES.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r + 1} className={styles.blaasje} />)}
+    {T.LYSOSOMEN.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} className={styles.lysosoom} />)}
+    {T.TRANSPORTBLAASJES.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r + 0.5} className={styles.transport} />)}
+  </>
+);
+const RUW_ER = (
+  <>
+    <g className={styles.ruwER}>{T.RUW_ER.map((d) => <path key={d} d={d} />)}</g>
+    <path className={styles.ruwERAansluiting} d={T.RUW_ER_AANSLUITING} />
+    <g className={styles.ribosomen}>{T.RUW_ER_RIBOSOMEN.map((d) => <path key={d} d={d} />)}</g>
+  </>
+);
+const MITO = (
+  <>
+    <path className={styles.mitoBuiten} d={T.MITO_BUITEN} />
+    <path className={styles.mitoBinnen} d={T.MITO_BINNEN} />
+    <g className={styles.cristae}>{T.MITO_CRISTAE.map((d) => <path key={d} d={d} />)}</g>
+  </>
+);
+const GOLGI = T.GOLGI.map((d, i) => <path key={d} d={d} className={i % 2 ? styles.golgiDonker : styles.golgi} />);
+const KERN_BUITEN = (
+  <>
+    <path className={styles.kernBuiten} d={T.KERN_BUITEN} />
+    {T.KERNPORIEN.map(([x, y, hoek]) => (
+      <rect key={`${x}-${y}`} className={styles.porie} x="-3" y="-7" width="6" height="14" rx="3" transform={`translate(${x} ${y}) rotate(${hoek})`} />
+    ))}
+  </>
+);
+const KERN_BINNEN = (
+  <>
+    <path className={styles.kernBinnen} d={T.KERN_BINNEN} />
+    <g className={styles.chromatine}>{T.CHROMATINE.map((d) => <path key={d} d={d} />)}</g>
+  </>
+);
+const NUCLEOLUS = (
+  <>
+    <ellipse {...T.NUCLEOLUS} className={styles.nucleolus} />
+    <ellipse cx={T.NUCLEOLUS.cx - 8} cy={T.NUCLEOLUS.cy - 7} rx="9" ry="6" className={styles.nucleolusGlans} />
+  </>
+);
+// papierdikte: enkel de omtrek waar de details binnen het vel vallen
+const KERN_BINNEN_RAND = <path className={styles.kernBinnen} d={T.KERN_BINNEN} />;
+const NUCLEOLUS_RAND = <ellipse {...T.NUCLEOLUS} className={styles.nucleolus} />;
+const DELING3_KERNEN = T.DELING3_KERNEN.map((d) => <path key={d} className={styles.kernBuiten} d={d} />);
+const paden = (vormen: readonly string[]) => vormen.map((d) => <path key={d} d={d} />);
+const DELING1_SPOEL = paden(T.DELING1_SPOEL);
+const DELING2_SPOEL = (
+  <>
+    {paden(T.DELING2_SPOEL)}
+    <path d={T.DELING2_EVENAAR} strokeDasharray="6 6" />
+  </>
+);
+const DELING1_CHROMOSOMEN = paden(T.DELING1_CHROMOSOMEN);
+const DELING2_CHROMOSOMEN = paden(T.DELING2_CHROMOSOMEN);
+const DELING3_CHROMATINE = paden(T.DELING3_CHROMATINE);
+const DELING3_INSNOERING = paden(T.DELING3_INSNOERING);
 
 export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKader = true, stil = false, scrollContainer, className }: PapierCelProps) {
   const { t } = useLanguage();
@@ -180,7 +280,6 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   // Gedimd vel = minder hoog, zodat het organel in beeld echt boven de rest uitsteekt.
   const dimHoogte = (basis: number, groep: Groep) => (focus && focus !== groep && open ? basis * spreid * 0.7 : h(basis, groep));
 
-  const kleinBeeld = breedte < 360;
   const stand = t(celStandTekst[isDeling(fase) ? "deling" : fase]);
   // Kleine cel (mobiel): enkel het hoofdlabel, anders wordt het te druk.
   const ankers = toonLabels && open ? LABEL_ANKERS[fase].filter((anker) => anker.primair || breedte >= 420) : [];
@@ -199,7 +298,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
   const membraanVorm = o.membraanInsnoering ? T.MEMBRAAN_INSNOERING : o.membraanOvaal ? T.MEMBRAAN_OVAAL : T.MEMBRAAN;
   const membraanRand = o.membraanInsnoering || o.membraanOvaal ? membraanVorm : T.MEMBRAAN_LIJN;
 
-  const rootClassName = [celStyles.cel, styles.papierCel, scrollContainer ? styles.volgt : null, vouwt ? styles.vouwt : null, breedte < 420 ? styles.compact : null, open ? styles.open : null, gepauzeerd || stil ? styles.stil : null, kleinBeeld ? celStyles.klein : null, className]
+  const rootClassName = [celStyles.cel, styles.papierCel, scrollContainer ? styles.volgt : null, vouwt ? styles.vouwt : null, breedte < 420 ? styles.compact : null, open ? styles.open : null, gepauzeerd || stil ? styles.stil : null, className]
     .filter(Boolean)
     .join(" ");
 
@@ -214,8 +313,28 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
         <div className={styles.kijk}>
           <div ref={rigRef} className={styles.rig} style={rig}>
             {/* slagschaduw van de hele cel op de ondergrond */}
-            <Vel z={-2} opacity={1} className={styles.celSchaduw}>
-              <path d={membraanVorm} />
+            <Vel z={-2} opacity={1} className={styles.celSchaduw} dikte={false}>
+              <defs>
+                <radialGradient id={id("celschaduw")}>
+                  <stop offset="0%" stopColor="#142832" stopOpacity="0.55" />
+                  <stop offset="78%" stopColor="#142832" stopOpacity="0.55" />
+                  <stop offset="84%" stopColor="#142832" stopOpacity="0.46" />
+                  <stop offset="89%" stopColor="#142832" stopOpacity="0.275" />
+                  <stop offset="95%" stopColor="#142832" stopOpacity="0.09" />
+                  <stop offset="100%" stopColor="#142832" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              {o.membraanInsnoering ? (
+                <>
+                  <clipPath id={id("lob-l")}><rect x="-100" y="-100" width="500" height="1000" /></clipPath>
+                  <clipPath id={id("lob-r")}><rect x="400" y="-100" width="500" height="1000" /></clipPath>
+                  {CEL_SCHADUW.insnoering.map((vorm, i) => (
+                    <g key={vorm[0]} clipPath={`url(#${id(i ? "lob-r" : "lob-l")})`}><Ellips vorm={vorm} fill={`url(#${id("celschaduw")})`} /></g>
+                  ))}
+                </>
+              ) : (
+                <Ellips vorm={CEL_SCHADUW[o.membraanOvaal ? "ovaal" : "gewoon"][0]} fill={`url(#${id("celschaduw")})`} />
+              )}
             </Vel>
 
             {/* membraan: dik teal vel met de dubbele rand */}
@@ -224,7 +343,7 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
             </Vel>
 
             {/* cytoplasma */}
-            <Vel z={dimHoogte(7, "cytosol")} opacity={1} className={styles.cytosolVel}>
+            <Vel z={dimHoogte(7, "cytosol")} opacity={1} className={styles.cytosolVel} dikte={<path d={membraanVorm} className={styles.cytosol} />}>
               <defs>
                 <radialGradient id={id("cyto")} cx="45%" cy="40%" r="62%">
                   <stop offset="0%" stopColor="#fbf4e3" />
@@ -235,93 +354,90 @@ export default function PapierCel({ fase, bijschrift, toonLabels = true, toonKad
               <path d={membraanVorm} style={{ fill: `url(#${id("cyto")})` }} className={styles.cytosol} />
             </Vel>
 
-            <Vel z={dimHoogte(12, "cytosol")} opacity={Math.max(o.cytoskelet, o.vrij)} className={styles.detailVel}>
+            <Vel z={dimHoogte(12, "cytosol")} opacity={Math.max(o.cytoskelet, o.vrij)} className={styles.detailVel} dikte={false}>
               <g className={styles.cytoskelet} style={{ opacity: o.cytoskelet }}>
-                {T.CYTOSKELET.map((d) => <path key={d} d={d} />)}
+                {CYTOSKELET}
               </g>
               <g className={styles.vrij} style={{ opacity: o.vrij }}>
-                {T.VRIJE_RIBOSOMEN.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.4" />)}
+                {VRIJE_RIBOSOMEN}
               </g>
               <g className={styles.gladER} style={{ opacity: o.gladER }}>
-                {T.GLAD_ER.map((d) => <path key={d} d={d} />)}
+                {GLAD_ER}
               </g>
             </Vel>
 
             {/* schaduwen van de organellen op het cytoplasma */}
-            <Vel z={dimHoogte(12.5, "cytosol")} opacity={open ? (focus === null || focus === "deling" ? 1 : 0.4) : 0} className={styles.organelSchaduw}>
-              <g style={{ opacity: o.kern }}><path d={T.KERN_BUITEN} /></g>
-              <g style={{ opacity: o.ruwER }}>{T.RUW_ER.map((d) => <path key={d} d={d} />)}</g>
-              <g style={{ opacity: o.golgi }}>{T.GOLGI.map((d) => <path key={d} d={d} />)}</g>
+            <Vel z={dimHoogte(12.5, "cytosol")} opacity={open ? (focus === null || focus === "deling" ? 1 : 0.4) : 0} className={styles.organelSchaduw} dikte={false}>
+              <defs>
+                <radialGradient id={id("organelschaduw")}>
+                  <stop offset="0%" stopColor="#1e2d37" stopOpacity="0.09" />
+                  <stop offset="55%" stopColor="#1e2d37" stopOpacity="0.085" />
+                  <stop offset="78%" stopColor="#1e2d37" stopOpacity="0.045" />
+                  <stop offset="100%" stopColor="#1e2d37" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+              <g style={{ opacity: o.kern }}><Ellips vorm={ORGANEL_SCHADUW.kern} fill={`url(#${id("organelschaduw")})`} /></g>
+              <g style={{ opacity: o.ruwER }}><Ellips vorm={ORGANEL_SCHADUW.ruwER} fill={`url(#${id("organelschaduw")})`} /></g>
+              <g style={{ opacity: o.golgi }}><Ellips vorm={ORGANEL_SCHADUW.golgi} fill={`url(#${id("organelschaduw")})`} /></g>
               <g style={{ opacity: o.mito }}>
                 {mitos.map((transform, i) => (
-                  <path key={i} d={T.MITO_BUITEN} style={{ transform }} className={styles.mitoPlaats} />
+                  <Ellips key={i} vorm={ORGANEL_SCHADUW.mito} fill={`url(#${id("organelschaduw")})`} style={{ transform }} className={styles.mitoPlaats} />
                 ))}
               </g>
-              <g style={{ opacity: o.deling3 }}>{T.DELING3_KERNEN.map((d) => <path key={d} d={d} />)}</g>
+              <g style={{ opacity: o.deling3 }}>
+                {ORGANEL_SCHADUW.deling3.map((vorm) => <Ellips key={vorm[0]} vorm={vorm} fill={`url(#${id("organelschaduw")})`} />)}
+              </g>
             </Vel>
 
             {/* blaasjes en lysosomen */}
             <Vel z={dimHoogte(18, "cytosol")} opacity={o.blaasjes} className={styles.blaasjesVel}>
-              {T.BLAASJES.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r + 1} className={styles.blaasje} />)}
-              {T.LYSOSOMEN.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} className={styles.lysosoom} />)}
-              {T.TRANSPORTBLAASJES.map(([x, y, r]) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r + 0.5} className={styles.transport} />)}
+              {BLAASJES}
             </Vel>
 
             {/* ruw ER met ribosomen */}
             <Vel z={dimHoogte(22, "ruwER")} opacity={o.ruwER} className={styles.ruwERVel}>
-              <g className={styles.ruwER}>{T.RUW_ER.map((d) => <path key={d} d={d} />)}</g>
-              <path className={styles.ruwERAansluiting} d={T.RUW_ER_AANSLUITING} />
-              <g className={styles.ribosomen}>{T.RUW_ER_RIBOSOMEN.map((d) => <path key={d} d={d} />)}</g>
+              {RUW_ER}
             </Vel>
 
             {/* mitochondriën */}
-            <Vel z={dimHoogte(24, "mito")} opacity={o.mito} className={styles.mitoVel}>
+            <Vel z={dimHoogte(24, "mito")} opacity={o.mito} className={styles.mitoVel}
+              dikte={mitos.map((transform, i) => <path key={i} className={`${styles.mitoBuiten} ${styles.mitoPlaats}`} d={T.MITO_BUITEN} style={{ transform }} />)}>
               {mitos.map((transform, i) => (
                 <g key={i} className={styles.mitoPlaats} style={{ transform }}>
-                  <path className={styles.mitoBuiten} d={T.MITO_BUITEN} />
-                  <path className={styles.mitoBinnen} d={T.MITO_BINNEN} />
-                  <g className={styles.cristae}>{T.MITO_CRISTAE.map((d) => <path key={d} d={d} />)}</g>
+                  {MITO}
                 </g>
               ))}
             </Vel>
 
             {/* golgi */}
             <Vel z={dimHoogte(26, "golgi")} opacity={o.golgi} className={styles.golgiVel}>
-              {T.GOLGI.map((d, i) => <path key={d} d={d} className={i % 2 ? styles.golgiDonker : styles.golgi} />)}
+              {GOLGI}
             </Vel>
 
             {/* kern: buitenste membraan, binnenkant, nucleolus, elk een vel hoger */}
             <Vel z={dimHoogte(28, "kern")} opacity={o.kern} className={styles.kernVel}>
-              <path className={styles.kernBuiten} d={T.KERN_BUITEN} />
-              {T.KERNPORIEN.map(([x, y, hoek]) => (
-                <rect key={`${x}-${y}`} className={styles.porie} x="-3" y="-7" width="6" height="14" rx="3" transform={`translate(${x} ${y}) rotate(${hoek})`} />
-              ))}
+              {KERN_BUITEN}
             </Vel>
-            <Vel z={dimHoogte(36, "kern")} opacity={o.kern} className={styles.kernVel}>
-              <path className={styles.kernBinnen} d={T.KERN_BINNEN} />
-              <g className={styles.chromatine}>{T.CHROMATINE.map((d) => <path key={d} d={d} />)}</g>
+            <Vel z={dimHoogte(36, "kern")} opacity={o.kern} className={styles.kernVel} dikte={KERN_BINNEN_RAND}>
+              {KERN_BINNEN}
             </Vel>
-            <Vel z={dimHoogte(44, "kern")} opacity={o.kern} className={styles.kernVel}>
-              <ellipse {...T.NUCLEOLUS} className={styles.nucleolus} />
-              <ellipse cx={T.NUCLEOLUS.cx - 8} cy={T.NUCLEOLUS.cy - 7} rx="9" ry="6" className={styles.nucleolusGlans} />
+            <Vel z={dimHoogte(44, "kern")} opacity={o.kern} className={styles.kernVel} dikte={NUCLEOLUS_RAND}>
+              {NUCLEOLUS}
             </Vel>
 
             {/* deling: spoel, chromosomen, twee kernen */}
-            <Vel z={h(22, "deling")} opacity={Math.max(o.deling1, o.deling2)} className={styles.spoelVel}>
-              <g style={{ opacity: o.deling1 }}>{T.DELING1_SPOEL.map((d) => <path key={d} d={d} />)}</g>
-              <g style={{ opacity: o.deling2 }}>
-                {T.DELING2_SPOEL.map((d) => <path key={d} d={d} />)}
-                <path d={T.DELING2_EVENAAR} strokeDasharray="6 6" />
-              </g>
+            <Vel z={h(22, "deling")} opacity={Math.max(o.deling1, o.deling2)} className={styles.spoelVel} dikte={false}>
+              <g style={{ opacity: o.deling1 }}>{DELING1_SPOEL}</g>
+              <g style={{ opacity: o.deling2 }}>{DELING2_SPOEL}</g>
             </Vel>
             <Vel z={h(28, "deling")} opacity={o.deling3} className={styles.kernVel}>
-              {T.DELING3_KERNEN.map((d) => <path key={d} className={styles.kernBuiten} d={d} />)}
+              {DELING3_KERNEN}
             </Vel>
             <Vel z={h(34, "deling")} opacity={Math.max(o.deling1, o.deling2, o.deling3)} className={styles.chromosoomVel}>
-              <g style={{ opacity: o.deling1 }}>{T.DELING1_CHROMOSOMEN.map((d) => <path key={d} d={d} />)}</g>
-              <g style={{ opacity: o.deling2 }}>{T.DELING2_CHROMOSOMEN.map((d) => <path key={d} d={d} />)}</g>
-              <g style={{ opacity: o.deling3 }} className={styles.chromatineDeling}>{T.DELING3_CHROMATINE.map((d) => <path key={d} d={d} />)}</g>
-              <g style={{ opacity: o.deling3 }} className={styles.insnoering}>{T.DELING3_INSNOERING.map((d) => <path key={d} d={d} />)}</g>
+              <g style={{ opacity: o.deling1 }}>{DELING1_CHROMOSOMEN}</g>
+              <g style={{ opacity: o.deling2 }}>{DELING2_CHROMOSOMEN}</g>
+              <g style={{ opacity: o.deling3 }} className={styles.chromatineDeling}>{DELING3_CHROMATINE}</g>
+              <g style={{ opacity: o.deling3 }} className={styles.insnoering}>{DELING3_INSNOERING}</g>
               <g style={{ opacity: Math.max(o.deling1, o.deling2) }} className={styles.pool}>
                 {(o.deling1 ? T.DELING1_POLEN : T.DELING2_POLEN).map(([x, y]) => <circle key={x} cx={x} cy={y} r="6" />)}
               </g>

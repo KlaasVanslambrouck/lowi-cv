@@ -1,4 +1,5 @@
 import Link from "next/link";
+import JarvisAsk from "@/components/jarvis/JarvisAsk";
 import JsonLd from "@/components/JsonLd";
 import PortfolioDesign from "@/components/PortfolioDesign";
 import SiteFooter from "@/components/SiteFooter";
@@ -126,6 +127,7 @@ export default function OudenaardeRoute({ language }: { language: Language }) {
                 </div>
               </main>
               <SiteFooter current="lowi" />
+              <JarvisAsk />
             </PortfolioDesign>
           </SessionInsightProvider>
         </ThemeProvider>

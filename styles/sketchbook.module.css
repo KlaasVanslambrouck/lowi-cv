@@ -13,9 +13,24 @@
    - container-type: dat maakt de wrapper het containing block voor
      position: fixed (Jarvis-knop, scrim). Mobiel gaat via @media.
 
-   Thema volgt html[data-cv-theme] (ThemeProvider), met dezelfde fallback als
-   globals.css zolang dat attribuut er nog niet is: donker, tenzij het systeem
-   licht verkiest. X-ray staat los van het thema (data-xray="on").
+   Wel globaal (app/globals.css, via het attribuut data-portfolio op deze
+   wrapper): scroll-padding onder de header, de standaard focusring, koppen
+   die de bodyfamilie erven, "Beweging uit" en de printbasis.
+
+   Thema volgt html[data-cv-theme] (inline script in RootDocument, zie
+   components/themeScript.ts), met dezelfde fallback als globals.css zolang
+   dat attribuut er niet is (geen JavaScript): donker, tenzij het systeem
+   licht verkiest.
+
+   AFSPRAKEN voor de andere gebieden:
+   - --header-offset: de ruimte die plakkende elementen en ankers onder de
+     bovenrand moeten vrijhouden. 76px; 0px op lage schermen (max-height:
+     500px), waar de header niet plakt. Gebruik var(--header-offset, 76px).
+   - --tekst-1 tot --tekst-5: de schaal voor lopende tekst (Karla). Zet
+     font-size op de dichtste stap: var(--tekst-N, <rem>).
+   - --font-body-cursief: Karla cursief is een aparte fontdeclaratie zonder
+     preload. Wie font-style: italic zet, zet er ook
+     font-family: var(--font-body-cursief) bij.
 --------------------------------------------------------------------------- */
 
 .portfolioDesign {
@@ -39,7 +54,19 @@
   /* families: variabelen van next/font in components/RootDocument.tsx */
   --font-display: var(--font-alfa-slab-one), Georgia, serif;
   --font-body: var(--font-karla), "Trebuchet MS", sans-serif;
+  --font-body-cursief: var(--font-karla-cursief), var(--font-karla), "Trebuchet MS", sans-serif;
   --font-note: var(--font-caveat), cursive;
+
+  /* schaal voor lopende tekst: vijf stappen in plaats van elf bijna-gelijke */
+  --tekst-1: 0.8125rem; /* 13 px: labels, eyebrows, kleine noten */
+  --tekst-2: 0.9375rem; /* 15 px: secundaire tekst, knoppen */
+  --tekst-3: 1.0625rem; /* 17 px: lopende tekst */
+  --tekst-4: 1.25rem; /* 20 px: lead, deelkoppen */
+  --tekst-5: 1.5rem; /* 24 px: ondertitels */
+
+  /* de plakkende SiteHeader */
+  --header-hoogte: 76px;
+  --header-offset: 76px;
 
   /* timings van de schetsaccenten */
   --motion-line: 700ms;
@@ -97,10 +124,32 @@
   }
 }
 
-/* X-ray: ruitraster in plaats van puntraster, in beide thema's. */
-.portfolioDesign[data-xray="on"] {
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Lage schermen (telefoon in landscape, 400 % zoom): de header plakt niet
+   (styles/siteChrome.module.css), dus er hoeft niets vrij te blijven. */
+@media (max-height: 500px) {
+  .portfolioDesign {
+    --header-offset: 0px;
+  }
+}
+
+/* Print: zwart op wit, geen puntraster. De tokens worden hier overschreven,
+   zodat elk component dat ze gebruikt vanzelf meegaat. */
+@media print {
+  :global(html) .portfolioDesign.portfolioDesign {
+    --paper: #fff;
+    --card: #fff;
+    --ink: #000;
+    --ink2: #000;
+    --mute: #333;
+    --teal: #000;
+    --accent: #000;
+    --rule: #999;
+    --dot: transparent;
+    --foot: #fff;
+    --foot-ink: #000;
+    --header-offset: 0px;
+
+    background: #fff;
+    color: #000;
+  }
 }

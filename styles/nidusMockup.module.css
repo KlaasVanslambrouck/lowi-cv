@@ -1,54 +1,81 @@
+/* De toelichting en de schakelaar Web/Mobiel horen bij de site, niet bij de
+   app: Karla en de tokens van .portfolioDesign (--ink, --teal, --accent),
+   in de vormtaal van de taal- en themaschakelaar in de header. De houder
+   (.embed in nidus.module.css) zet de overerving terug naar --cv-*, dus hier
+   staat alles expliciet. De app-eigen stijl (mono, terracotta, Fraunces)
+   begint pas binnen het venster (.nidusFrame). */
 .mockups {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
+  margin: 0;
 }
 
 .note {
-  max-width: 48rem;
-  padding-left: 1rem;
-  border-left: 2px solid var(--cv-copper);
-  font-family: var(--cv-font-mono);
-  font-size: 0.78rem;
-  line-height: 1.65;
-  color: var(--cv-muted);
+  margin: 0;
+  max-width: 44rem;
+  color: var(--ink2);
+  font-family: var(--font-body);
+  font-size: var(--tekst-2, 0.9375rem);
+  line-height: 1.55;
 }
 
 .deviceToggle {
   align-self: flex-start;
   display: inline-flex;
-  gap: 0.2rem;
-  padding: 0.25rem;
-  border: 1px solid var(--cv-border);
+  align-items: stretch;
+  border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 999px;
-  background: var(--cv-surface);
+  color: var(--ink);
 }
 
 .deviceButton,
 .deviceActive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-width: 5.5rem;
-  min-height: 2.5rem;
-  padding: 0.45rem 1rem;
+  min-height: 42px; /* 44 px met de rand */
+  padding: 0 18px;
   border-radius: 999px;
-  font-family: var(--cv-font-mono);
-  font-size: 0.74rem;
-  letter-spacing: 0.05em;
-  /* 4,5:1 bij deze kleine letter (review 17/12) */
-  color: var(--cv-text);
-  transition:
-    color 160ms ease,
-    background-color 160ms ease;
+  color: var(--mute);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--tekst-1, 0.8125rem);
+  letter-spacing: 0.1125rem;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .deviceButton:hover {
-  color: var(--cv-text);
+  color: var(--accent);
 }
 
+/* actieve keuze: inkt met een accentlijn, niet gevuld (zoals in de header) */
 .deviceActive {
-  color: var(--cv-bg);
-  /* een tikje naar de tekstkleur: in licht donkerder, in donker lichter,
-     zodat het label in beide thema's 4,5:1 haalt (review 17/12) */
-  background-color: color-mix(in srgb, var(--cv-copper) 86%, var(--cv-text));
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* de ring valt binnen de pil */
+.deviceButton:focus-visible,
+.deviceActive:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+
+/* enkel voor schermlezers (de melding bij een schermwissel) */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .nidusFrame {
@@ -63,6 +90,8 @@
   --nidus-terra: #b85c38;
   --nidus-parchment: #ddd5c8;
   --nidus-ink: #1c1914;
+  /* zachte inkt voor labels en bijschriften: 4,5:1 op crème en linnen */
+  --nidus-ink-zacht: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
   --nidus-font-serif: var(--font-fraunces), Georgia, serif;
   --nidus-font-sans: var(--font-dm-sans), system-ui, sans-serif;
   --nidus-font-mono: var(--font-dm-mono), ui-monospace, monospace;
@@ -76,8 +105,16 @@
   font-family: var(--nidus-font-sans);
 }
 
+/* focus binnen het venster: de kleur van de app, de maat van de site */
 .nidusFrame button:focus-visible {
-  outline-color: var(--nidus-terra);
+  outline: 3px solid var(--nidus-terra-tekst);
+  outline-offset: 2px;
+}
+
+.contentPane:focus-visible,
+.phoneBody:focus-visible {
+  outline: 3px solid var(--nidus-terra-tekst);
+  outline-offset: -3px;
 }
 
 .browserFrame {
@@ -126,7 +163,7 @@
 .webLayout {
   flex: 1;
   display: grid;
-  grid-template-columns: 11.5rem minmax(0, 1fr);
+  grid-template-columns: 12.5rem minmax(0, 1fr);
   min-height: 0;
 }
 
@@ -181,7 +218,7 @@
   font-size: 0.78rem;
   line-height: 1.2;
   text-align: left;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink);
 }
 
 .sidebarItem > span,
@@ -202,12 +239,29 @@
   background: color-mix(in srgb, var(--nidus-sage) 9%, transparent);
 }
 
+/* Niet in de reconstructie: herkenbaar aan het slotje en het grijze icoon,
+   niet aan een lage contrast (de tekst haalt 4,5:1). */
 .sidebarItemDisabled {
+  grid-template-columns: 1.35rem minmax(0, 1fr) auto;
+  color: var(--nidus-ink-zacht);
   cursor: default;
-  /* echt grijs: niet in de reconstructie (aria-disabled, geen contrasteis) */
-  color: color-mix(in srgb, var(--nidus-ink) 38%, transparent);
-  cursor: not-allowed;
   user-select: none;
+}
+
+.sidebarItemDisabled > span {
+  filter: grayscale(1);
+  opacity: 0.7;
+}
+
+.slotje {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .sidebarUitleg {
@@ -217,7 +271,13 @@
   font-family: var(--nidus-font-sans);
   font-size: 0.72rem;
   line-height: 1.4;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
+}
+
+.sidebarUitleg > .slotje {
+  display: inline-block;
+  margin-right: 0.35rem;
+  vertical-align: -0.05rem;
 }
 
 /* donker thema: de mockup blijft licht (het is een echte app), maar gedempt,
@@ -225,11 +285,21 @@
 :global(html[data-cv-theme="dark"]) .nidusFrame,
 :global(html:not([data-cv-theme])) .nidusFrame {
   filter: brightness(0.86) saturate(0.92);
+  /* gedempt verliest elke kleur wat contrast: de tekstvarianten gaan hier
+     een stap donkerder, zodat alles 4,5:1 blijft halen (review r1) */
+  --nidus-ink-zacht: color-mix(in srgb, var(--nidus-ink) 84%, transparent);
+  --nidus-amber-tekst: #7a4f05;
+  --nidus-sage-tekst: #3b4e39;
+  --nidus-terra-tekst: #873e22;
 }
 
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .nidusFrame {
     filter: none;
+    --nidus-ink-zacht: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+    --nidus-amber-tekst: #8f5d07;
+    --nidus-sage-tekst: #465c44;
+    --nidus-terra-tekst: #9c4a2b;
   }
 }
 
@@ -239,7 +309,7 @@
   border-top: 1px solid var(--nidus-parchment);
   font-family: var(--nidus-font-mono);
   font-size: 0.68rem;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .contentPane {
@@ -288,7 +358,7 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .dashboardGreeting {
@@ -399,7 +469,7 @@
 }
 
 .weekReportChange {
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .weekReportDetail {
@@ -441,14 +511,14 @@
 .weatherTomorrow {
   font-family: var(--nidus-font-mono);
   font-size: 0.64rem;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .weatherTomorrow {
   margin-top: 1rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--nidus-parchment);
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
 }
 
 .agendaList {
@@ -497,7 +567,7 @@
   font-size: clamp(2.7rem, 7vw, 4rem);
   font-weight: 500;
   line-height: 0.95;
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
 }
 
 .healthScoreLabel {
@@ -521,7 +591,7 @@
 }
 
 .healthMetricHeading span {
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .healthMetricHeading strong {
@@ -568,7 +638,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.62rem;
   text-transform: uppercase;
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
   background: color-mix(in srgb, var(--nidus-sage) 10%, transparent);
 }
 
@@ -577,7 +647,8 @@
   height: 0.48rem;
   border-radius: 50%;
   background: var(--nidus-sage);
-  animation: livePulse 1.7s ease-out infinite;
+  /* drie keer en dan stil: geen eindeloze beweging (WCAG 2.2.2) */
+  animation: livePulse 1.7s ease-out 3;
 }
 
 .energyDetail {
@@ -623,12 +694,12 @@
   z-index: 1;
   bottom: 1.35rem;
   left: 1.4rem;
-  color: var(--nidus-cream);
-  text-shadow: 0 1px 0.7rem rgb(28 25 20 / 0.38);
+  /* inkt op de lichte lucht: crème haalde hier geen 4,5:1 (review r1) */
+  color: var(--nidus-ink);
 }
 
 .energyHeroValue .detailEyebrow {
-  color: color-mix(in srgb, var(--nidus-cream) 85%, transparent);
+  color: var(--nidus-ink);
 }
 
 .energyHeroValue > p:last-child {
@@ -662,7 +733,7 @@
   border-radius: 999px;
   font-family: var(--nidus-font-mono);
   font-size: 0.62rem;
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
   background: color-mix(in srgb, var(--nidus-cream) 92%, transparent);
   box-shadow: 0 0.35rem 1rem rgb(28 25 20 / 0.14);
 }
@@ -716,7 +787,7 @@
   flex: 0 0 auto;
   font-family: var(--nidus-font-mono);
   font-size: 0.58rem;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .energyMainGrid {
@@ -757,7 +828,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.6rem;
   line-height: 1.45;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .energyChart {
@@ -774,12 +845,12 @@
 }
 
 .chartGrid line:nth-child(2) {
-  stroke: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  stroke: var(--nidus-ink-zacht);
   stroke-dasharray: 2 4;
 }
 
 .chartLabels text {
-  fill: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  fill: var(--nidus-ink-zacht);
   font-family: var(--nidus-font-mono);
   font-size: 10px;
 }
@@ -820,7 +891,7 @@
   min-width: 0;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--nidus-parchment);
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
   background: var(--nidus-linen);
 }
 
@@ -829,7 +900,7 @@
   padding: 0.55rem 0.85rem;
   font-family: var(--nidus-font-mono);
   color: var(--nidus-cream);
-  background: var(--nidus-sage);
+  background: var(--nidus-sage-tekst);
   user-select: none;
 }
 
@@ -847,7 +918,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.56rem;
   color: var(--nidus-cream);
-  background: var(--nidus-sage);
+  background: var(--nidus-sage-tekst);
 }
 
 .energyPeakPeriod,
@@ -855,7 +926,7 @@
   margin-top: 0.25rem;
   font-family: var(--nidus-font-mono);
   font-size: 0.6rem;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .energyPeakScale {
@@ -899,7 +970,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.55rem;
   letter-spacing: 0.08em;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .energyPeakValues strong {
@@ -917,7 +988,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.58rem;
   line-height: 1.4;
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
   background: color-mix(in srgb, var(--nidus-sage) 9%, transparent);
 }
 
@@ -939,7 +1010,7 @@
 .energyMeterValue span {
   font-family: var(--nidus-font-mono);
   font-size: 0.65rem;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .widgetGrid {
@@ -974,7 +1045,7 @@
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  color: var(--nidus-ink-zacht);
 }
 
 .widgetValue {
@@ -991,7 +1062,7 @@
   font-family: var(--nidus-font-mono);
   font-size: 0.68rem;
   line-height: 1.45;
-  color: var(--nidus-sage);
+  color: var(--nidus-sage-tekst);
 }
 
 .phoneFrame {
@@ -1168,8 +1239,8 @@
   padding: 0.65rem 0.4rem;
   border-radius: 12px;
   font-family: var(--nidus-font-mono);
-  font-size: 0.62rem;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
+  font-size: 0.6875rem;
+  color: var(--nidus-ink-zacht);
 }
 
 .mobileTab > span,
@@ -1183,7 +1254,7 @@
 
 .mobileTabActive {
   color: var(--nidus-cream);
-  background: var(--nidus-sage);
+  background: var(--nidus-sage-tekst);
 }
 
 @keyframes livePulse {
@@ -1209,16 +1280,15 @@
   }
 }
 
+/* Tablet: het browservenster is te smal voor vier cijfers naast elkaar (de
+   waarden braken midden in het getal). Twee per rij. */
+@media (max-width: 900px) {
+  .energyStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 640px) {
-  .deviceToggle {
-    width: 100%;
-  }
-
-  .deviceButton,
-  .deviceActive {
-    flex: 1;
-  }
-
   .webLayout {
     grid-template-columns: 7rem minmax(0, 1fr);
   }
@@ -1255,30 +1325,16 @@
     font-size: 0.72rem;
   }
 
-  .sidebarUitleg {
-  margin-top: auto;
-  padding: 1rem 0.65rem 0;
-  border-top: 1px solid var(--nidus-parchment);
-  font-family: var(--nidus-font-sans);
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: color-mix(in srgb, var(--nidus-ink) 72%, transparent);
-}
-
-/* donker thema: de mockup blijft licht (het is een echte app), maar gedempt,
-   zodat ze geen felle rechthoek in de nacht wordt (review 17/12) */
-:global(html[data-cv-theme="dark"]) .nidusFrame,
-:global(html:not([data-cv-theme])) .nidusFrame {
-  filter: brightness(0.86) saturate(0.92);
-}
-
-@media (prefers-color-scheme: light) {
-  :global(html:not([data-cv-theme])) .nidusFrame {
-    filter: none;
+  .sidebarItemDisabled {
+    grid-template-columns: 1rem minmax(0, 1fr) auto;
   }
-}
 
-.sidebarFooter {
+  .sidebarUitleg {
+    padding-inline: 0.4rem;
+    font-size: 0.6875rem;
+  }
+
+  .sidebarFooter {
     padding-inline: 0.4rem;
     font-size: 0.58rem;
   }
@@ -1394,9 +1450,21 @@
   }
 }
 
+/* Beweging uit (knop of systeeminstelling, zie hooks/useBeweging). */
+:global(html[data-beweging="uit"]) .screenContent,
+:global(html[data-beweging="uit"]) .liveDot {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .screenContent,
   .liveDot {
     animation: none;
   }
+}
+
+/* Zonder JavaScript doen de schakelaars niets: dan zijn ze er niet. */
+:global(html:not([data-js])) .deviceToggle,
+:global(html:not([data-js])) .mobileTabs {
+  display: none;
 }

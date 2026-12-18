@@ -10,6 +10,8 @@ export function GET() {
   return new Response(body, {
     headers: {
       "Content-Type": "application/json; charset=utf-8",
+      // Zoals /llms.txt: agents hoeven dit niet bij elke vraag opnieuw te halen.
+      "Cache-Control": "public, s-maxage=86400",
     },
   });
 }

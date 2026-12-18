@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useRef } from "react";
+import { cvMaand } from "@/components/home/cvVersie";
 import { rondleiding as copy } from "@/components/home/rondleidingCopy";
 import { useLanguage } from "@/hooks/useLanguage";
 import { experienceFor, type TimelineExperience } from "@/lib/experience";
@@ -12,6 +14,10 @@ import styles from "./Loopbaan.module.css";
 // volledige CV in een <details>. Klanten willen ook de CV zien, dus die staat
 // met één klik open, en zonder JavaScript blijft alles in de DOM (SEO, agents).
 // Anker #cv (header) en sectie-id "experience" (analytics) blijven vast.
+// Afdrukken: de home drukt af als CV, dus de <details> gaat open bij
+// "beforeprint" en keert na het afdrukken terug naar hoe ze stond. De korte
+// lijst verdwijnt dan op papier (Loopbaan.module.css), anders staat de
+// loopbaan er twee keer.
 
 function periode(entry: TimelineExperience, nu: string, t: (b: Bilingual) => string): string {
   if (entry.isCurrent) return `${entry.startDate.slice(0, 4)}–${nu}`;
@@ -22,6 +28,28 @@ export default function Loopbaan({ content }: { content: PortfolioContent }) {
   const { t } = useLanguage();
   const loopbaan = [...experienceFor()].reverse();
   const contact = content.contact;
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    let wasOpen: boolean | null = null;
+    function voor() {
+      const details = detailsRef.current;
+      if (!details || wasOpen !== null) return;
+      wasOpen = details.open;
+      details.open = true;
+    }
+    function na() {
+      const details = detailsRef.current;
+      if (details && wasOpen !== null) details.open = wasOpen;
+      wasOpen = null;
+    }
+    window.addEventListener("beforeprint", voor);
+    window.addEventListener("afterprint", na);
+    return () => {
+      window.removeEventListener("beforeprint", voor);
+      window.removeEventListener("afterprint", na);
+    };
+  }, []);
 
   return (
     <section id="cv" data-section-id="experience" className={`${scene.kaart} ${styles.kaart}`} aria-labelledby="cv-titel">
@@ -29,9 +57,9 @@ export default function Loopbaan({ content }: { content: PortfolioContent }) {
       <span id="experience" className={styles.anker} aria-hidden="true" />
       <p className={scene.eyebrow}>{t(copy.cvEyebrow)}</p>
       <h2 id="cv-titel" className={scene.kop}>{t(copy.cvKop)}</h2>
-      <p className={scene.tekst}>{t(copy.cvIntro)}</p>
+      <p className={`${scene.tekst} ${styles.geenPrint}`}>{t(copy.cvIntro)}</p>
 
-      <ol className={styles.kort}>
+      <ol className={`${styles.kort} ${styles.geenPrint}`}>
         {loopbaan.map((entry) => (
           <li key={`${entry.company}-${entry.startDate}`} className={styles.rij}>
             <span className={styles.jaren}>{periode(entry, t(copy.nu), t)}</span>
@@ -44,7 +72,7 @@ export default function Loopbaan({ content }: { content: PortfolioContent }) {
       </ol>
 
       {/* opleiding en talen in één regel: recruiters zoeken ze meteen */}
-      <dl className={styles.feiten}>
+      <dl className={`${styles.feiten} ${styles.geenPrint}`}>
         <div>
           <dt>{t(copy.opleidingKort)}</dt>
           <dd>
@@ -57,15 +85,18 @@ export default function Loopbaan({ content }: { content: PortfolioContent }) {
         </div>
       </dl>
 
-      <div className={styles.acties}>
-        {contact.cvPdfAvailable ? (
+      {contact.cvPdfAvailable ? (
+        <div className={`${styles.acties} ${styles.geenPrint}`}>
           <a className={`${ctaStyles.cta} ${ctaStyles.outline}`} href={contact.cvPdfUrl} download>
             {t(copy.cvPdf)}
           </a>
-        ) : null}
-      </div>
+          <span className={styles.versie}>
+            {t(copy.cvBijgewerkt)} {t(cvMaand())}
+          </span>
+        </div>
+      ) : null}
 
-      <details className={styles.volledig}>
+      <details ref={detailsRef} className={styles.volledig}>
         <summary className={styles.summary}>
           <span className={styles.open}>{t(copy.volledigeCv)}</span>
           <span className={styles.dicht}>{t(copy.volledigeCvSluiten)}</span>

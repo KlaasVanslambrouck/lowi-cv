@@ -135,9 +135,10 @@ export const OUDENAARDE_1550: ProjectPagina = {
     ),
   ],
   cijfers: [
-    { waarde: b("4,8 × 7,2 km", "4.8 × 7.2 km"), label: b("terrein op ware grootte, uit een hoogtemodel van 1 meter", "of terrain, life-size, from a 1-metre elevation model") },
+    // vaste spaties (\u00a0): een waarde met een maalteken of een eenheid blijft op één regel
+    { waarde: b("4,8\u00a0×\u00a07,2\u00a0km", "4.8\u00a0×\u00a07.2\u00a0km"), label: b("terrein op ware grootte, uit een hoogtemodel van 1 meter", "of terrain, life-size, from a 1-metre elevation model") },
     { waarde: b("±1.000", "±1,000"), label: b("huizen en hoeves, binnen en buiten de muur", "houses and farms, inside and outside the wall") },
-    { waarde: b("7,7 km", "7.7 km"), label: b("wandellus over twee Scheldeoevers", "walking loop across both banks of the Scheldt") },
+    { waarde: b("7,7\u00a0km", "7.7\u00a0km"), label: b("wandellus over twee Scheldeoevers", "walking loop across both banks of the Scheldt") },
     { waarde: b("13", "13"), label: b("werksessies, elk met een verslag en een startprompt", "working sessions, each with a write-up and a start prompt") },
   ],
   secties: [

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { rondleiding } from "@/components/home/rondleidingCopy";
 import { ROLE } from "@/content/role";
 import { buildResume } from "./cvResume";
+import { SITE_URL } from "./site";
 
 // Regex uit het officiële JSON Resume-schema (definitie "iso8601"):
 // jaar, jaar-maand of jaar-maand-dag.
@@ -17,6 +19,7 @@ describe("JSON Resume", () => {
       "education",
       "languages",
       "meta",
+      "projects",
       "skills",
       "work",
     ]);
@@ -125,5 +128,62 @@ describe("JSON Resume", () => {
     expect(meta.canonical).toMatch(/\/cv\.json$/);
     expect(meta.pdf).toMatch(/\/cv\.pdf$/);
     expect(meta.lastModified).toMatch(ISO8601);
+  });
+
+  it("opent de samenvatting met de kernzin van de site, in de ik-vorm", () => {
+    const { summary } = buildResume().basics;
+
+    expect(summary.startsWith(rondleiding.stelling.en)).toBe(true);
+    // Het samenwerkingsmodel staat er ook in.
+    expect(summary).toContain(rondleiding.contactBureau.en);
+  });
+
+  it("heeft een absolute foto en een URL bij de huidige werkgever", () => {
+    const resume = buildResume();
+
+    expect(resume.basics.image).toBe(`${SITE_URL}/klaas-vanslambrouck.jpg`);
+    expect(resume.work[0].url).toBe(ROLE.employer.url);
+    // Vroegere werkgevers hebben geen URL in de content.
+    for (const job of resume.work.slice(1)) expect(job.url, job.name).toBeUndefined();
+  });
+
+  it("noemt de vier projecten in de vorm van JSON Resume", () => {
+    const { projects } = buildResume();
+
+    expect(projects.map((project) => project.name)).toEqual([
+      "Nidus",
+      "Oudenaarde 1550",
+      "CRISPR & CHICKN",
+      "A Christmas in wool and paper",
+    ]);
+    for (const project of projects) {
+      expect(typeof project.description, project.name).toBe("string");
+      expect(project.description.length, project.name).toBeGreaterThan(40);
+      expect(project.roles.length, project.name).toBeGreaterThan(0);
+      expect(project.keywords.length, project.name).toBeGreaterThan(0);
+      for (const keyword of project.keywords) expect(typeof keyword).toBe("string");
+      if (project.url) expect(project.url, project.name).toMatch(/^https:\/\//);
+      if (project.startDate) expect(project.startDate, project.name).toMatch(ISO8601);
+    }
+    expect(projects[0].status).toBe("In production · personal use");
+    expect(projects[1].status).toBe("Work in progress");
+  });
+
+  it("linkt de kerstcase naar de log-post, nooit naar de kerstpagina", () => {
+    const kerst = buildResume().projects.at(-1);
+
+    expect(kerst?.url).toBe(`${SITE_URL}/en/log/een-kerst-in-wol`);
+    expect(JSON.stringify(buildResume())).not.toMatch(/\/kerst\/|\/k\//);
+  });
+
+  it("zegt in welke taal het bestand staat en waar de NL-pagina is", () => {
+    const { meta } = buildResume();
+
+    expect(meta.language).toBe("en");
+    expect(meta.pages).toEqual({ nl: SITE_URL, en: `${SITE_URL}/en` });
+  });
+
+  it("bevat geen em-dashes", () => {
+    expect(JSON.stringify(buildResume())).not.toContain("\u2014");
   });
 });

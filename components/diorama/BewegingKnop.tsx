@@ -6,9 +6,10 @@ import { useLanguage } from "@/hooks/useLanguage";
 // Knop om alle beweging van de scènes uit of aan te zetten (WCAG 2.2.2
 // pauzeren, 2.3.3 animatie door interactie). De keuze geldt voor alle
 // pagina's en wordt onthouden (hooks/useBeweging).
-// Toggle-knop: de naam blijft "Beweging", de stand zit in aria-pressed.
-// - "icoon": compact in de header, met tooltip (data-tip) voor wie kijkt;
-// - "tekst": in het mobiele menu, met het woord erbij.
+// Toggle-knop: de naam is enkel "Beweging", de stand zit in aria-pressed.
+// - "icoon": compact in de header. Uit = doorstreept golfje én een gevulde
+//   knop (twee kenmerken, geen tooltip die je niet kunt sluiten);
+// - "tekst": in het mobiele menu, met het woord en de stand erbij.
 export default function BewegingKnop({ className, variant = "icoon" }: { className?: string; variant?: "icoon" | "tekst" }) {
   const { t } = useLanguage();
   const [aan, wissel] = useBeweging();
@@ -20,8 +21,8 @@ export default function BewegingKnop({ className, variant = "icoon" }: { classNa
       type="button"
       className={className}
       aria-pressed={aan}
-      aria-label={variant === "icoon" ? naam : undefined}
-      data-tip={`${naam}: ${stand}`}
+      aria-label={naam}
+      title={variant === "icoon" ? `${naam}: ${stand}` : undefined}
       onClick={wissel}
     >
       {/* golfje = beweging; doorgestreept = uit */}
@@ -30,8 +31,8 @@ export default function BewegingKnop({ className, variant = "icoon" }: { classNa
         {aan ? null : <path d="M4 16 L16 4" strokeWidth="2" strokeLinecap="round" />}
       </svg>
       {variant === "tekst" ? (
-        <span>
-          {naam} <span aria-hidden="true">· {stand}</span>
+        <span aria-hidden="true">
+          {naam} · {stand}
         </span>
       ) : null}
     </button>

@@ -6,6 +6,7 @@ import {
   pageLanguageLinks,
   type PageLocation,
 } from "@/lib/site";
+import { markdownDestination, markdownRouteFor } from "@/lib/markdownRoutes";
 import type { Language } from "@/types/content";
 
 // Metadata per pagina en per taal: canonical, hreflang en Open Graph komen
@@ -72,6 +73,9 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
   const links = pageLanguageLinks(input);
   const canonical = absoluteUrl(links.canonicalPath);
   const languages = hreflangAlternates(input);
+  // <link rel="alternate" type="text/markdown">: zo vindt een agent de
+  // Markdown-versie ook zonder Accept-header (lib/markdownRoutes.ts).
+  const markdownRoute = markdownRouteFor(input.basePath, input.language);
 
   return {
     ...(input.title !== undefined ? { title: input.title } : {}),
@@ -81,6 +85,9 @@ export function pageMetadata(input: PageMetadataInput): Metadata {
     alternates: {
       canonical,
       languages,
+      ...(markdownRoute
+        ? { types: { "text/markdown": absoluteUrl(markdownDestination(markdownRoute)) } }
+        : {}),
     },
     openGraph: {
       ...sharedOpenGraph(input.language, links.alternatePath !== null),

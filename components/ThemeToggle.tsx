@@ -1,66 +1,58 @@
 "use client";
 
-import type { UILabels } from "@/types/content";
+import { siteChrome } from "@/content/siteChrome";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useAnalyticsSession } from "@/hooks/useAnalyticsSession";
 import { useTheme } from "@/hooks/useTheme";
 import { trackEvent } from "@/lib/analytics/trackEvent";
-import {
-  controlStackToggleClasses,
-  type ToggleClasses,
-} from "@/components/toggleClasses";
+import type { Theme } from "@/context/ThemeContext";
+import styles from "@/styles/siteChrome.module.css";
 
-interface ThemeToggleProps {
-  labels: UILabels;
-  classes?: ToggleClasses;
-}
+const OPTIES: { theme: Theme; label: keyof Pick<typeof siteChrome, "themeDarkLabel" | "themeLightLabel"> }[] = [
+  { theme: "dark", label: "themeDarkLabel" },
+  { theme: "light", label: "themeLightLabel" },
+];
 
-// Schakelt tussen het donkere en lichte thema.
-export default function ThemeToggle({
-  labels,
-  classes = controlStackToggleClasses("themeToggle"),
-}: ThemeToggleProps) {
+// Thema: twee knoppen "Donker" en "Licht" in één groep. De naam van elke knop
+// is zijn zichtbare tekst (WCAG 2.5.3), de stand zit in aria-pressed.
+// Welke helft er actief uitziet, volgt CSS op html[data-cv-theme]
+// (data-thema hieronder), zodat het ook vóór hydratie klopt.
+export default function ThemeToggle() {
   const { t } = useLanguage();
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const sessionId = useAnalyticsSession();
 
-  function handleToggleTheme() {
-    const nextTheme = theme === "dark" ? "light" : "dark";
-    toggleTheme();
+  function kies(next: Theme) {
+    if (next === theme) return;
+    setTheme(next);
 
     if (sessionId) {
       trackEvent({
         sessionId,
         eventType: "interaction",
-        eventData: {
-          interactionId: "theme_toggle",
-          value: nextTheme,
-        },
+        eventData: { interactionId: "theme_toggle", value: next },
       });
     }
   }
 
   return (
-    <button
-      type="button"
-      className={classes.root}
-      onClick={handleToggleTheme}
-      aria-pressed={theme === "light"}
-      aria-label={t(labels.themeToggleAria)}
+    <div
+      className={`${styles.seg} ${styles.jsNodig}`}
+      role="group"
+      aria-label={t({ nl: "Thema", en: "Theme" })}
     >
-      <span
-        className={theme === "dark" ? classes.optionActive : classes.option}
-      >
-        {t(labels.themeDarkLabel)}
-      </span>
-      <span className={classes.divider} aria-hidden="true">
-        /
-      </span>
-      <span
-        className={theme === "light" ? classes.optionActive : classes.option}
-      >
-        {t(labels.themeLightLabel)}
-      </span>
-    </button>
+      {OPTIES.map((optie) => (
+        <button
+          key={optie.theme}
+          type="button"
+          className={styles.segOption}
+          data-thema={optie.theme}
+          aria-pressed={theme === optie.theme}
+          onClick={() => kies(optie.theme)}
+        >
+          {t(siteChrome[optie.label])}
+        </button>
+      ))}
+    </div>
   );
 }

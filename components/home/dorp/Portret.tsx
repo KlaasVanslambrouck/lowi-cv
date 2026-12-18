@@ -20,10 +20,12 @@ export default function Portret({ alt }: PortretProps) {
       src="/portret/klaas-foto.webp"
       width={480}
       height={480}
-      sizes="(max-width: 760px) 128px, 188px"
+      sizes="(max-width: 760px) 128px, (max-width: 1023px) and (orientation: portrait) 128px, 188px"
       alt={alt}
       data-portret-hero
       preload
+      loading="eager"
+      fetchPriority="high"
     />
   );
 }

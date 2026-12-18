@@ -95,6 +95,22 @@
   top: 0;
 }
 
+/* De rand van het eiland loopt zacht uit (een smal verloop op het blad zelf).
+   Sterk ingezoomd (de halte "spel") wordt de vloer uitvergroot getekend en
+   kartelde een harde rand in trapjes. Geen groep-effect: het masker staat op
+   de drie schijven, niet op de wikkel. */
+.vloer {
+  transform-style: preserve-3d;
+}
+
+.vloer > * {
+  position: absolute;
+  left: 0;
+  top: 0;
+  -webkit-mask-image: radial-gradient(closest-side, #000 calc(100% - 1 * var(--u)), transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 calc(100% - 1 * var(--u)), transparent 100%);
+}
+
 .tapijt {
   border-radius: 46% 54% 50% 50% / 52% 48% 52% 48%;
   background: var(--tapijt);

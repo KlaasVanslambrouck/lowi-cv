@@ -1,5 +1,10 @@
+import { rondleiding } from "@/components/home/rondleidingCopy";
+import { LOG_INDEX, LOG_POSTS, type LogPost } from "@/content/logPosts";
+import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { placeholderContent } from "@/content/placeholderContent";
 import { schemaRole, siteDescriptionFor } from "@/content/role";
+import { logDatums } from "@/lib/logDatums";
+import { ogImagePath } from "@/lib/ogImagePath";
 import {
   PUBLIC_ROUTES,
   SITE_NAME,
@@ -7,7 +12,7 @@ import {
   absoluteUrl,
   localizedPath,
 } from "@/lib/site";
-import type { Language } from "@/types/content";
+import type { Bilingual, Language } from "@/types/content";
 
 // Schema.org JSON-LD als identiteitsanker voor zoekmachines en agents.
 // Eigen interfaces (geen schema-dts): enkel de types en velden die we gebruiken.
@@ -37,9 +42,18 @@ export const SOCIAL_PROFILES = {
 
 export const PERSON_NAME = "Klaas Vanslambrouck";
 
-// Derde-persoonsvariant van hero.thesis.en; ook gebruikt in /llms.txt.
-export const PERSON_THESIS =
-  "Translates complex business and systems context into working AI systems: from analysis to prototype, product architecture and rollout.";
+// De kernzin van de site in de derde persoon. Eén bron: de stelling in de hero
+// (components/home/rondleidingCopy.ts, "I help organisations go from AI
+// ambition to something that actually works."). Ook gebruikt in /llms.txt.
+export const PERSON_THESIS = rondleiding.stelling.en.replace(/^I help\b/, "Klaas helps");
+
+// Hoe een organisatie met Klaas samenwerkt, in de derde persoon. Zelfde
+// inhoud als rondleiding.contactBureau op de home; geen nieuwe claims.
+export const ENGAGEMENT_MODEL =
+  "Larger engagements run through In The Pocket; a first conversation can go directly to Klaas.";
+
+// Werktalen, zoals in het contactpunt van LOWI en in /llms.txt.
+export const WORKING_LANGUAGES = ["Dutch", "English"];
 
 // LOWI heeft geen eigen adres: enkel gemeente en land, geen straat.
 const LOCALITY_ADDRESS: PostalAddressNode = {
@@ -55,14 +69,29 @@ export const NIDUS_ID = `${SITE_URL}/#nidus`;
 export const CRISPR_CHICKN_ID = `${SITE_URL}/#crispr-chickn`;
 export const OUDENAARDE_1550_ID = `${SITE_URL}/#oudenaarde-1550`;
 
-// Paginanodes: per taalversie een eigen @id, op de URL van die versie.
-// "https://…/#profilepage" en "https://…/en#profilepage".
+// Paginanodes: per taalversie een eigen @id, op de URL van die versie plus een
+// fragment: "https://…/nidus#webpage", "https://…/en#profilepage". De NL-home
+// is de site zelf en volgt dus de vorm van de entiteiten hierboven, met een
+// slash: "https://…/#profilepage" (zoals "/#person" en "/#website").
+function pageNodeId(basePath: `/${string}`, language: Language, fragment: string): string {
+  const path = localizedPath(basePath, language);
+  return path === "/" ? `${SITE_URL}/#${fragment}` : `${SITE_URL}${path}#${fragment}`;
+}
+
 export function profilePageId(language: Language): string {
-  return `${absoluteUrl(localizedPath("/", language))}#profilepage`;
+  return pageNodeId("/", language, "profilepage");
 }
 
 export function webPageId(basePath: `/${string}`, language: Language): string {
-  return `${absoluteUrl(localizedPath(basePath, language))}#webpage`;
+  return pageNodeId(basePath, language, "webpage");
+}
+
+export function breadcrumbId(basePath: `/${string}`, language: Language): string {
+  return pageNodeId(basePath, language, "breadcrumb");
+}
+
+export function blogPostingId(basePath: `/${string}`, language: Language): string {
+  return pageNodeId(basePath, language, "blogposting");
 }
 
 // Taalcode in inLanguage: gelijk aan <html lang>, dus "nl" of "en".
@@ -95,17 +124,21 @@ interface ContactPointNode {
   "@type": "ContactPoint";
   contactType: string;
   email: string;
-  url: string;
+  url?: string;
   availableLanguage: string[];
 }
 
-// Korte persoonsverwijzing voor pagina's zonder volledige Person-node:
-// genoeg om de entiteit te herkennen zonder de homepage te lezen.
+// Korte persoonsnode voor de subpagina's: wie, welke rol, bij wie en waar
+// nog te vinden. Zo is elke pagina op zich een volledige entiteit, ook voor
+// een lezer die de homepage niet ophaalt.
 export interface PersonRefNode {
   "@type": "Person";
   "@id": string;
   name: string;
   url: string;
+  jobTitle: string;
+  worksFor: EmployerNode;
+  sameAs: string[];
 }
 
 export interface PersonNode {
@@ -120,6 +153,8 @@ export interface PersonNode {
   jobTitle: string;
   worksFor: EmployerNode;
   address: PostalAddressNode;
+  contactPoint: ContactPointNode;
+  knowsLanguage: string[];
   knowsAbout: string[];
   sameAs: string[];
 }
@@ -212,6 +247,58 @@ export interface WebPageNode {
   inLanguage: string;
   isPartOf: NodeRef;
   about: NodeRef;
+  breadcrumb?: NodeRef;
+}
+
+interface ListItemNode {
+  "@type": "ListItem";
+  position: number;
+  name: string;
+  /** Bij een kruimel de URL van de pagina; in een ItemList van posts ook. */
+  item?: string;
+  url?: string;
+}
+
+// Het kruimelpad van een subpagina: Home > LOWI > Oudenaarde 1550.
+export interface BreadcrumbListNode {
+  "@type": "BreadcrumbList";
+  "@id": string;
+  itemListElement: ListItemNode[];
+}
+
+// Een log-post. author en publisher wijzen naar de persoon: het is zijn eigen
+// bericht op zijn eigen site.
+export interface BlogPostingNode {
+  "@type": "BlogPosting";
+  "@id": string;
+  url: string;
+  headline: string;
+  description: string;
+  inLanguage: string;
+  datePublished: string;
+  dateModified: string;
+  image: string;
+  author: NodeRef;
+  publisher: NodeRef;
+  mainEntityOfPage: NodeRef;
+  isPartOf: NodeRef;
+}
+
+// Het logoverzicht: een verzamelpagina met de open posts als lijst.
+export interface CollectionPageNode {
+  "@type": "CollectionPage";
+  "@id": string;
+  url: string;
+  name: string;
+  description: string;
+  inLanguage: string;
+  isPartOf: NodeRef;
+  about: NodeRef;
+  breadcrumb: NodeRef;
+  mainEntity: {
+    "@type": "ItemList";
+    itemListElement: ListItemNode[];
+  };
 }
 
 export type StructuredDataNode =
@@ -221,6 +308,9 @@ export type StructuredDataNode =
   | OrganizationRefNode
   | ProfilePageNode
   | WebPageNode
+  | BreadcrumbListNode
+  | BlogPostingNode
+  | CollectionPageNode
   | SoftwareApplicationNode
   | CreativeWorkNode
   | WebSiteNode
@@ -235,19 +325,37 @@ export function nodeRef(id: string): NodeRef {
   return { "@id": id };
 }
 
+function personSameAs(): string[] {
+  return Object.values(SOCIAL_PROFILES).filter(
+    (profileUrl) => profileUrl.trim() !== "",
+  );
+}
+
+function employerNode(): EmployerNode {
+  return {
+    "@type": "Organization",
+    name: schemaRole.employer.name,
+    ...(schemaRole.employer.legalName
+      ? { legalName: schemaRole.employer.legalName }
+      : {}),
+    ...(schemaRole.employer.url ? { url: schemaRole.employer.url } : {}),
+  };
+}
+
 export function personRef(): PersonRefNode {
   return {
     "@type": "Person",
     "@id": PERSON_ID,
     name: PERSON_NAME,
     url: SITE_URL,
+    jobTitle: schemaRole.jobTitle,
+    worksFor: employerNode(),
+    sameAs: personSameAs(),
   };
 }
 
 export function personSchema(): PersonNode {
-  const sameAs = Object.values(SOCIAL_PROFILES).filter(
-    (profileUrl) => profileUrl.trim() !== "",
-  );
+  const sameAs = personSameAs();
 
   return {
     "@type": "Person",
@@ -256,18 +364,21 @@ export function personSchema(): PersonNode {
     alternateName: ["Klaas Van Slambrouck"],
     url: SITE_URL,
     ...(PERSON_IMAGE_PATH ? { image: absoluteUrl(PERSON_IMAGE_PATH) } : {}),
-    description: `${schemaRole.jobTitle} at ${schemaRole.employer.name}. ${PERSON_THESIS}`,
+    // Rol, kernzin en samenwerkingsmodel: dezelfde positionering als de hero,
+    // /llms.txt en /cv.json.
+    description: `${schemaRole.jobTitle} at ${schemaRole.employer.name}. ${PERSON_THESIS} ${ENGAGEMENT_MODEL}`,
     email: placeholderContent.contact.email,
     jobTitle: schemaRole.jobTitle,
-    worksFor: {
-      "@type": "Organization",
-      name: schemaRole.employer.name,
-      ...(schemaRole.employer.legalName
-        ? { legalName: schemaRole.employer.legalName }
-        : {}),
-      ...(schemaRole.employer.url ? { url: schemaRole.employer.url } : {}),
-    },
+    worksFor: employerNode(),
     address: LOCALITY_ADDRESS,
+    // Een eerste gesprek loopt rechtstreeks via Klaas (rondleiding.contactBureau).
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "first conversation",
+      email: placeholderContent.contact.email,
+      availableLanguage: WORKING_LANGUAGES,
+    },
+    knowsLanguage: WORKING_LANGUAGES,
     knowsAbout: [
       "AI transformation",
       "functional analysis",
@@ -301,7 +412,7 @@ export function lowiSchema(): OrganizationNode {
       contactType: "general inquiries",
       email: placeholderContent.contact.email,
       url: placeholderContent.contact.linkedinUrl,
-      availableLanguage: ["Dutch", "English"],
+      availableLanguage: WORKING_LANGUAGES,
     },
     founder: nodeRef(PERSON_ID),
   };
@@ -324,9 +435,8 @@ export function profilePageSchema(language: Language): ProfilePageNode {
   };
 }
 
-// De pagina zelf op /nidus en /lowi (en hun /en-versies).
-// Geen primaryImageOfPage: de og:image-URL krijgt van Next een hash in de
-// bestandsnaam, die we hier niet kennen zonder een tweede bron aan te leggen.
+// De pagina zelf op /nidus en /lowi (en hun /en-versies). Elke subpagina
+// heeft een kruimelpad (breadcrumbSchema) en verwijst ernaar.
 export function webPageSchema(
   basePath: `/${string}`,
   language: Language,
@@ -341,6 +451,41 @@ export function webPageSchema(
     inLanguage: inLanguageOf(language),
     isPartOf: nodeRef(WEBSITE_ID),
     about: nodeRef(aboutId),
+    breadcrumb: nodeRef(breadcrumbId(basePath, language)),
+  };
+}
+
+// Eén stap in een kruimelpad: het NL-basispad en de naam per taal.
+export interface Kruimel {
+  basePath: `/${string}`;
+  naam: Bilingual;
+}
+
+const KRUIMEL_HOME: Kruimel = { basePath: "/", naam: { nl: "Home", en: "Home" } };
+const KRUIMEL_LOWI: Kruimel = { basePath: "/lowi", naam: { nl: "LOWI", en: "LOWI" } };
+const KRUIMEL_NIDUS: Kruimel = { basePath: "/nidus", naam: { nl: "Nidus", en: "Nidus" } };
+
+function kruimelLog(): Kruimel {
+  return { basePath: LOG_INDEX.basePath, naam: LOG_INDEX.titel };
+}
+
+// BreadcrumbList voor een subpagina. `pad` loopt van de home tot en met de
+// pagina zelf; namen en URL's volgen de taal van de pagina.
+export function breadcrumbSchema(
+  pad: readonly Kruimel[],
+  language: Language,
+): BreadcrumbListNode {
+  const pagina = pad[pad.length - 1];
+
+  return {
+    "@type": "BreadcrumbList",
+    "@id": breadcrumbId(pagina.basePath, language),
+    itemListElement: pad.map((kruimel, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: kruimel.naam[language],
+      item: absoluteUrl(localizedPath(kruimel.basePath, language)),
+    })),
   };
 }
 
@@ -443,6 +588,7 @@ export function homeGraph(language: Language): readonly StructuredDataNode[] {
 export function nidusGraph(language: Language): readonly StructuredDataNode[] {
   return [
     webPageSchema("/nidus", language, "Nidus: case study", NIDUS_ID),
+    breadcrumbSchema([KRUIMEL_HOME, KRUIMEL_NIDUS], language),
     nidusSchema(),
     // Nidus verwijst naar LOWI en naar de persoon; beide krijgen een korte
     // node, zodat de graaf van deze pagina geen losse @id's bevat.
@@ -460,6 +606,7 @@ export function lowiGraph(language: Language): readonly StructuredDataNode[] {
       "LOWI, Lab of Wonder and Imagination",
       LOWI_ID,
     ),
+    breadcrumbSchema([KRUIMEL_HOME, KRUIMEL_LOWI], language),
     lowiSchema(),
     crisprChicknSchema(),
     personRef(),
@@ -469,7 +616,11 @@ export function lowiGraph(language: Language): readonly StructuredDataNode[] {
 
 export function oudenaardeGraph(language: Language): readonly StructuredDataNode[] {
   return [
-    webPageSchema("/lowi/oudenaarde-1550", language, "Oudenaarde 1550", OUDENAARDE_1550_ID),
+    webPageSchema(OUDENAARDE_1550.basePath, language, "Oudenaarde 1550", OUDENAARDE_1550_ID),
+    breadcrumbSchema(
+      [KRUIMEL_HOME, KRUIMEL_LOWI, { basePath: OUDENAARDE_1550.basePath, naam: OUDENAARDE_1550.titel }],
+      language,
+    ),
     oudenaardeSchema(),
     lowiRef(),
     personRef(),
@@ -477,12 +628,88 @@ export function oudenaardeGraph(language: Language): readonly StructuredDataNode
   ];
 }
 
+// Een log-post als BlogPosting: kop, samenvatting, datums en afbeelding.
+// datePublished is de datum van de log-post zelf (lib/logDatums.ts);
+// dateModified volgt lastModified in PUBLIC_ROUTES en dus de sitemap.
+export function blogPostingSchema(post: LogPost, language: Language): BlogPostingNode {
+  const datums = logDatums(post);
+
+  return {
+    "@type": "BlogPosting",
+    "@id": blogPostingId(post.basePath, language),
+    url: absoluteUrl(localizedPath(post.basePath, language)),
+    headline: post.titel[language],
+    description: post.samenvatting[language],
+    inLanguage: inLanguageOf(language),
+    datePublished: datums.gepubliceerd,
+    dateModified: datums.bijgewerkt ?? datums.gepubliceerd,
+    // Dezelfde afbeelding als og:image (opengraph-image.tsx van de post).
+    image: absoluteUrl(ogImagePath(post.basePath, language)),
+    author: nodeRef(PERSON_ID),
+    publisher: nodeRef(PERSON_ID),
+    mainEntityOfPage: nodeRef(webPageId(post.basePath, language)),
+    isPartOf: nodeRef(WEBSITE_ID),
+  };
+}
+
 // Een log-post (content/logPosts.ts): de pagina gaat over Klaas zelf, het is
-// zijn eigen bericht.
+// zijn eigen bericht. De post wordt opgezocht via het basePath; een pad dat
+// niet in LOG_POSTS staat (een gesloten post, content/gesloten) krijgt enkel
+// de kale pagina en bewust geen BlogPosting of kruimelpad met inhoud.
 export function logPostGraph(
   basePath: `/${string}`,
   language: Language,
   name: string,
 ): readonly StructuredDataNode[] {
-  return [webPageSchema(basePath, language, name, PERSON_ID), personRef(), websiteRef()];
+  const post = LOG_POSTS.find((candidate) => candidate.basePath === basePath);
+  const page = webPageSchema(basePath, language, name, PERSON_ID);
+
+  if (!post) {
+    return [
+      page,
+      breadcrumbSchema([KRUIMEL_HOME, kruimelLog(), { basePath, naam: { nl: name, en: name } }], language),
+      personRef(),
+      websiteRef(),
+    ];
+  }
+
+  return [
+    page,
+    blogPostingSchema(post, language),
+    breadcrumbSchema([KRUIMEL_HOME, kruimelLog(), { basePath: post.basePath, naam: post.titel }], language),
+    personRef(),
+    websiteRef(),
+  ];
+}
+
+// Het logoverzicht (/log): een CollectionPage met de open posts als ItemList.
+// Gesloten posts staan niet in LOG_POSTS en dus ook niet in deze lijst.
+export function logIndexGraph(language: Language): readonly StructuredDataNode[] {
+  const basePath = LOG_INDEX.basePath;
+
+  return [
+    {
+      "@type": "CollectionPage",
+      "@id": webPageId(basePath, language),
+      url: absoluteUrl(localizedPath(basePath, language)),
+      name: LOG_INDEX.titel[language],
+      description: LOG_INDEX.samenvatting[language],
+      inLanguage: inLanguageOf(language),
+      isPartOf: nodeRef(WEBSITE_ID),
+      about: nodeRef(PERSON_ID),
+      breadcrumb: nodeRef(breadcrumbId(basePath, language)),
+      mainEntity: {
+        "@type": "ItemList",
+        itemListElement: LOG_POSTS.map((post, index) => ({
+          "@type": "ListItem",
+          position: index + 1,
+          name: post.titel[language],
+          url: absoluteUrl(localizedPath(post.basePath, language)),
+        })),
+      },
+    },
+    breadcrumbSchema([KRUIMEL_HOME, kruimelLog()], language),
+    personRef(),
+    websiteRef(),
+  ];
 }

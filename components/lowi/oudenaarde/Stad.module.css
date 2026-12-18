@@ -135,7 +135,26 @@
 .rivierRand { stroke: var(--water-rand); }
 .rimpel { stroke: var(--rimpel); }
 
+.schaduwStop { stop-color: var(--d-schaduw); }
+
 /* ---------- de gebouwen ---------- */
+
+/* Een uitknipsel (Knip in Stad.tsx): één element met zijn plaats in de
+   ruimte. Het is een blad, dus vervagen en de nachtfilter mogen hier staan
+   (op de rig en de regio's niet). */
+.knip {
+  pointer-events: none;
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.62));
+  filter: var(--d-svg-filter);
+  transition: opacity 600ms ease;
+}
+
+/* de slagschaduwen van een plek: één plat vel net boven de kaart */
+.schaduwen {
+  pointer-events: none;
+  opacity: calc(1 - var(--vaag, 0) * var(--vaag-sterkte, 0.7));
+  transition: opacity 600ms ease;
+}
 
 .raam { fill: var(--raam); }
 .wilg { fill: var(--wilg); }
@@ -147,8 +166,17 @@
   animation: none;
 }
 
+:global(html[data-beweging="uit"]) :is(.knip, .schaduwen) {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rig {
     animation: none;
+  }
+
+  .knip,
+  .schaduwen {
+    transition: none;
   }
 }

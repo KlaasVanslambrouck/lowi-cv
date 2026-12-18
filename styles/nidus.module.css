@@ -1,112 +1,15 @@
 /* ---------------------------------------------------------------------------
-   Nidus case-study (/nidus), redesign. Bron: docs/redesign/artboards/Nidus.dc.html.
-   Tokens uit styles/sketchbook.module.css; secties via SketchSection.
-   NidusMockups heeft zijn eigen stylesheet (nidusMockup.module.css) en wordt
-   hier niet gestyled; alleen zijn houder (.embed).
+   Nidus case-study (/nidus). Tokens uit styles/sketchbook.module.css; secties
+   via SketchSection. De scène bovenaan (intro en architectuur) staat in
+   components/diorama/Scene.module.css en components/nidus/huis.
+   NidusMockups heeft zijn eigen stylesheet (nidusMockup.module.css); hier
+   staat alleen zijn houder (.embed).
+   Lettergroottes volgen de schaal van de site (--tekst-1 tot --tekst-5).
 --------------------------------------------------------------------------- */
 
 .page {
   min-height: 100vh;
   min-height: 100dvh;
-}
-
-/* ===== Intro ===== */
-
-.intro {
-  display: grid;
-  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
-  align-items: end;
-  gap: 56px;
-  padding: 112px max(96px, calc((100% - 1248px) / 2)) 72px;
-  scroll-margin-top: 76px;
-}
-
-.intro a:focus-visible {
-  outline: 3px solid var(--teal);
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-.introMain {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* overschrijft de h1-regel uit app/globals.css (Fraunces 500) */
-.introTitle {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: clamp(4.5rem, 9vw, 8.75rem);
-  line-height: 0.96;
-  letter-spacing: -1px;
-}
-
-.introTitleRest {
-  color: var(--teal);
-  font-size: 0.34em;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-.introSubtitle {
-  color: var(--ink);
-  font-weight: 500;
-  font-size: clamp(1.5rem, 1.5vw + 1rem, 2.25rem);
-  line-height: 1.2;
-}
-
-.introPitch {
-  max-width: 58ch;
-  color: var(--ink2);
-  font-size: 1.25rem;
-  line-height: 1.45;
-}
-
-.chip {
-  align-self: flex-start;
-  padding: 6px 11px;
-  border: 1.5px solid var(--teal);
-  border-radius: 999px;
-  color: var(--teal);
-  font-weight: 700;
-  font-size: 0.75rem;
-  letter-spacing: 0.125rem;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-.introSide {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  padding: 12px 0 12px 40px;
-  border-left: 2px dashed var(--rule);
-}
-
-.pageNav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 26px;
-}
-
-.pageNav a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1.0625rem;
-  line-height: 1.3;
-  text-decoration: underline;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
-}
-
-.pageNav a:hover {
-  color: var(--accent);
 }
 
 /* ===== Interface (NidusMockups) ===== */
@@ -115,132 +18,23 @@
   padding-top: 64px;
 }
 
-.embedNote {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-
-.embedNoteArrow {
-  margin-right: 40px;
-}
-
-/* Houder van NidusMockups: zet de overerving terug naar wat de component
-   vóór het redesign kreeg (font en kleur uit --cv-*, zoals body en de oude
-   <main>). Geen filter, schets, transform of eigen fonts hierbinnen. */
+/* Houder van NidusMockups: zet voor het venster van de mockup de overerving
+   terug naar wat de component vóór het redesign kreeg (font en kleur uit
+   --cv-*). Geen filter, schets, transform of eigen fonts hierbinnen. De
+   toelichting en de schakelaar boven het venster gebruiken wel de tokens van
+   de site (zie nidusMockup.module.css). */
 .embed {
   color: var(--cv-text);
   font-family: var(--cv-font-sans);
 }
 
-/* ===== Architectuur ===== */
+/* ===== Beslissingen ===== */
 
-.legend {
-  max-width: 44ch;
-  color: var(--mute);
-  font-size: 0.9375rem;
-  line-height: 1.5;
+.decisionLog {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-
-.archGrid {
-  position: relative;
-  display: grid;
-  grid-template-columns: 120px repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(150px, auto);
-  column-gap: 24px;
-  row-gap: 56px;
-}
-
-.archLane {
-  grid-row: var(--arch-row);
-  grid-column: 1;
-  display: flex;
-  align-items: center;
-  border-right: 2px dashed var(--rule);
-  color: var(--teal);
-  font-weight: 700;
-  font-size: 0.78125rem;
-  letter-spacing: 0.1625rem;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-.archNode {
-  position: relative;
-  z-index: 1;
-  grid-row: var(--arch-row);
-  grid-column: var(--arch-col);
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  border: 2px solid var(--ink);
-  border-radius: 8px;
-  background-color: var(--card);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-
-.archNodeKey {
-  box-shadow: 4px 4px 0 var(--accent);
-}
-
-/* overschrijft de h3-regel uit app/globals.css */
-.archNodeName {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: 1.3125rem;
-  line-height: 1.15;
-}
-
-.archNodeTech {
-  color: var(--teal);
-  font-weight: 700;
-  font-size: 0.78125rem;
-  letter-spacing: 0.025rem;
-  line-height: 1.35;
-}
-
-.archNodeRole {
-  color: var(--ink2);
-  font-size: 0.875rem;
-  line-height: 1.4;
-}
-
-/* Pijl in de tussenruimte naar het component eronder, met notitie ernaast. */
-.archConnection {
-  position: absolute;
-  top: calc(100% + 2px);
-  left: calc(50% - 11px);
-  z-index: 2;
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  pointer-events: none;
-}
-
-.archConnectionNote {
-  margin-top: 8px;
-  font-size: 1.375rem;
-  white-space: nowrap;
-}
-
-.archPrinciples {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-  margin-top: 64px;
-}
-
-.archPrinciple {
-  padding-top: 14px;
-  border-top: 3px solid var(--ink);
-  color: var(--ink);
-  font-size: 1.0625rem;
-  line-height: 1.55;
-}
-
-/* ===== Decision log ===== */
 
 .decision {
   display: grid;
@@ -257,11 +51,18 @@
   gap: 14px;
 }
 
+/* klein label, zoals de eyebrows: de titel van de beslissing is het zwaarste
+   element in de rij */
 .decisionDate {
+  /* op de eerste regel van de titel ernaast */
+  padding-top: 7px;
   color: var(--teal);
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1.2;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--tekst-1, 0.8125rem);
+  letter-spacing: 0.1125rem;
+  line-height: 1.3;
+  text-transform: uppercase;
 }
 
 /* Doorhaling boven, correctie eronder */
@@ -271,7 +72,7 @@
   align-items: flex-start;
   gap: 2px;
   font-weight: 700;
-  font-size: 1.125rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.3;
 }
 
@@ -291,22 +92,15 @@
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 1.5rem;
+  font-size: var(--tekst-5, 1.5rem);
   line-height: 1.25;
 }
 
 .decisionDescription {
   max-width: 70ch;
   color: var(--ink2);
-  font-size: 1.125rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.62;
-}
-
-/* ===== Code ===== */
-
-/* split zoals in het artboard: kop links, tekst rechts, onderaan uitgelijnd */
-.codeSection {
-  align-items: end;
 }
 
 .decisionLes {
@@ -315,8 +109,15 @@
   max-width: 70ch;
   border-left: 3px solid var(--teal);
   color: var(--ink);
-  font-size: 1rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.55;
+}
+
+/* ===== Slot ===== */
+
+/* split: kop links, tekst rechts, onderaan uitgelijnd */
+.codeSection {
+  align-items: end;
 }
 
 .slot {
@@ -328,74 +129,19 @@
 
 .placeholder {
   color: var(--ink2);
-  font-size: clamp(1.25rem, 0.5vw + 1.1rem, 1.625rem);
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.45;
-}
-
-/* ===== Tablet ===== */
-
-@media (max-width: 1100px) {
-  .intro {
-    padding-inline: 48px;
-  }
-}
-
-/* Het raster wordt te smal: lijst per laag. */
-@media (max-width: 1023px) {
-  .archGrid {
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: auto;
-    row-gap: 12px;
-  }
-
-  .archLane,
-  .archNode {
-    grid-row: auto;
-    grid-column: auto;
-  }
-
-  .archLane {
-    padding: 18px 0 6px;
-    border-right: 0;
-    border-bottom: 2px dashed var(--rule);
-  }
-
-  /* pijlen, notities en legenda horen bij het raster */
-  .archConnection,
-  .legend {
-    display: none;
-  }
 }
 
 /* ===== Mobiel ===== */
 
 @media (max-width: 760px) {
-  .intro {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding: 72px 1.25rem 56px;
-  }
-
-  .introSide {
-    padding: 18px 0 0;
-    border-top: 2px dashed var(--rule);
-    border-left: 0;
-  }
-
-  .embedNote {
-    align-items: flex-start;
-  }
-
-  .embedNoteArrow {
-    display: none;
-  }
-
-  .archPrinciples {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .decision {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
+  }
+
+  .decisionDate {
+    padding-top: 0;
   }
 }

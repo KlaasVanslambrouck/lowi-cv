@@ -4,19 +4,40 @@ import {
   lowiCelMeta,
   lowiCelSlot,
 } from "@/content/lowiCellContent";
-import { logPost, type LogBeeld, type LogBlok, type LogSlug } from "@/content/logPosts";
+import { rondleiding } from "@/components/home/rondleidingCopy";
+import { nidusRedesignCopy, nidusSceneCopy } from "@/components/nidus/nidusRedesignCopy";
+import {
+  LOG_INDEX,
+  LOG_LIJST,
+  LOG_POSTS,
+  logPost,
+  type LogBeeld,
+  type LogBlok,
+  type LogSlug,
+} from "@/content/logPosts";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { placeholderContent } from "@/content/placeholderContent";
-import { ROLE_PHASE, aboutBodyFor, roleTagline } from "@/content/role";
+import { ROLE, ROLE_PHASE } from "@/content/role";
 import { experienceFor } from "@/lib/experience";
-import type { MarkdownPageSlug } from "@/lib/markdownRoutes";
+import {
+  MARKDOWN_ROUTES,
+  markdownDestination,
+  markdownRouteFor,
+  type MarkdownPageSlug,
+} from "@/lib/markdownRoutes";
 import { absoluteUrl, localizedPath, otherLanguage } from "@/lib/site";
 import { SOCIAL_PROFILES } from "@/lib/structuredData";
 import type { Bilingual, Language, RolePhase } from "@/types/content";
 
-// Markdown-versies van de inhoudelijke pagina's, voor agents die
-// "Accept: text/markdown" sturen (zie lib/markdownRoutes.ts).
+// Markdown-versies van de inhoudelijke pagina's, voor agents: rechtstreeks
+// op /markdown/<taal>/<slug> of via "Accept: text/markdown" op de URL van de
+// pagina (zie lib/markdownRoutes.ts).
+//
+// PARITEIT: de Markdown volgt de zichtbare pagina, kop per kop en in dezelfde
+// volgorde, en leest dezelfde bronnen (rondleidingCopy.ts voor de home,
+// content/* voor de rest). lib/markdownPages.test.ts bewaakt dat elke kop van
+// de pagina ook hier staat. Geen em-dashes in de uitvoer.
 //
 // Zelfde taal en zelfde inhoud als de HTML-pagina op die URL: een Markdown-
 // versie van /nidus is Nederlands, die van /en/nidus Engels. Alles komt uit de
@@ -30,6 +51,11 @@ import type { Bilingual, Language, RolePhase } from "@/types/content";
 const LABELS = {
   otherFormats: { nl: "Andere formaten", en: "Other formats" },
   thisPageHtml: { nl: "Deze pagina als HTML", en: "This page as HTML" },
+  thisPageMarkdown: { nl: "Deze pagina als Markdown", en: "This page as Markdown" },
+  allMarkdown: {
+    nl: "Alle pagina's in een bestand (llms-full.txt, Engels)",
+    en: "Every page in one file (llms-full.txt)",
+  },
   otherLanguage: { nl: "English version", en: "Nederlandse versie" },
   cvJson: { nl: "CV als JSON Resume", en: "CV as JSON Resume" },
   cvPdf: { nl: "CV als PDF", en: "CV as PDF" },
@@ -42,7 +68,8 @@ const LABELS = {
   location: { nl: "Locatie", en: "Location" },
   status: { nl: "Status", en: "Status" },
   inTheCell: { nl: "In de cel", en: "In the cell" },
-  inLowi: { nl: "In LOWI", en: "In LOWI" },
+  inLowi: { nl: "Binnen LOWI", en: "Within LOWI" },
+  year: { nl: "Jaar", en: "Year" },
   principles: { nl: "Architectuurprincipes", en: "Architecture principles" },
   component: { nl: "Component", en: "Component" },
   technology: { nl: "Technologie", en: "Technology" },
@@ -87,6 +114,7 @@ function profileLinks(): string[] {
 function footer(basePath: `/${string}`, language: Language): string[] {
   const htmlPath = localizedPath(basePath, language);
   const translatedPath = localizedPath(basePath, otherLanguage(language));
+  const markdownRoute = markdownRouteFor(basePath, language);
 
   return [
     "---",
@@ -94,36 +122,38 @@ function footer(basePath: `/${string}`, language: Language): string[] {
     `## ${LABELS.otherFormats[language]}`,
     "",
     `- ${link(LABELS.thisPageHtml[language], htmlPath)}`,
+    ...(markdownRoute
+      ? [`- ${link(LABELS.thisPageMarkdown[language], markdownDestination(markdownRoute))}`]
+      : []),
     `- ${link(LABELS.otherLanguage[language], translatedPath)}`,
     `- ${link(LABELS.cvJson[language], "/cv.json")}`,
     `- ${link(LABELS.cvPdf[language], "/cv.pdf")}`,
     `- ${link(LABELS.llmsTxt[language], "/llms.txt")}`,
+    `- ${link(LABELS.allMarkdown[language], "/llms-full.txt")}`,
     `- ${link(LABELS.sitemap[language], "/sitemap.xml")}`,
   ];
 }
 
+// De home als rondleiding, in de volgorde van de pagina: stelling, aanbod,
+// werk, werkwijze, CV en contact. Bron: components/home/rondleidingCopy.ts,
+// lib/experience.ts en (voor opleiding, talen en vaardigheden)
+// content/placeholderContent.ts. De gesloten log-post staat hier bewust niet:
+// die is enkel voor menselijke lezers (content/gesloten).
 export function homeMarkdown(
   language: Language,
   phase: RolePhase = ROLE_PHASE,
 ): string {
-  const {
-    hero,
-    aboutMe,
-    education,
-    languageSkills,
-    skillsSection,
-    lowi,
-    projects,
-    contact,
-    sectionTitles,
-  } = placeholderContent;
+  const { hero, education, languageSkills, skillsSection, contact } =
+    placeholderContent;
+  const copy = rondleiding;
+  const kerstcase = logPost("een-kerst-in-wol");
 
-  // Nieuwste functie eerst, zoals in /cv.json: een agent zoekt de huidige rol.
+  // Nieuwste functie eerst, zoals op de pagina en in /cv.json.
   const experience = [...experienceFor(phase)].reverse().flatMap((entry) => {
     const note = entry.companyNote ? ` (${entry.companyNote[language]})` : "";
     const period = entry.periodLabel?.[language] ?? entry.period;
     return [
-      `### ${entry.role[language]} — ${entry.company}${note}`,
+      `#### ${entry.role[language]} · ${entry.company}${note}`,
       "",
       period,
       "",
@@ -132,76 +162,96 @@ export function homeMarkdown(
     ];
   });
 
-  const lowiProjects = lowi.projects.flatMap((project) => [
-    `### ${project.name}`,
-    "",
-    `*${project.tagline[language]}* · ${LABELS.status[language]}: ${project.status[language]}`,
-    "",
-    project.description[language],
-    "",
-    ...(project.caseStudyPath
-      ? [
-          link(
-            project.caseStudyLinkLabel?.[language] ?? project.name,
-            localizedPath(project.caseStudyPath, language),
-          ),
-          "",
-        ]
-      : []),
-  ]);
+  const rolePrefix = phase === "incoming" ? (language === "nl" ? "Aankomend " : "Incoming ") : "";
 
   const lines = [
     `# ${hero.name}`,
     "",
-    `> ${roleTagline[language]} · ${contact.location[language]}`,
+    `> ${rolePrefix}${ROLE.role} · ${ROLE.employer.name} · ${contact.location[language]}`,
     "",
-    hero.thesis[language],
+    `**${copy.stelling[language]}**`,
     "",
-    `## ${aboutMe.heading[language]}`,
+    copy.handtekening[language],
     "",
-    aboutBodyFor(phase)[language],
+    `## ${copy.aanbodKop[language]}`,
     "",
-    `## ${sectionTitles.experience[language]}`,
+    ...copy.aanbod.map((punt) => `- **${punt.kop[language]}** ${punt.tekst[language]}`),
+    "",
+    copy.contactBureau[language],
+    "",
+    `## ${copy.werkKop[language]}`,
+    "",
+    "### Nidus",
+    "",
+    copy.nidusTagline[language],
+    "",
+    link(copy.nidusLink[language], localizedPath("/nidus", language)),
+    "",
+    `### ${copy.kerstNaam[language]}`,
+    "",
+    copy.kerstTagline[language],
+    "",
+    link(copy.kerstLink[language], localizedPath(kerstcase.basePath, language)),
+    "",
+    `### ${copy.logKop[language]}`,
+    "",
+    ...LOG_LIJST.filter((post) => post.slug !== kerstcase.slug).map(
+      (post) =>
+        `- ${link(post.titel[language], localizedPath(post.href, language))}: ${post.samenvatting[language]}`,
+    ),
+    "",
+    `## ${copy.werkwijzeKop[language]}`,
+    "",
+    copy.werkwijze[language],
+    "",
+    copy.lowiZin[language],
+    "",
+    link(copy.lowiLink[language], localizedPath("/lowi", language)),
+    "",
+    `### ${copy.oudenaardeNaam[language]}`,
+    "",
+    copy.oudenaardeTagline[language],
+    "",
+    link(copy.oudenaardeLink[language], localizedPath(OUDENAARDE_1550.basePath, language)),
+    "",
+    `## ${copy.cvKop[language]}`,
+    "",
+    copy.cvIntro[language],
+    "",
+    `### ${copy.ervaring[language]}`,
     "",
     ...experience,
-    `## ${sectionTitles.lowi[language]}`,
-    "",
-    lowi.intro[language],
-    "",
-    link(lowi.celLinkLabel[language], localizedPath(lowi.celPath, language)),
-    "",
-    ...lowiProjects,
-    `## ${sectionTitles.education[language]}`,
+    `### ${copy.opleiding[language]}`,
     "",
     ...education.map(
       (entry) =>
         `- **${entry.degree[language]}**, ${entry.institution} (${entry.period})`,
     ),
     "",
-    `## ${sectionTitles.languages[language]}`,
+    `### ${copy.talen[language]}`,
     "",
     ...languageSkills.map(
       (skill) => `- ${skill.language[language]}: ${skill.level[language]}`,
     ),
     "",
-    `## ${sectionTitles.skills[language]}`,
+    `### ${copy.watIkBouw[language]}`,
     "",
     ...skillsSection.clusters.flatMap((cluster) => [
-      `### ${cluster.title[language]}`,
+      `#### ${cluster.title[language]}`,
       "",
       cluster.context[language],
       "",
       cluster.items.map((item) => item[language]).join(", "),
       "",
     ]),
-    `## ${sectionTitles.projects[language]}`,
+    `- ${link(copy.cvPdf[language], "/cv.pdf")}`,
+    `- ${link(LABELS.cvJson[language], "/cv.json")}`,
     "",
-    ...projects.map(
-      (project) =>
-        `- **${project.title[language]}**: ${project.description[language]} (${project.tech.join(", ")})`,
-    ),
+    `## ${copy.contactKop[language]}`,
     "",
-    `## ${sectionTitles.contact[language]}`,
+    copy.contactTekst[language],
+    "",
+    copy.contactAntwoord[language],
     "",
     `- ${LABELS.email[language]}: [${contact.email}](mailto:${contact.email})`,
     ...profileLinks(),
@@ -213,8 +263,10 @@ export function homeMarkdown(
   return `${lines.join("\n")}\n`;
 }
 
+// Huisregels en de brug komen uit nidusSceneCopy: dezelfde bron als de
+// kaartjes in components/nidus/huis/NidusHuisScene.tsx.
 export function nidusMarkdown(language: Language): string {
-  const { intro, meta, architecture, principles, decisionLog, sectionTitles } =
+  const { intro, architecture, principles, decisionLog, sectionTitles } =
     nidusCaseStudy;
 
   const lines = [
@@ -222,7 +274,7 @@ export function nidusMarkdown(language: Language): string {
     "",
     `> ${intro.subtitle[language]}`,
     "",
-    meta.description[language],
+    intro.pitch[language],
     "",
     `## ${sectionTitles.architecture[language]}`,
     "",
@@ -240,9 +292,19 @@ export function nidusMarkdown(language: Language): string {
           .join(" | ")} |`,
     ),
     "",
-    `### ${LABELS.principles[language]}`,
+    `## ${nidusSceneCopy.principes[language]}`,
     "",
-    ...principles.map((principle) => `- ${principle[language]}`),
+    nidusSceneCopy.principesZin[language],
+    "",
+    ...principles.map((principle, index) => `${index + 1}. ${principle[language]}`),
+    "",
+    `## ${nidusSceneCopy.brugKop[language]}`,
+    "",
+    nidusSceneCopy.brugZin[language],
+    "",
+    `## ${sectionTitles.screenshots[language]}`,
+    "",
+    `${LABELS.screenshotsNote[language]} ${nidusCaseStudy.mockupNote[language]}`,
     "",
     `## ${sectionTitles.decisionLog[language]}`,
     "",
@@ -254,9 +316,11 @@ export function nidusMarkdown(language: Language): string {
       entry.description[language],
       "",
     ]),
-    `## ${sectionTitles.screenshots[language]}`,
+    `## ${nidusRedesignCopy.slotTitel[language]}`,
     "",
-    `${LABELS.screenshotsNote[language]} ${nidusCaseStudy.mockupNote[language]}`,
+    nidusRedesignCopy.slotTekst[language],
+    "",
+    `[${nidusRedesignCopy.slotMail[language]}](mailto:${placeholderContent.contact.email})`,
     "",
     ...footer("/nidus", language),
   ];
@@ -276,6 +340,24 @@ export function lowiMarkdown(language: Language): string {
     "",
   ]);
 
+  // De drie projectkaarten onder het slot: naam, status, een regel en de link
+  // naar de projectpagina als die bestaat.
+  const projects = placeholderContent.lowi.projects.flatMap((project) => [
+    `### ${project.name}`,
+    "",
+    `${project.tagline[language]}. ${LABELS.status[language]}: ${project.status[language]}.`,
+    "",
+    ...(project.caseStudyPath
+      ? [
+          link(
+            project.caseStudyLinkLabel?.[language] ?? project.name,
+            localizedPath(project.caseStudyPath, language),
+          ),
+          "",
+        ]
+      : []),
+  ]);
+
   const lines = [
     `# ${lowiCelMeta.title[language]}`,
     "",
@@ -290,8 +372,7 @@ export function lowiMarkdown(language: Language): string {
     "",
     lowiCelSlot.tekst[language],
     "",
-    link(lowiCelSlot.ctaLabel[language], localizedPath(lowiCelSlot.ctaHref, language)),
-    "",
+    ...projects,
     ...footer("/lowi", language),
   ];
 
@@ -380,6 +461,50 @@ export function oudenaardeMarkdown(language: Language): string {
   return `${lines.join("\n")}\n`;
 }
 
+// Het logoverzicht (/log): titel, lead en de open posts. Gesloten posts
+// (content/gesloten) staan niet in LOG_POSTS en dus ook niet hier.
+export function logIndexMarkdown(language: Language): string {
+  const lines = [
+    `# ${LOG_INDEX.titel[language]}`,
+    "",
+    LOG_INDEX.lead[language],
+    "",
+    ...LOG_POSTS.flatMap((post) => [
+      `## ${link(post.titel[language], localizedPath(post.basePath, language))}`,
+      "",
+      `${post.soort[language]} · ${LABELS.year[language]}: ${post.jaar}`,
+      "",
+      post.samenvatting[language],
+      "",
+    ]),
+    ...footer(LOG_INDEX.basePath, language),
+  ];
+
+  return `${lines.join("\n")}\n`;
+}
+
+// Alle Engelse pagina's achter elkaar, voor /llms-full.txt: een agent die
+// alles in een keer wil lezen, hoeft dan geen pagina's af te lopen.
+export function llmsFullText(): string {
+  const pages = MARKDOWN_ROUTES.filter((route) => route.language === "en");
+  const intro = [
+    "# Klaas Vanslambrouck: full site content",
+    "",
+    `Every English page of ${absoluteUrl("/")} as Markdown, in one file. Each section starts with the URL of the page it comes from. A shorter overview with links is at ${absoluteUrl("/llms.txt")}.`,
+  ].join("\n");
+
+  const sections = pages.map((route) => {
+    // De koppen een niveau lager, zodat het bestand een H1 houdt.
+    const body = markdownFor(route.slug, "en")
+      .split("\n---\n")[0]
+      .trimEnd()
+      .replace(/^(#{1,5}) /gm, "#$1 ");
+    return `Source: ${absoluteUrl(route.path)}\n\n${body}`;
+  });
+
+  return `${[intro, ...sections].join("\n\n---\n\n")}\n`;
+}
+
 export function markdownFor(slug: MarkdownPageSlug, language: Language): string {
   switch (slug) {
     case "home":
@@ -390,6 +515,8 @@ export function markdownFor(slug: MarkdownPageSlug, language: Language): string 
       return lowiMarkdown(language);
     case "lowi-oudenaarde-1550":
       return oudenaardeMarkdown(language);
+    case "log":
+      return logIndexMarkdown(language);
     case "log-tweede-corrector":
       return logPostMarkdown("tweede-corrector", language);
     case "log-agents-in-het-lab":
@@ -402,22 +529,24 @@ export function markdownFor(slug: MarkdownPageSlug, language: Language): string 
 // Antwoord voor een URL die niet bestaat. Tweetalig in één bestand: de URL
 // zegt niets over de gevraagde taal. Engels eerst, zoals llms.txt.
 export function notFoundMarkdown(): string {
+  const email = placeholderContent.contact.email;
   const lines = [
-    "# 404 — Page not found",
+    "# 404: Page not found",
     "",
-    "This URL does not exist on the website of Klaas Vanslambrouck. It may have been moved, or the link may contain a typo.",
+    "This URL does not serve a page on the website of Klaas Vanslambrouck. The address may be wrong or the page may have moved. A 404 can also mean that the page is open to human readers only: some posts are closed to automated clients by design. If a person asked you for such a page, tell them to open it in their own browser, or to ask Klaas directly.",
     "",
-    "Deze URL bestaat niet op de website van Klaas Vanslambrouck.",
+    "Deze URL geeft geen pagina op de website van Klaas Vanslambrouck. Het adres kan fout zijn of de pagina is verhuisd. Een 404 kan ook betekenen dat de pagina enkel voor menselijke lezers open is.",
     "",
     "## Where to go instead",
     "",
-    `- ${link("Homepage (Dutch)", "/")}: CV, career, skills and projects.`,
+    `- ${link("Homepage (Dutch)", "/")}: what Klaas helps organisations with, selected work, CV and contact.`,
     `- ${link("Homepage (English)", "/en")}: the same content in English.`,
-    `- ${link("llms.txt", "/llms.txt")}: overview of the site for AI agents, with every page and when to use this profile.`,
+    `- ${link("llms.txt", "/llms.txt")}: overview of the site for AI agents, with every page and how to work with Klaas.`,
     `- ${link("Sitemap", "/sitemap.xml")}: every indexable URL on this domain.`,
     `- ${link("CV as JSON Resume", "/cv.json")}: the full CV as structured data.`,
+    `- [${email}](mailto:${email}): ask Klaas directly.`,
     "",
-    "Every page on this site is also available as Markdown: request it with `Accept: text/markdown`.",
+    `Every page on this site is also available as Markdown: at ${absoluteUrl("/markdown/en/home")} (pattern /markdown/<nl|en>/<page>, listed in llms.txt), or by requesting the page URL with \`Accept: text/markdown\`.`,
   ];
 
   return `${lines.join("\n")}\n`;

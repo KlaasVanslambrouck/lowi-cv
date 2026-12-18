@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { describe, expect, it } from "vitest";
+import { MARKDOWN_ROUTES, markdownDestination } from "@/lib/markdownRoutes";
 import { HREFLANG, pageMetadata } from "@/lib/pageMetadata";
 import {
   PUBLIC_ROUTES,
@@ -119,5 +120,38 @@ describe("pageMetadata og:type", () => {
       firstName: "Klaas",
       lastName: "Vanslambrouck",
     });
+  });
+});
+
+// <link rel="alternate" type="text/markdown">: zo vindt een agent de
+// Markdown-versie zonder een Accept-header te moeten kiezen.
+describe("pageMetadata: de Markdown-versie als alternate", () => {
+  it.each(MARKDOWN_ROUTES)("$path wijst naar haar eigen Markdown-adres", (route) => {
+    const metadata = pageMetadata({
+      basePath: route.basePath,
+      language: route.language,
+      ogType: "article",
+    });
+    expect(metadata.alternates?.types).toEqual({
+      "text/markdown": absoluteUrl(markdownDestination(route)),
+    });
+  });
+
+  it("dekt elke vertaalde publieke pagina", () => {
+    for (const basePath of LOCALIZED_PATHS) {
+      for (const language of LANGUAGES) {
+        const types = pageMetadata({ basePath, language, ogType: "article" }).alternates?.types;
+        expect(types, `${language} ${basePath}`).toBeDefined();
+      }
+    }
+  });
+
+  it("een pagina zonder Markdown-versie (bv. een gesloten post) krijgt geen alternate", () => {
+    const metadata = pageMetadata({
+      basePath: "/log/proces-in-kaart",
+      language: "nl",
+      ogType: "article",
+    });
+    expect(metadata.alternates?.types).toBeUndefined();
   });
 });

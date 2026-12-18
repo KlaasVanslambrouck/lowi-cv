@@ -25,13 +25,27 @@ export const CAMERA: Record<DorpStand, readonly [number, number, number, number,
   lowi: [-104, 34, -70, -16, 22, 2.35],
   studio: [6, 30, -8, -14, 8, 1.72],
   pad: [-74, 18, 96, -30, 30, 1.85],
-  post: [138, 16, 100, -28, -16, 2.35],
+  // de brievenbus van voren, met de bomen ernaast en de eilandrand als
+  // horizon; het vervaagde dorp valt links achter het kaartje
+  // 's nachts blijft alles onder de maan (78% van links, 16% van boven)
+  post: [146, 31, 92, -18, 16, 2.85],
+};
+
+// Mobiele opstelling (scène in een strook boven het kaartje): daar staat het
+// brandpunt hoger in beeld en is er geen maan, dus de brievenbus mag op het
+// brandpunt zelf staan in plaats van eronder.
+export const CAMERA_SMAL: Partial<typeof CAMERA> = {
+  post: [148, 18, 100, -18, 16, 2.6],
 };
 
 /** Transform van de rig voor een camera [x, hoogte, z, rotateX, rotateY, zoom]. */
 export function rigTransform([fx, fy, fz, rx, ry, zoom]: readonly number[]): string {
   return `scale3d(${zoom}, ${zoom}, ${zoom}) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${u(-fx)}, ${u(fy)}, ${u(-fz)})`;
 }
+
+// beginstand van de rig; useScrollCamera neemt het daarna over (vast object,
+// zodat React de stijl bij een standwissel niet opnieuw schrijft)
+const START: CSSProperties = { transform: rigTransform(CAMERA.overzicht) };
 
 const lijn = { stroke: INKT, strokeWidth: 1.4, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 const svgVol: CSSProperties = { display: "block", width: "100%", height: "100%", overflow: "visible" };
@@ -303,6 +317,19 @@ function Pad() {
   );
 }
 
+/** Het laatste stuk van het pad: van het atelier naar de brievenbus. Zo volgt
+ *  de camera tussen loopbaan en contact een lijn in plaats van een leeg veld. */
+function PadNaarPost() {
+  // begint waar het loopbaanpad eindigt (bij het atelier)
+  const d = "M6 6 C44 4 62 52 104 68 C124 76 136 82 146 90";
+  return (
+    <svg viewBox="0 0 160 100" style={svgVol}>
+      <path d={d} fill="none" stroke="#e7dcbf" strokeWidth="16" strokeLinecap="round" />
+      <path d={d} fill="none" stroke="#b6a47c" strokeWidth="1.2" strokeDasharray="5 5" />
+    </svg>
+  );
+}
+
 function Brievenbus() {
   return (
     <svg viewBox="0 0 26 44" style={svgVol}>
@@ -324,6 +351,69 @@ function Boom({ kleur }: { kleur: string }) {
   );
 }
 
+// Alles wat niet van de stand afhangt, staat als vaste elementen buiten het
+// component. React slaat een deelboom over als het element hetzelfde object
+// is, dus een standwissel raakt enkel de --vaag-variabelen van de regio's
+// (meting ronde 1: een volledige render kostte 60 tot 130 ms bij 4x CPU).
+const GROND = (
+  <>
+    <Vloer r={214} dikte={12} />
+    <OpDeVloer x={0} z={0} w={300} d={220} className={styles.gloed} />
+  </>
+);
+
+const PAD = <OpDeVloer x={-86} z={88} w={200} d={160} className={styles.padVlak}><Pad /></OpDeVloer>;
+
+// LOWI: de serre, links achteraan
+const SERRE = (
+  <Groep x={-104} z={-70} draai={14}>
+    <Serre />
+  </Groep>
+);
+
+// Nidus: het poppenhuis, rechts achteraan, verkleind
+const HUIS = (
+  <Groep x={104} z={-72} draai={-14} schaal={0.42} className={styles.huisPlek}>
+    <HuisMetInrichting />
+  </Groep>
+);
+
+// het atelier van Klaas, met In The Pocket erachter: "wat ik doe"
+const STUDIO = (
+  <>
+    <Uitknip x={6} z={-34} w={92} h={66} tik="studio"><Studio /></Uitknip>
+    <Uitknip x={-4} z={34} w={70} h={39} tik="atelier"><Bureau /></Uitknip>
+    <Uitknip x={35} z={44} w={27} h={45} tik="klaas" beweging="hup"><Klaas /></Uitknip>
+    <Uitknip x={-46} z={40} w={18} h={20}><Boeken /></Uitknip>
+  </>
+);
+
+// het loopbaanpad: mengtafel → podium → analyse → atelier
+// (de jaartallen staan in het kaartje, niet in de scène)
+const LOOPBAAN = (
+  <>
+    <Uitknip x={-168} z={150} w={36} h={25} tik="pad"><Mengtafel /></Uitknip>
+    <Uitknip x={-126} z={104} w={38} h={35} tik="pad"><Podium /></Uitknip>
+    <Uitknip x={-58} z={84} w={32} h={35} tik="pad"><Analysebord /></Uitknip>
+  </>
+);
+
+const PAD_NAAR_POST = <OpDeVloer x={78} z={72} w={160} d={100} className={styles.padVlak}><PadNaarPost /></OpDeVloer>;
+
+// de brievenbus: contact, de laatste halte
+const POST = <Uitknip x={150} z={110} w={16} h={28} tik="post" beweging="hup"><Brievenbus /></Uitknip>;
+
+// bomen: decor, scherp in het overzicht en rond de brievenbus
+// (anders is de laatste halte 's nachts een leeg plateau)
+const BOMEN = (
+  <>
+    <Uitknip x={-196} z={-30} w={30} h={54}><Boom kleur="#5f9a6e" /></Uitknip>
+    <Uitknip x={188} z={44} w={28} h={48}><Boom kleur="#7eae7c" /></Uitknip>
+    <Uitknip x={120} z={150} w={22} h={36}><Boom kleur="#4f8a5e" /></Uitknip>
+    <Uitknip x={-20} z={-150} w={26} h={44}><Boom kleur="#6a9f6f" /></Uitknip>
+  </>
+);
+
 export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: RefObject<HTMLDivElement | null> }) {
   // Eén plek tegelijk scherp: de rest gaat uit focus (behalve in het overzicht).
   const vaag = (plek: DorpStand) => stand !== "overzicht" && stand !== plek;
@@ -331,56 +421,16 @@ export default function Dorp({ stand, rigRef }: { stand: DorpStand; rigRef?: Ref
   return (
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.camera}>
-        <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
-          <Vloer r={214} dikte={12} />
-          <OpDeVloer x={0} z={0} w={300} d={220} className={styles.gloed} />
-          <Regio vaag={stand !== "overzicht" && stand !== "pad"}>
-            <OpDeVloer x={-86} z={88} w={200} d={160} className={styles.padVlak}><Pad /></OpDeVloer>
-          </Regio>
-
-          {/* LOWI: de serre, links achteraan */}
-          <Regio vaag={vaag("lowi")}>
-            <Groep x={-104} z={-70} draai={14}>
-              <Serre />
-            </Groep>
-          </Regio>
-
-          {/* Nidus: het poppenhuis, rechts achteraan, verkleind */}
-          <Regio vaag={vaag("nidus")}>
-            <Groep x={104} z={-72} draai={-14} schaal={0.42} className={styles.huisPlek}>
-              <HuisMetInrichting />
-            </Groep>
-          </Regio>
-
-          {/* het atelier van Klaas, met In The Pocket erachter: "wat ik doe" */}
-          <Regio vaag={vaag("studio")}>
-            <Uitknip x={6} z={-34} w={92} h={66} tik="studio"><Studio /></Uitknip>
-            <Uitknip x={-4} z={34} w={70} h={39} tik="atelier"><Bureau /></Uitknip>
-            <Uitknip x={35} z={44} w={27} h={45} tik="klaas" beweging="hup"><Klaas /></Uitknip>
-            <Uitknip x={-46} z={40} w={18} h={20}><Boeken /></Uitknip>
-          </Regio>
-
-          {/* het loopbaanpad: mengtafel → podium → analyse → atelier
-              (de jaartallen staan in het kaartje, niet in de scène) */}
-          <Regio vaag={vaag("pad")}>
-            <Uitknip x={-168} z={150} w={36} h={25} tik="pad"><Mengtafel /></Uitknip>
-            <Uitknip x={-126} z={104} w={38} h={35} tik="pad"><Podium /></Uitknip>
-            <Uitknip x={-58} z={84} w={32} h={35} tik="pad"><Analysebord /></Uitknip>
-          </Regio>
-
-          {/* de brievenbus: contact, de laatste halte */}
-          <Regio vaag={vaag("post")}>
-            <Uitknip x={150} z={110} w={16} h={28} tik="post" beweging="hup"><Brievenbus /></Uitknip>
-          </Regio>
-
-          {/* bomen: decor, scherp in het overzicht en rond de brievenbus
-              (anders is de laatste halte 's nachts een leeg plateau) */}
-          <Regio vaag={stand !== "overzicht" && stand !== "post"}>
-            <Uitknip x={-196} z={-30} w={30} h={54}><Boom kleur="#5f9a6e" /></Uitknip>
-            <Uitknip x={186} z={-10} w={28} h={48}><Boom kleur="#7eae7c" /></Uitknip>
-            <Uitknip x={120} z={150} w={22} h={36}><Boom kleur="#4f8a5e" /></Uitknip>
-            <Uitknip x={-20} z={-150} w={26} h={44}><Boom kleur="#6a9f6f" /></Uitknip>
-          </Regio>
+        <div ref={rigRef} className={styles.rig} style={START}>
+          {GROND}
+          <Regio vaag={vaag("pad")}>{PAD}</Regio>
+          <Regio vaag={vaag("pad") && vaag("post")}>{PAD_NAAR_POST}</Regio>
+          <Regio vaag={vaag("lowi")}>{SERRE}</Regio>
+          <Regio vaag={vaag("nidus")}>{HUIS}</Regio>
+          <Regio vaag={vaag("studio")}>{STUDIO}</Regio>
+          <Regio vaag={vaag("pad")}>{LOOPBAAN}</Regio>
+          <Regio vaag={vaag("post")}>{POST}</Regio>
+          <Regio vaag={stand !== "overzicht" && stand !== "post"}>{BOMEN}</Regio>
         </div>
       </div>
     </div>

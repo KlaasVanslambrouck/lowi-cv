@@ -2,12 +2,12 @@
 
 .kaart {
   width: min(100%, 560px);
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--header-offset, 76px) + 20px);
 }
 
 .anker {
   position: relative;
-  top: -96px;
+  top: calc(-1 * (var(--header-offset, 76px) + 20px));
 }
 
 .kort {
@@ -30,7 +30,7 @@
 .jaren {
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.04rem;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -39,7 +39,7 @@
 .rol {
   color: var(--ink);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.4;
 }
 
@@ -54,7 +54,7 @@
   gap: 6px;
   margin: 0;
   color: var(--ink2);
-  font-size: 0.9375rem;
+  font-size: var(--tekst-2, 0.9375rem);
   line-height: 1.5;
 }
 
@@ -67,7 +67,7 @@
 .feiten dt {
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.04rem;
 }
 
@@ -78,7 +78,15 @@
 .acties {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 12px 20px;
+}
+
+/* bij de PDF-knop: van wanneer de CV is */
+.versie {
+  color: var(--ink2);
+  font-size: var(--tekst-1, 0.8125rem);
+  line-height: 1.4;
 }
 
 .volledig {
@@ -93,6 +101,7 @@
   min-height: 44px;
   color: var(--ink);
   font-weight: 700;
+  font-size: var(--tekst-3, 1.0625rem);
   cursor: pointer;
   list-style: none;
   text-decoration: underline;
@@ -113,7 +122,7 @@
   height: 22px;
   border: 1.5px solid var(--ink);
   border-radius: 50%;
-  font-size: 0.9rem;
+  font-size: var(--tekst-2, 0.9375rem);
   line-height: 1;
   text-decoration: none;
 }
@@ -151,8 +160,9 @@
 .cvKop {
   margin-top: 10px;
   color: var(--teal);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.15rem;
   text-transform: uppercase;
 }
@@ -173,21 +183,22 @@
 .uitleg {
   margin-top: 4px;
   color: var(--ink2);
-  font-size: 0.975rem;
+  font-size: var(--tekst-2, 0.9375rem);
   line-height: 1.55;
 }
 
 .noot {
   margin: -6px 0 0;
   color: var(--ink2);
-  font-size: 0.9rem;
+  font-family: var(--font-body-cursief, var(--font-body));
+  font-size: var(--tekst-2, 0.9375rem);
   font-style: italic;
 }
 
 .chips {
   margin-top: 6px;
   color: var(--ink);
-  font-size: 0.875rem;
+  font-size: var(--tekst-1, 0.8125rem);
   line-height: 1.5;
 }
 
@@ -197,13 +208,84 @@
   gap: 6px 16px;
   margin: 0;
   padding: 0;
+  font-size: var(--tekst-3, 1.0625rem);
   list-style: none;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
   .rij,
   .feiten div {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+}
+
+/* Lage schermen: zelfde breedte als de andere kaartjes (Scene.module.css) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kaart {
+    width: min(100%, 52vw);
+  }
+}
+
+/* Afdrukken: enkel de volledige CV, zonder knoppen en zonder de korte lijst
+   (anders staat de loopbaan er twee keer). Loopbaan.tsx opent de <details>
+   bij "beforeprint". */
+@media print {
+  .geenPrint,
+  .summary {
+    display: none !important;
+  }
+
+  /* de CV is langer dan één blad: het kaartje mag over de pagina breken
+     (Scene.module.css zet break-inside: avoid op elk kaartje); de rijen
+     zelf blijven heel */
+  .kaart {
+    width: auto;
+    break-inside: auto !important;
+  }
+
+  .volledig {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .cv {
+    gap: 5pt;
+    padding: 0;
+  }
+
+  .cvKop {
+    margin-top: 6pt;
+    break-after: avoid;
+  }
+
+  .lijst {
+    gap: 6pt;
+  }
+
+  .lijst > li,
+  .talen > li {
+    break-inside: avoid;
+  }
+
+  .jaren {
+    font-size: 8.5pt;
+  }
+
+  .rol {
+    font-size: 10.5pt;
+  }
+
+  .uitleg,
+  .noot,
+  .chips {
+    margin-top: 1pt;
+    font-size: 9.5pt;
+    line-height: 1.35;
+  }
+
+  .talen {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    font-size: 10pt;
   }
 }

@@ -1,6 +1,11 @@
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  CV_LAST_MODIFIED,
   PUBLIC_ROUTES,
+  ROUTE_SOURCES,
   SITE_URL,
   absoluteUrl,
   basePathOf,
@@ -67,6 +72,7 @@ describe("isLocalizedPath", () => {
     expect(isLocalizedPath("/")).toBe(true);
     expect(isLocalizedPath("/nidus")).toBe(true);
     expect(isLocalizedPath("/lowi")).toBe(true);
+    expect(isLocalizedPath("/log")).toBe(true);
   });
 
   it("is onwaar voor NL-only routes en machinebestanden", () => {
@@ -109,4 +115,88 @@ describe("languageOfPath", () => {
       }
     }
   });
+});
+
+describe("PUBLIC_ROUTES", () => {
+  it("bevat het logoverzicht als vertaalde, maandelijkse route", () => {
+    expect(PUBLIC_ROUTES.find((route) => route.path === "/log")).toMatchObject({
+      localized: true,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    });
+  });
+
+  it("heeft geldige datums die niet in de toekomst liggen", () => {
+    // Een dag marge voor tijdzones: de datums zijn lokale kalenderdagen.
+    const morgen = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    for (const route of PUBLIC_ROUTES) {
+      expect(route.lastModified, route.path).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(route.lastModified <= morgen, route.path).toBe(true);
+    }
+    expect(CV_LAST_MODIFIED).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+// Bewaking van lastModified: een bronbestand van een route mag niet recenter
+// gecommit zijn dan de datum in PUBLIC_ROUTES. Zo loopt lastmod in de sitemap
+// (en dateModified in de JSON-LD) niet stil achter op de inhoud.
+//
+// De test slaat zichzelf over waar de git-historie ontbreekt of onvolledig is
+// (geen git, geen repo, of een ondiepe clone zoals op Vercel en in CI): daar
+// zou de laatste commitdatum niets zeggen.
+function git(args: string[]): string | null {
+  try {
+    return execFileSync("git", args, {
+      cwd: process.cwd(),
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+      timeout: 10_000,
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+const historyAvailable =
+  git(["rev-parse", "--is-inside-work-tree"]) === "true" &&
+  git(["rev-parse", "--is-shallow-repository"]) === "false";
+
+describe("ROUTE_SOURCES", () => {
+  it("beschrijft elke vertaalde route en enkel bestaande paden", () => {
+    const localized = PUBLIC_ROUTES.filter((route) => route.localized).map((route) => route.path);
+    expect(Object.keys(ROUTE_SOURCES).sort()).toEqual([...localized].sort());
+
+    for (const [route, sources] of Object.entries(ROUTE_SOURCES)) {
+      expect(sources.length, route).toBeGreaterThan(0);
+      for (const source of sources) {
+        expect(existsSync(join(process.cwd(), source)), `${route}: ${source}`).toBe(true);
+      }
+    }
+  });
+
+  it.skipIf(!historyAvailable)(
+    "geen bronbestand is recenter gecommit dan lastModified van zijn route",
+    () => {
+      const achter: string[] = [];
+
+      for (const [path, sources] of Object.entries(ROUTE_SOURCES)) {
+        const route = PUBLIC_ROUTES.find((entry) => entry.path === path);
+        for (const source of sources) {
+          // %cs = commitdatum als YYYY-MM-DD; leeg voor een bestand dat nog
+          // niet gecommit is.
+          const committed = git(["log", "-1", "--format=%cs", "--", source]);
+          if (!committed || !route) continue;
+          if (committed > route.lastModified) {
+            achter.push(
+              `${path}: ${source} is gecommit op ${committed}, lastModified staat op ${route.lastModified}`,
+            );
+          }
+        }
+      }
+
+      // Faalt dit: werk lastModified in lib/site.ts bij (en draai daarna
+      // `npm run indexnow`, zie AGENTS.md).
+      expect(achter).toEqual([]);
+    },
+  );
 });

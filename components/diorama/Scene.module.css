@@ -9,14 +9,37 @@
 
 .podiumPlek {
   position: sticky;
-  top: 76px;
+  top: var(--header-offset, 76px);
   z-index: 0;
-  height: calc(100vh - 76px);
-  height: calc(100svh - 76px);
+  height: calc(100vh - var(--header-offset, 76px));
+  height: calc(100svh - var(--header-offset, 76px));
   overflow: hidden;
   /* naadloze lucht die overgaat in het papier van de pagina */
   background: linear-gradient(180deg, var(--d-lucht-boven) 0%, var(--paper) 72%);
   --d-lucht-boven: #dbe8e4;
+  /* linkerrand van de inhoudskolom, gelijk aan .kaarten */
+  --kolom: max(96px, calc((100% - 1248px) / 2));
+  /* Rust achter de kaartjes (overdag): het papier loopt over de linkerkant
+     van de scène, over de hele hoogte even breed, en wat lager langs de
+     onderrand. Zo blijft er nergens een los stuk eilandrand staan en is er
+     geen harde verticale waas (review ronde 1). */
+  --scrim:
+    linear-gradient(
+      0deg,
+      var(--paper) 0%,
+      color-mix(in srgb, var(--paper) 72%, transparent) 5%,
+      color-mix(in srgb, var(--paper) 28%, transparent) 11%,
+      transparent 18%
+    ),
+    linear-gradient(
+      90deg,
+      var(--paper) 0,
+      var(--paper) calc(var(--kolom) + 320px),
+      color-mix(in srgb, var(--paper) 86%, transparent) calc(var(--kolom) + 420px),
+      color-mix(in srgb, var(--paper) 55%, transparent) calc(var(--kolom) + 520px),
+      color-mix(in srgb, var(--paper) 22%, transparent) calc(var(--kolom) + 620px),
+      transparent calc(var(--kolom) + 740px)
+    );
 }
 
 :global(html[data-cv-theme="dark"]) .podiumPlek,
@@ -30,7 +53,9 @@
   }
 }
 
-/* 's nachts: een maan en een handvol sterren, plat en stil */
+/* 's nachts: een volle maan met een zachte gloed en een handvol sterren,
+   plat en stil. Geen tweede schijf in luchtkleur eroverheen: de lucht is een
+   verloop, dus zo'n schijf las als een donkere vlek. */
 .podiumPlek::before {
   content: "";
   position: absolute;
@@ -38,8 +63,7 @@
   pointer-events: none;
   opacity: 0;
   background:
-    radial-gradient(circle at 78% 16%, #f3ecd2 0 26px, transparent 27px),
-    radial-gradient(circle at 76.6% 14.6%, var(--d-lucht-boven) 0 24px, transparent 25px),
+    radial-gradient(circle at 78% 16%, #f3ecd2 0 20px, rgb(243 236 210 / 0.16) 21px, rgb(243 236 210 / 0.05) 44px, transparent 72px),
     radial-gradient(circle at 62% 9%, #fff3cf 0 1.4px, transparent 2px),
     radial-gradient(circle at 88% 30%, #fff3cf 0 1.2px, transparent 2px),
     radial-gradient(circle at 54% 24%, #fff3cf 0 1px, transparent 1.6px),
@@ -58,6 +82,15 @@
   }
 }
 
+.podiumPlek::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: var(--scrim);
+}
+
 /* In het donker geen scrim: wat buiten focus valt, is er 's nachts al niet
    (licht uit), en een donkere waas over het eiland las als een vlek. */
 :global(html[data-cv-theme="dark"]) .podiumPlek::after,
@@ -67,30 +100,29 @@
 
 @media (prefers-color-scheme: light) {
   :global(html:not([data-cv-theme])) .podiumPlek::after {
-    background: radial-gradient(
-      ellipse 560px 120% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
-      var(--paper) 0%,
-      var(--paper) 44%,
-      color-mix(in srgb, var(--paper) 65%, transparent) 60%,
-      transparent 74%
-    );
+    background: var(--scrim);
   }
 }
 
-/* Rust achter de kaartjes: het papier van de pagina loopt zacht over de
-   linkerkant van de scène, zodat tekst nooit op een drukke tekening ligt. */
-.podiumPlek::after {
+/* Het einde van de scène loopt uit in het papier, zodat de overgang naar
+   wat volgt (leesgedeelte of footer) zacht is. Het verloop hangt aan het
+   einde van de container en schuift dus pas op het laatste stuk over de
+   plakkende scène; in beide thema's. */
+.scene::after {
   content: "";
   position: absolute;
-  inset: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
   z-index: 1;
+  height: 120px;
   pointer-events: none;
-  background: radial-gradient(
-    ellipse 560px 120% at calc(max(96px, (100% - 1248px) / 2) + 220px) 50%,
+  background: linear-gradient(
+    0deg,
     var(--paper) 0%,
-    var(--paper) 44%,
-    color-mix(in srgb, var(--paper) 65%, transparent) 60%,
-    transparent 74%
+    color-mix(in srgb, var(--paper) 78%, transparent) 30%,
+    color-mix(in srgb, var(--paper) 30%, transparent) 68%,
+    transparent 100%
   );
 }
 
@@ -104,8 +136,8 @@
 .kaarten {
   position: relative;
   z-index: 2;
-  margin-top: calc(-100vh + 76px);
-  margin-top: calc(-100svh + 76px);
+  margin-top: calc(-100vh + var(--header-offset, 76px));
+  margin-top: calc(-100svh + var(--header-offset, 76px));
   padding: 0 max(96px, calc((100% - 1248px) / 2)) 18vh;
   pointer-events: none;
 }
@@ -114,11 +146,13 @@
   display: flex;
   align-items: center;
   min-height: 92vh;
+  min-height: 92svh;
   padding: 6vh 0;
 }
 
 .stop:first-child {
-  min-height: calc(100vh - 76px);
+  min-height: calc(100vh - var(--header-offset, 76px));
+  min-height: calc(100svh - var(--header-offset, 76px));
 }
 
 /* Licht kaartje: de scrim doet het zware werk, dus geen blur en een zachte
@@ -135,7 +169,8 @@
   background-color: var(--card);
   color: var(--ink);
   box-shadow: 0 10px 30px rgb(10 30 40 / 0.08);
-  scroll-margin-top: 120px;
+  /* de header zit al in scroll-padding-top (app/globals.css) */
+  scroll-margin-top: 28px;
 }
 
 .kaart a:focus-visible {
@@ -156,6 +191,7 @@
   font-size: clamp(3.5rem, 6vw, 6rem);
   line-height: 0.95;
   letter-spacing: -1px;
+  text-wrap: balance;
 }
 
 .titelMetEyebrow {
@@ -169,28 +205,29 @@
   color: var(--teal);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.15rem;
   text-transform: uppercase;
 }
 
 .ondertitel {
   font-weight: 500;
-  font-size: clamp(1.35rem, 1.2vw + 1rem, 1.9rem);
+  font-size: var(--tekst-5, 1.5rem);
   line-height: 1.2;
+  text-wrap: balance;
 }
 
 .pitch,
 .tekst {
   color: var(--ink2);
-  font-size: 1.0625rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.55;
 }
 
 .status {
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.875rem;
+  font-size: var(--tekst-2, 0.9375rem);
 }
 
 .chip {
@@ -200,7 +237,7 @@
   border-radius: 999px;
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.75rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.125rem;
   line-height: 1.3;
   text-transform: uppercase;
@@ -231,7 +268,7 @@
 .eyebrow {
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.15rem;
   line-height: 1.3;
   text-transform: uppercase;
@@ -243,13 +280,14 @@
   font-weight: 400;
   font-size: clamp(1.9rem, 2.4vw, 2.6rem);
   line-height: 1.05;
+  text-wrap: balance;
 }
 
 .zin {
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 1.1875rem;
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.45;
 }
 
@@ -266,7 +304,7 @@
 .deelNaam {
   font-family: var(--font-body);
   font-weight: 800;
-  font-size: 1.1875rem;
+  font-size: var(--tekst-4, 1.25rem);
   line-height: 1.2;
 }
 
@@ -274,7 +312,7 @@
   margin: 2px 0 4px;
   color: var(--teal);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.04rem;
   line-height: 1.3;
 }
@@ -288,7 +326,7 @@
   /* de globale reset haalt de nummers weg; hier horen ze erbij */
   list-style: decimal;
   color: var(--ink2);
-  font-size: 1.0625rem;
+  font-size: var(--tekst-3, 1.0625rem);
   line-height: 1.5;
 }
 
@@ -302,28 +340,116 @@
     padding-inline: 48px;
   }
 
+  .podiumPlek {
+    --kolom: 48px;
+  }
+
+  /* Smal landscape (1024 tot 1100 px en kleiner): een smaller kaartje en de
+     bühne verder naar rechts, zodat de scène niet achter het kaartje
+     verdwijnt. */
   .podiumPlek > :first-child {
-    inset: 0 0 0 22%;
-    width: 78%;
+    inset: 0 0 0 36%;
+    width: 64%;
+  }
+
+  .kaart {
+    width: min(100%, 38vw);
+  }
+
+  .intro {
+    width: min(100%, 42vw);
+  }
+
+  .podiumPlek {
+    --scrim:
+      linear-gradient(
+        0deg,
+        var(--paper) 0%,
+        color-mix(in srgb, var(--paper) 72%, transparent) 5%,
+        color-mix(in srgb, var(--paper) 28%, transparent) 11%,
+        transparent 18%
+      ),
+      linear-gradient(
+        90deg,
+        var(--paper) 0,
+        var(--paper) calc(48px + 30vw),
+        color-mix(in srgb, var(--paper) 80%, transparent) calc(48px + 38vw),
+        color-mix(in srgb, var(--paper) 40%, transparent) calc(48px + 47vw),
+        transparent calc(48px + 58vw)
+      );
   }
 }
 
-/* Mobiel: het huis vult het scherm, de kaartjes schuiven er onderaan over. */
-@media (max-width: 760px) {
-  /* Mobiel: de bühne breder dan het scherm (alles groter) en het onderwerp
-     in de bovenste helft; het kaartje schuift er onderaan over. */
+/* Lage schermen (telefoon in landscape): de header plakt niet
+   (--header-offset: 0px), een compact kaartje links en de scène rechts vrij.
+   De eerste halte past onder de header binnen het scherm. */
+@media (orientation: landscape) and (max-height: 500px) {
   .podiumPlek > :first-child {
-    /* het onderwerp in de strook boven het kaartje (onder de header) */
+    inset: 0 0 0 46%;
+    width: 54%;
+  }
+
+  .kaarten {
+    padding-bottom: 12vh;
+  }
+
+  .stop {
+    padding: 12px 0;
+  }
+
+  .stop:first-child {
+    align-items: flex-start;
+    min-height: calc(100vh - var(--header-hoogte, 76px));
+    min-height: calc(100svh - var(--header-hoogte, 76px));
+  }
+
+  .kaart,
+  .intro {
+    width: min(100%, 52vw);
+    gap: 8px;
+    padding: 16px 18px 18px;
+  }
+
+  .titel {
+    font-size: clamp(2rem, 5.4vw, 2.75rem);
+  }
+
+  .kop {
+    font-size: 1.5rem;
+  }
+
+  .ondertitel,
+  .zin {
+    font-size: var(--tekst-3, 1.0625rem);
+  }
+
+  .pitch,
+  .tekst,
+  .principes {
+    font-size: var(--tekst-2, 0.9375rem);
+    line-height: 1.45;
+  }
+}
+
+/* AFSPRAAK "mobiele opstelling": telefoons en tablets in portret. De scène
+   staat bovenaan, de kaartjes schuiven er onderaan over. Exact dezelfde
+   query staat in hooks/useScrollCamera.ts (MOBIEL) en in de CSS van de
+   gebieden home, nidus, lowi en log. */
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
+  /* De bühne breder dan het scherm (alles groter) en het onderwerp in de
+     strook boven het kaartje (onder de header). */
+  .podiumPlek > :first-child {
     --rig-top: 25%;
     inset: 0 auto 0 -32%;
     width: 164%;
   }
 
   /* Plakkende kaartjes (Nidus): elke halte duurt langer en het kaartje
-     blijft op --plak-top staan (gezet door NidusHuisScene), onder het
+     blijft op --plak-top staan (gezet door usePlakHoogte), onder het
      object van de halte, tot de volgende halte komt. */
   .plakKaarten .stop:not(:first-child) {
-    min-height: 140svh;
+    min-height: 112vh;
+    min-height: 112svh;
   }
 
   .plakKaarten .stop:not(:first-child) > * {
@@ -336,7 +462,7 @@
     --rig-top: 18%;
   }
 
-  /* geen maan of sterren op mobiel: ze botsen met het onderwerp */
+  /* geen maan of sterren: ze botsen met het onderwerp */
   .podiumPlek::before {
     display: none;
   }
@@ -351,15 +477,28 @@
     padding: 0 1.25rem 12vh;
   }
 
+  .kaart,
+  .intro {
+    width: min(100%, 560px);
+  }
+
+  /* Geen volle schermhoogte per halte: tussen twee kaartjes blijft enkel
+     de strook scène van de volgende halte (geen halflege schermen). */
   .stop {
     align-items: flex-end;
-    min-height: 100vh;
+    justify-content: center;
+    min-height: 72vh;
+    min-height: 72svh;
     padding: 0 0 6vh;
   }
 
+  /* De eerste halte: elke schermhoogte toont een strook scène boven het
+     kaartje. Een lang kaartje loopt naar onder door in plaats van het
+     onderwerp te bedekken. */
   .stop:first-child {
     align-items: flex-end;
-    padding-top: 0;
+    padding-top: max(30vh, 200px);
+    padding-top: max(30svh, 200px);
   }
 
   /* Na de eerste halte begint het kaartje onder een strook scène (38%), zodat
@@ -367,10 +506,71 @@
      onder in plaats van boven onder de header te verdwijnen (review 17/12). */
   .stop:not(:first-child) {
     align-items: flex-start;
+    padding-top: 38vh;
     padding-top: 38svh;
   }
 
   .kaart {
     padding: 22px 20px 24px;
+  }
+}
+
+/* Tablet in portret binnen de mobiele opstelling: de bühne minder
+   uitvergroot, zodat het onderwerp in de strook boven het kaartje past. */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .podiumPlek > :first-child {
+    inset: 0 auto 0 -14%;
+    width: 128%;
+  }
+
+  .kaarten {
+    padding-inline: 48px;
+  }
+
+  .kaart {
+    padding: 28px 30px 30px;
+  }
+}
+
+/* Print: de scène is decoratie en valt weg; de kaartjes worden een gewone
+   documentstroom. */
+@media print {
+  .scene {
+    overflow: visible;
+  }
+
+  .scene::after,
+  .podiumPlek {
+    display: none;
+  }
+
+  .kaarten {
+    margin: 0;
+    padding: 0;
+  }
+
+  .stop,
+  .stop:first-child,
+  .plakKaarten .stop:not(:first-child) {
+    display: block;
+    min-height: 0;
+    padding: 0;
+  }
+
+  .kaart,
+  .intro,
+  .plakKaarten .stop:not(:first-child) > * {
+    position: static;
+    width: 100%;
+    padding: 0 0 7mm;
+    border: none;
+    background: none;
+    box-shadow: none;
+    transform: none;
+    break-inside: avoid;
+  }
+
+  .titel {
+    font-size: 28pt;
   }
 }

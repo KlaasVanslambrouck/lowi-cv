@@ -5,7 +5,7 @@ import SiteHeader from "@/components/SiteHeader";
 import ctaStyles from "@/components/CtaLink.module.css";
 import { geslotenTeaser, type GeslotenSlug } from "@/content/gesloten/openbaar";
 import type { GeslotenBlok, GeslotenPost } from "@/content/gesloten/types";
-import { LOG_LABELS, LOG_POSTS } from "@/content/logPosts";
+import { LOG_INDEX, LOG_LABELS, LOG_POSTS, mailMetOnderwerp } from "@/content/logPosts";
 import { placeholderContent } from "@/content/placeholderContent";
 import { SessionInsightProvider } from "@/context/SessionInsightContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -21,7 +21,7 @@ import styles from "./Proces.module.css";
 // Een gesloten log-post (content/gesloten): bovenaan de papieren werkplaats
 // met kaartjes, daarna het verhaal als leespagina met papieren schema's.
 // Zelfde typografie en slot als de gewone log (components/log/LogPostRoute).
-// Bewust zonder JSON-LD, Markdown-variant of vermelding in sitemap en
+// Bewust zonder JSON-LD, Markdown-variant, Jarvis of vermelding in sitemap en
 // llms.txt: deze pagina is enkel voor mensen (proxy.ts, app/robots.ts).
 
 function Blok({ blok, language }: { blok: GeslotenBlok; language: Language }) {
@@ -67,7 +67,8 @@ function Blok({ blok, language }: { blok: GeslotenBlok; language: Language }) {
 }
 
 export default function ProcesRoute({ slug, post, language }: { slug: GeslotenSlug; post: GeslotenPost; language: Language }) {
-  const { basePath } = geslotenTeaser(slug);
+  const { basePath, titel } = geslotenTeaser(slug);
+  const logPad = localizedPath(LOG_INDEX.basePath, language);
   const { alternatePath } = pageLanguageLinks({ basePath, language });
   const { email } = placeholderContent.contact;
   const hoofdstukken = post.secties.map((sectie) => ({ id: sectie.id, kop: sectie.kop }));
@@ -122,13 +123,18 @@ export default function ProcesRoute({ slug, post, language }: { slug: GeslotenSl
                 <aside className={`${logStyles.slot} ${styles.slot}`} aria-label={LOG_LABELS.ander[language]}>
                   <div className={logStyles.vraag}>
                     <p>{LOG_LABELS.vraag[language]}</p>
-                    <a className={`${ctaStyles.cta} ${ctaStyles.primary}`} href={`mailto:${email}`}>
+                    <a className={`${ctaStyles.cta} ${ctaStyles.primary}`} href={mailMetOnderwerp(email, titel[language], language)}>
                       {LOG_LABELS.mail[language]}
                     </a>
                   </div>
 
                   <div className={logStyles.ander}>
-                    <p className={logStyles.eyebrow}>{LOG_LABELS.ander[language]}</p>
+                    <div className={logStyles.anderKop}>
+                      <p className={logStyles.eyebrow}>{LOG_LABELS.ander[language]}</p>
+                      <Link className={logStyles.alle} href={logPad}>
+                        {LOG_LABELS.alle[language]} <span aria-hidden="true">→</span>
+                      </Link>
+                    </div>
                     <ul className={logStyles.anderLijst}>
                       {LOG_POSTS.map((ander) => (
                         <li key={ander.slug}>
@@ -141,8 +147,8 @@ export default function ProcesRoute({ slug, post, language }: { slug: GeslotenSl
                     </ul>
                   </div>
 
-                  <Link className={logStyles.terug} href={localizedPath("/", language)}>
-                    {LOG_LABELS.terug[language]}
+                  <Link className={logStyles.terug} href={logPad}>
+                    <span aria-hidden="true">←</span> {LOG_LABELS.terug[language]}
                   </Link>
                 </aside>
               </div>

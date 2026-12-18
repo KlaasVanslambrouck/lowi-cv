@@ -6,6 +6,7 @@ import type {
   RoleInfo,
   RolePhase,
 } from "@/types/content";
+import { rondleiding } from "@/components/home/rondleidingCopy";
 
 // Eén bron voor rol, werkgever en fase. Alles wat per fase verschilt — metadata,
 // JSON-LD, statuslabel, about-tekst, Jarvis-antwoorden en de OG-ondertitel —
@@ -115,10 +116,18 @@ const previousEmployer =
 // Afgeleide copy
 // ---------------------------------------------------------------------------
 
-// Rechterkant van de hero-tagline; gelijk in beide fases.
+// Rol en werkgever in een lopende zin (llms.txt, Markdown, /cv.json); gelijk
+// in beide fases.
 export const roleTagline: Bilingual = {
   nl: `${ROLE.role} · ${ROLE.employer.name}`,
   en: `${ROLE.role} at ${ROLE.employer.name}`,
+};
+
+// Eyebrow van de hero: in beide talen dezelfde vorm als de loopbaan
+// ("rol · werkgever"). De hero breekt op smalle schermen op het middelpunt.
+export const roleEyebrow: Bilingual = {
+  nl: `${ROLE.role} · ${ROLE.employer.name}`,
+  en: `${ROLE.role} · ${ROLE.employer.name}`,
 };
 
 // Statusbadge in de hero. null in de "current"-fase: dan toont Hero geen badge.
@@ -173,10 +182,11 @@ export function siteDescriptionFor(
       nl: `Vanaf ${ROLE_START_LABEL.nl} ${ROLE.role} bij ${ROLE.employer.name}. Ik vertaal complexe business- en systeemcontext naar werkende systemen. Nidus is het bewijs.`,
       en: `${ROLE.role} at ${ROLE.employer.name} from ${ROLE_START_LABEL.en}. I translate complex business and systems context into working systems. Nidus is the proof.`,
     },
+    // Begint met de kernzin van de home (rondleidingCopy.stelling), daarna de
+    // rol en drie dingen uit het aanbod. Geen plaatsnaam, in geen van beide talen.
     current: {
-      nl: `${ROLE.role} bij ${ROLE.employer.name}. Ik vertaal complexe business- en systeemcontext naar werkende AI-systemen. Nidus is daarvan het bewijs.`,
-      // "in Ghent" houdt de zin binnen de ondergrens van 140 tekens.
-      en: `${ROLE.role} at ${ROLE.employer.name} in Ghent. I translate complex business and systems context into working AI systems. Nidus is the proof.`,
+      nl: `${rondleiding.stelling.nl} ${ROLE.role} bij ${ROLE.employer.name}: use cases, processen, werkende prototypes.`,
+      en: `${rondleiding.stelling.en} ${ROLE.role} at ${ROLE.employer.name}: use cases, processes, working prototypes.`,
     },
   };
 

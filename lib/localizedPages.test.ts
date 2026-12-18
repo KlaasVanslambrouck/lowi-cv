@@ -5,7 +5,14 @@ import { describe, expect, it } from "vitest";
 import { lowiCelMeta } from "@/content/lowiCellContent";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { siteDescriptionFor } from "@/content/role";
-import { LOCALIZED_PAGES } from "@/lib/localizedPages";
+import { GESLOTEN_TEASERS } from "@/content/gesloten/openbaar";
+import { LOG_INDEX, LOG_POSTS } from "@/content/logPosts";
+import {
+  LOCALIZED_PAGES,
+  logIndexMetadata,
+  logIndexPage,
+  logPostMetadata,
+} from "@/lib/localizedPages";
 import { HREFLANG } from "@/lib/pageMetadata";
 import {
   PUBLIC_ROUTES,
@@ -113,13 +120,64 @@ describe("Open Graph-afbeelding per taalversie", () => {
     { path: "app/(en)/en/opengraph-image.tsx", language: "en" },
     { path: "app/(en)/en/nidus/opengraph-image.tsx", language: "en" },
     { path: "app/(en)/en/lowi/opengraph-image.tsx", language: "en" },
+    // Het logoverzicht en elke open log-post.
+    ...(["nl", "en"] as const).flatMap((language) => {
+      const map = language === "nl" ? "app/(nl)/log" : "app/(en)/en/log";
+      return [
+        { path: `${map}/opengraph-image.tsx`, language },
+        ...LOG_POSTS.map((post) => ({ path: `${map}/${post.slug}/opengraph-image.tsx`, language })),
+      ];
+    }),
   ];
 
   it.each(OG_FILES)("$path bestaat en bouwt de $language-variant", ({ path, language }) => {
     const file = join(process.cwd(), path);
     expect(existsSync(file)).toBe(true);
     const source = readFileSync(file, "utf8");
-    expect(source).toContain(`("${language}")`);
+    // Ofwel generator("nl"), ofwel (voor de log) generator("slug", "nl").
+    expect(source).toContain(`"${language}")`);
     expect(source).not.toContain(`("${otherLanguage(language)}")`);
+    // Log-bestanden roepen de generator aan met (slug, taal): `, "nl")`.
+    expect(source).not.toContain(`, "${otherLanguage(language)}")`);
+  });
+
+  it("een gesloten post heeft geen eigen opengraph-afbeelding", () => {
+    for (const teaser of GESLOTEN_TEASERS) {
+      for (const map of ["app/(nl)/log", "app/(en)/en/log"]) {
+        expect(existsSync(join(process.cwd(), map, teaser.slug, "opengraph-image.tsx"))).toBe(false);
+      }
+    }
+  });
+});
+
+describe("het logoverzicht", () => {
+  it.each(LANGUAGES)("%s: staat op /log met titel en description uit LOG_INDEX", (language) => {
+    expect(logIndexPage(language)).toEqual({ basePath: "/log", language });
+    const metadata = logIndexMetadata(language);
+    expect(metadata.title).toBe(LOG_INDEX.titel[language]);
+    expect(metadata.description).toBe(LOG_INDEX.samenvatting[language]);
+    expect(metadata.alternates?.canonical).toBe(absoluteUrl(localizedPath("/log", language)));
+  });
+});
+
+describe("log-posts: article:published_time en article:modified_time", () => {
+  it.each(LOG_POSTS.map((post) => ({ slug: post.slug })))("$slug", ({ slug }) => {
+    const post = LOG_POSTS.find((candidate) => candidate.slug === slug);
+    const gepubliceerd = (post as unknown as Record<string, unknown>).gepubliceerd;
+    const route = PUBLIC_ROUTES.find((entry) => entry.path === post?.basePath);
+
+    for (const language of LANGUAGES) {
+      const openGraph = logPostMetadata(slug, language).openGraph as Record<string, unknown>;
+      expect(openGraph.type).toBe("article");
+      expect(openGraph.url).toBe(absoluteUrl(localizedPath(`/log/${slug}`, language)));
+      if (typeof gepubliceerd === "string") {
+        expect(openGraph.publishedTime).toBe(gepubliceerd);
+        // Zelfde datum als lastmod in de sitemap.
+        expect(openGraph.modifiedTime).toBe(route?.lastModified);
+      } else {
+        // Zonder volledige datum liever geen veld dan een verzonnen dag.
+        expect(openGraph.publishedTime).toBeUndefined();
+      }
+    }
   });
 });

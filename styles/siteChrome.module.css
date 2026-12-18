@@ -8,22 +8,28 @@
 
 /* ===== Header ===== */
 
-/* Drie kolommen: de navigatie staat altijd in het midden, ook als er
-   rechts een knop meer of minder is (Beweging enkel bij een scène). */
+/* Achtergrond en stippellijn lopen over de volle breedte; de inhoud staat in
+   dezelfde kolom als de pagina (1248 px, zie .kaarten in Scene.module.css). */
 .header {
   position: sticky;
   top: 0;
   z-index: 20;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: 24px;
-  height: 76px;
-  padding: 0 56px;
+  height: var(--header-hoogte, 76px);
   border-bottom: 2px dashed var(--rule);
   background-color: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
+}
+
+/* Drie kolommen: de navigatie staat altijd in het midden, ook als er
+   rechts een knop meer of minder is (Beweging enkel bij een scène). */
+.headerBinnen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  height: 100%;
+  padding: 0 max(96px, calc((100% - 1248px) / 2));
 }
 
 .header a:focus-visible,
@@ -35,7 +41,9 @@
   border-radius: 4px;
 }
 
+/* zo breed als zijn inhoud, zodat de focusring de naam volgt */
 .brand {
+  justify-self: start;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -83,7 +91,7 @@
   min-height: 44px;
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.1125rem;
   line-height: 1.2;
   text-decoration: none;
@@ -94,7 +102,8 @@
   color: var(--accent);
 }
 
-.navLink[aria-current="page"] {
+/* de pagina zelf ("page") of de afdeling waar ze onder valt ("true") */
+.navLink[aria-current] {
   text-decoration: underline;
   text-decoration-color: var(--accent);
   text-decoration-thickness: 3px;
@@ -108,15 +117,13 @@
   gap: 8px;
 }
 
-/* Taal/thema/X-ray: één schakelaar, de actieve helft gevuld. */
+/* Taal en thema: één omlijnde pil met twee helften. */
 .seg {
   display: inline-flex;
   align-items: stretch;
-  overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   border-radius: 999px;
   color: var(--ink);
-  text-decoration: none;
 }
 
 .segOption {
@@ -124,22 +131,36 @@
   align-items: center;
   justify-content: center;
   min-width: 44px;
-  min-height: 41px; /* 44 px met de rand */
+  min-height: 44px;
   padding: 0 12px;
+  border-radius: 999px;
+  color: var(--mute);
   font-family: var(--font-body);
   font-weight: 700;
   font-size: 0.75rem;
   letter-spacing: 0.1125rem;
   line-height: 1;
+  text-decoration: none;
   text-transform: uppercase;
 }
 
-.seg:hover .segOption:not(.segOptionActive) {
+a.segOption:hover,
+button.segOption:hover {
   color: var(--accent);
 }
 
-/* Actieve optie: inkt met een accentlijn, niet gevuld (rustiger kop). */
-.segOptionActive {
+/* de ring valt binnen de pil */
+.header .segOption:focus-visible,
+.menuPanel .segOption:focus-visible {
+  outline-offset: -3px;
+  border-radius: 999px;
+}
+
+/* Actieve helft: inkt met een accentlijn, niet gevuld (rustiger kop).
+   Het thema volgt html[data-cv-theme], zodat het ook vóór hydratie klopt. */
+.segOptionActive,
+:global(html[data-cv-theme="dark"]) .segOption[data-thema="dark"],
+:global(html[data-cv-theme="light"]) .segOption[data-thema="light"] {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--accent);
@@ -147,8 +168,29 @@
   text-underline-offset: 5px;
 }
 
-.segOption:not(.segOptionActive) {
-  color: var(--mute);
+/* enkel voor schermlezers */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Zonder JavaScript (geen html[data-js], zie components/themeScript.ts):
+   knoppen die JS nodig hebben, zijn er niet. */
+:global(html:not([data-js])) .jsNodig {
+  display: none;
+}
+
+/* Ingang naar Jarvis: enkel waar JarvisAsk gemount is (html[data-jarvis]). */
+.jarvisIngang.jarvisIngang {
+  display: none;
+}
+
+:global(html[data-jarvis]) .jarvisIngang.jarvisIngang {
+  display: inline-flex;
 }
 
 /* skip-link: onzichtbaar tot hij focus krijgt (WCAG 2.4.1) */
@@ -172,12 +214,8 @@
   outline-offset: 3px;
 }
 
-.segDivider {
-  display: none;
-}
-
-/* Compacte icoonknoppen (X-ray, Beweging) met een tooltip uit data-tip.
-   De tooltip is enkel visueel; de naam staat in aria-label. */
+/* Compacte icoonknop (Beweging). Aan is de gewone stand: enkel het icoon.
+   Uit heeft twee kenmerken: het doorstreepte golfje en een gevulde knop. */
 .iconKnop {
   position: relative;
   display: inline-flex;
@@ -198,59 +236,30 @@
   stroke: currentColor;
 }
 
-.iconKnop[aria-pressed="true"] {
+.iconKnop:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.iconKnop[aria-pressed="false"] {
+  border-color: var(--ink);
   background: var(--ink);
   color: var(--paper);
 }
 
-.iconKnop:hover {
-  color: var(--accent);
-}
-
-/* Beweging staat standaard aan: geen gevulde knop, enkel het icoon. */
-.iconKnopZacht.iconKnopZacht[aria-pressed="true"] {
-  background: transparent;
-  color: var(--ink);
-}
-
-.iconKnopZacht.iconKnopZacht[aria-pressed="true"]:hover {
+.iconKnop[aria-pressed="false"]:hover {
   border-color: var(--accent);
-  color: var(--accent);
-}
-
-.iconKnop[aria-pressed="true"]:hover {
-  color: var(--paper);
   background: var(--accent);
-  border-color: var(--accent);
+  color: var(--btn-ink);
 }
 
-.iconKnop:focus-visible,
+.header .iconKnop:focus-visible {
+  border-radius: 999px;
+}
+
 .tekstKnop:focus-visible {
   outline: 3px solid var(--teal);
   outline-offset: 3px;
-}
-
-.iconKnop::after {
-  content: attr(data-tip);
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  padding: 5px 9px;
-  border-radius: 4px;
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 0.75rem;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 150ms ease;
-}
-
-.iconKnop:hover::after,
-.iconKnop:focus-visible::after {
-  opacity: 1;
 }
 
 .tekstKnop {
@@ -265,8 +274,13 @@
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   cursor: pointer;
+}
+
+.tekstKnop[aria-pressed="false"] {
+  background: var(--ink);
+  color: var(--paper);
 }
 
 .tekstKnop svg {
@@ -290,7 +304,7 @@
   padding: 0 12px;
   color: var(--ink);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.1125rem;
   text-decoration: none;
   text-transform: uppercase;
@@ -306,6 +320,9 @@
 .menuButton {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  /* "Menu" en "Sluiten" even breed: de knop verspringt niet */
+  min-width: 6.4rem;
   min-height: 44px;
   padding: 0 14px;
   border: 2px solid var(--ink);
@@ -313,18 +330,55 @@
   color: var(--ink);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.9375rem;
+  font-size: var(--tekst-2, 0.9375rem);
   letter-spacing: 0.1rem;
   text-transform: uppercase;
 }
 
-.menuButton:hover {
+.menuButton:hover,
+.menuButton[aria-expanded="true"] {
   background-color: var(--ink);
   color: var(--paper);
 }
 
-.menuPanel {
+.menuPanel,
+.menuScrim {
   display: none;
+}
+
+/* Voortgang op de lange leespagina's (alles met een <article id="verhaal">):
+   de stippellijn onder de header kleurt mee met de scroll. Geen JavaScript:
+   een scroll-driven animation. Dit is informatie over de positie, geen
+   autonome beweging, en blijft dus ook met Beweging uit. */
+.voortgang {
+  display: none;
+}
+
+@supports (animation-timeline: scroll()) {
+  :global(html:has(#verhaal)) .voortgang {
+    position: absolute;
+    right: 0;
+    bottom: -2px;
+    left: 0;
+    display: block;
+    height: 3px;
+    background-color: var(--accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    animation: voortgang linear both;
+    animation-timeline: scroll(root block);
+    pointer-events: none;
+  }
+}
+
+@keyframes voortgang {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* ===== Footer ===== */
@@ -334,10 +388,8 @@
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 24px;
-  min-height: 160px;
-  /* onderaan 120 px vrij voor de Jarvis-knop */
-  padding: 40px max(96px, calc((100% - 1248px) / 2)) 120px;
+  gap: 16px 24px;
+  padding: 40px max(96px, calc((100% - 1248px) / 2)) calc(48px + env(safe-area-inset-bottom, 0px));
   background-color: var(--foot);
   color: var(--foot-ink);
   font-family: var(--font-body);
@@ -346,13 +398,22 @@
 .footerContact {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+}
+
+.footerName {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  line-height: 1.2;
 }
 
 .footerMail {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   color: var(--foot-ink);
   font-weight: 700;
-  font-size: 1.0625rem;
+  font-size: var(--tekst-3, 1.0625rem);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 6px;
@@ -365,24 +426,24 @@
   border-radius: 4px;
 }
 
+.footerPrintUrl {
+  display: none;
+}
+
 .footerNoot {
   max-width: 46ch;
-  margin-top: 6px;
+  margin-top: 4px;
   color: var(--foot-ink);
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   line-height: 1.5;
 }
 
-.footerName {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
-  line-height: 1.2;
-}
-
+/* de links op de basislijn van de naam (raakdoel 44 px, naam 24 px hoog) */
 .footerNav {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 26px;
+  gap: 0 26px;
+  margin-top: -10px;
 }
 
 .footerLink {
@@ -390,8 +451,9 @@
   align-items: center;
   min-height: 44px;
   color: var(--foot-ink);
+  font-family: var(--font-body);
   font-weight: 700;
-  font-size: 0.8125rem;
+  font-size: var(--tekst-1, 0.8125rem);
   letter-spacing: 0.1125rem;
   line-height: 1.2;
   text-decoration: none;
@@ -410,13 +472,31 @@
   border-radius: 4px;
 }
 
+/* Op brede schermen staat de zwevende Jarvis-knop (met tekst) al onderaan
+   naast de footer: geen tweede ingang ernaast. */
+@media (min-width: 1024px) {
+  :global(html[data-jarvis]) .footerNav .jarvisIngang.jarvisIngang {
+    display: none;
+  }
+}
+
 /* ===== Tablet ===== */
 
-@media (max-width: 1100px) {
-  .header {
-    padding: 0 48px;
+@media (max-width: 1280px) {
+  /* naam, vijf links en de schakelaars passen net: iets minder lucht */
+  .headerBinnen {
+    gap: 16px;
   }
 
+  .nav {
+    gap: 20px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .headerBinnen {
+    padding: 0 48px;
+  }
 
   .footer {
     padding-inline: 48px;
@@ -435,16 +515,33 @@
     display: flex;
   }
 
+  /* Het menu ligt als overlay over de inhoud: de pagina verspringt niet.
+     Het sluit bij een tik ernaast (scrim), bij verder scrollen en met Escape. */
+  .menuScrim {
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    display: block;
+    background-color: rgb(16 45 56 / 0.28);
+  }
+
   .menuPanel:not([hidden]) {
-    position: sticky;
-    top: 76px;
+    position: fixed;
+    top: var(--header-hoogte, 76px);
+    right: 0;
+    left: 0;
     z-index: 19;
     display: flex;
     flex-direction: column;
     gap: 18px;
-    padding: 20px 48px;
+    max-height: calc(100vh - var(--header-hoogte, 76px));
+    max-height: calc(100dvh - var(--header-hoogte, 76px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px 48px 24px;
     border-bottom: 2px solid var(--ink);
     background-color: var(--card);
+    box-shadow: 0 14px 30px rgb(10 30 40 / 0.16);
     color: var(--ink);
     font-family: var(--font-body);
   }
@@ -455,27 +552,74 @@
     gap: 4px 18px;
   }
 
+  .menuNav .navLink {
+    justify-self: start;
+    font-size: var(--tekst-2, 0.9375rem);
+  }
+
   .menuControls {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
+    padding-top: 16px;
+    border-top: 1.5px dashed var(--rule);
+  }
+
+  /* Zonder JavaScript is er geen menuknop: de links staan gewoon in de
+     stroom onder de header. */
+  :global(html:not([data-js])) .menuPanel {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 48px 16px;
+    border-bottom: 2px dashed var(--rule);
+    background-color: var(--paper);
+    font-family: var(--font-body);
+  }
+
+  /* de zwevende Jarvis-knop mag onderaan geen links bedekken */
+  :global(html[data-jarvis]) .footer {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
 
 /* ===== Mobiel ===== */
 
 @media (max-width: 760px) {
-  .header {
+  .headerBinnen {
     gap: 12px;
     padding: 0 1.25rem;
   }
 
-  .menuPanel:not([hidden]) {
-    padding: 20px 1.25rem;
+  .menuPanel:not([hidden]),
+  :global(html:not([data-js])) .menuPanel {
+    padding-inline: 1.25rem;
   }
 
   .footer {
-    padding: 32px 1.25rem 120px;
+    flex-direction: column;
+    gap: 20px;
+    padding: 32px 1.25rem calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* een net raster in plaats van losse rijen */
+  .footerNav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 12px;
+    width: 100%;
+    margin-top: 0;
+    padding-top: 8px;
+    border-top: 1.5px dashed color-mix(in srgb, var(--foot-ink) 30%, transparent);
+  }
+
+  .footerLink {
+    letter-spacing: 0.06rem;
+  }
+
+  :global(html[data-jarvis]) .footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -488,5 +632,70 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+/* Lage schermen (telefoon in landscape, 400 % zoom): de header plakt niet,
+   anders neemt hij tot een derde van het beeld in (zie --header-offset in
+   styles/sketchbook.module.css). Het menu blijft bruikbaar: het scrolt
+   binnen het paneel. */
+@media (max-height: 500px) {
+  .header {
+    position: relative;
+  }
+
+  /* onder de header die meescrolt, niet op een vaste plek in het venster */
+  .menuPanel:not([hidden]) {
+    position: absolute;
+  }
+
+  .voortgang {
+    display: none !important;
+  }
+}
+
+/* ===== Print ===== */
+
+@media print {
+  .header,
+  .skip,
+  .menuPanel,
+  .menuScrim,
+  .footerNav,
+  .footerNoot {
+    display: none !important;
+  }
+
+  /* van de footer blijft één regel: naam, mailadres en site */
+  .footer {
+    display: block;
+    margin-top: 10mm;
+    padding: 4mm 0 0;
+    border-top: 0.5pt solid #000;
+    background: none;
+    color: #000;
+    font-size: 9pt;
+  }
+
+  .footerContact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 5mm;
+  }
+
+  .footerName {
+    font-size: 10pt;
+  }
+
+  .footerMail {
+    min-height: 0;
+    color: #000;
+    font-size: 9pt;
+    text-decoration: none;
+  }
+
+  .footerPrintUrl {
+    display: inline;
   }
 }

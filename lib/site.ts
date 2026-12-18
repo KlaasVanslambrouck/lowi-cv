@@ -18,7 +18,11 @@ export interface PublicRoute {
   changeFrequency: ChangeFrequency;
   /** Relatief gewicht tussen 0 en 1. */
   priority: number;
-  /** Handmatig bijgehouden; later automatiseerbaar (bv. uit de git-historiek). */
+  /**
+   * Datum van de laatste inhoudelijke wijziging. Handmatig bijgehouden;
+   * lib/site.test.ts faalt wanneer een bronbestand van de route recenter
+   * gecommit is dan deze datum (ROUTE_SOURCES hieronder).
+   */
   lastModified: IsoDate;
   /** true = er bestaat ook een Engelse versie onder /en (zie localizedPath). */
   localized: boolean;
@@ -56,9 +60,11 @@ export const SITE_NAME = "Klaas Vanslambrouck";
 // publiek op de site.
 export const INDEXNOW_KEY = "167e8c9f936b77cbb623005b267df08e";
 
-// Laatste inhoudelijke wijziging aan de CV-gegevens; gedeeld door /cv.json
-// (meta.lastModified) en de sitemap. Handmatig bijhouden.
-export const CV_LAST_MODIFIED: IsoDate = "2026-10-18";
+// Laatste inhoudelijke wijziging aan de CV-gegevens zelf (loopbaan, opleiding,
+// vaardigheden, contact, samenvatting en projecten in /cv.json); gedeeld door
+// /cv.json (meta.lastModified) en de sitemap. Handmatig bijhouden, los van de
+// datum van de pagina's.
+export const CV_LAST_MODIFIED: IsoDate = "2026-12-18";
 
 // Maakt van een pad een absolute URL op SITE_URL: "/nidus" → "https://…/nidus".
 // De homepage krijgt geen trailing slash, zodat canonical, JSON-LD en sitemap
@@ -169,26 +175,30 @@ export function isLocalizedPath(basePath: string): boolean {
 }
 
 // Publieke, indexeerbare routes. /beheer en /api zijn intern.
+//
+// lastModified: bij elke inhoudelijke wijziging aan een pagina hier de datum
+// bijwerken (en daarna `npm run indexnow` draaien, zie AGENTS.md). De sitemap
+// en dateModified in de JSON-LD (lib/structuredData.ts) lezen deze tabel.
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   {
     path: "/",
     changeFrequency: "monthly",
     priority: 1,
-    lastModified: "2026-10-18",
+    lastModified: "2026-12-18",
     localized: true,
   },
   {
     path: "/nidus",
     changeFrequency: "monthly",
     priority: 0.8,
-    lastModified: "2026-07-13",
+    lastModified: "2026-12-18",
     localized: true,
   },
   {
     path: "/lowi",
     changeFrequency: "monthly",
     priority: 0.8,
-    lastModified: "2026-09-16",
+    lastModified: "2026-12-18",
     localized: true,
   },
   {
@@ -197,35 +207,48 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     path: "/lowi/oudenaarde-1550",
     changeFrequency: "monthly",
     priority: 0.7,
-    lastModified: "2026-12-17",
+    lastModified: "2026-12-18",
     localized: true,
   },
   // De log (content/logPosts.ts). Paden uitgeschreven, zoals de rest van
   // deze lijst; lib/localizedPages.test.ts houdt ze gelijk aan LOG_POSTS.
+  // Gesloten posts (content/gesloten) staan hier bewust niet.
+  {
+    // Het overzicht van de open log-posts (LOG_INDEX).
+    path: "/log",
+    changeFrequency: "monthly",
+    priority: 0.6,
+    lastModified: "2026-12-18",
+    localized: true,
+  },
   {
     path: "/log/tweede-corrector",
     changeFrequency: "yearly",
     priority: 0.6,
-    lastModified: "2026-12-17",
+    lastModified: "2026-12-18",
     localized: true,
   },
   {
     path: "/log/agents-in-het-lab",
     changeFrequency: "yearly",
     priority: 0.6,
-    lastModified: "2026-12-17",
+    lastModified: "2026-12-18",
     localized: true,
   },
   {
     path: "/log/een-kerst-in-wol",
     changeFrequency: "yearly",
     priority: 0.7,
-    lastModified: "2026-12-17",
+    lastModified: "2026-12-18",
     localized: true,
   },
   {
-    // PDF op het eigen domein (rewrite naar nidus-api in next.config.ts).
-    // lastModified handmatig: het bestand wordt bij elke aanvraag gegenereerd.
+    // PDF op het eigen domein. De route handler app/cv.pdf/route.ts haalt het
+    // bestand op bij nidus-api (NIDUS_API_URL), die het bij elke aanvraag
+    // genereert. Valt die dienst uit, dan geeft de handler de statische kopie
+    // public/cv/Klaas-Vanslambrouck-CV.pdf als die bestaat, en anders een 503
+    // met uitleg. Lokaal zonder NIDUS_API_URL is die 503 dus geen bug.
+    // lastModified handmatig (CV_LAST_MODIFIED).
     path: "/cv.pdf",
     changeFrequency: "yearly",
     priority: 0.5,
@@ -242,3 +265,25 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     localized: false,
   },
 ];
+
+// Bronbestanden per route: de content en de componenten die bepalen wat er op
+// de pagina staat. lib/site.test.ts vergelijkt de laatste commitdatum van
+// elk pad met lastModified van de route, zodat een inhoudelijke wijziging de
+// sitemap en dateModified niet stil kan voorbijlopen. Mappen tellen met alles
+// eronder. Gedeelde bouwstenen (components/diorama, styles) staan er bewust
+// niet in: een stijlwijziging is geen nieuwe inhoud.
+export const ROUTE_SOURCES: Readonly<Record<string, readonly string[]>> = {
+  "/": [
+    "components/home/rondleidingCopy.ts",
+    "content/placeholderContent.ts",
+    "content/role.ts",
+    "lib/experience.ts",
+  ],
+  "/nidus": ["content/nidusCaseStudy.ts", "components/nidus/nidusRedesignCopy.ts"],
+  "/lowi": ["content/lowiCellContent.ts", "content/lowiCelTekst.ts"],
+  "/lowi/oudenaarde-1550": ["content/oudenaarde1550.ts"],
+  "/log": ["content/logPosts.ts", "content/kerstcase.ts"],
+  "/log/tweede-corrector": ["content/logPosts.ts"],
+  "/log/agents-in-het-lab": ["content/logPosts.ts"],
+  "/log/een-kerst-in-wol": ["content/kerstcase.ts"],
+};

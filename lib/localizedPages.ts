@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { LOG_POSTS, logPost, type LogSlug } from "@/content/logPosts";
+import { LOG_INDEX, LOG_POSTS, logPost, type LogSlug } from "@/content/logPosts";
 import { lowiCelMeta } from "@/content/lowiCellContent";
 import { nidusCaseStudy } from "@/content/nidusCaseStudy";
 import { OUDENAARDE_1550 } from "@/content/oudenaarde1550";
 import { siteDescriptionFor } from "@/content/role";
+import { logDatums } from "@/lib/logDatums";
 import { pageMetadata } from "@/lib/pageMetadata";
 import type { PageLocation } from "@/lib/site";
 import type { Language, PageMetaCopy } from "@/types/content";
@@ -68,12 +69,38 @@ export function logPostPage(slug: LogSlug, language: Language): PageLocation {
   return { basePath: logPost(slug).basePath, language };
 }
 
-// Een log-post: titel en description uit content/logPosts.ts.
+// Een log-post: titel en description uit content/logPosts.ts. Zodra de post
+// een volledige datum heeft, komen article:published_time en
+// article:modified_time erbij (zelfde datums als de BlogPosting in de JSON-LD).
 export function logPostMetadata(slug: LogSlug, language: Language): Metadata {
   const post = logPost(slug);
-  return caseStudyMetadata(logPostPage(slug, language), {
+  const metadata = caseStudyMetadata(logPostPage(slug, language), {
     title: post.titel,
     description: post.samenvatting,
+  });
+  const datums = logDatums(post);
+  if (!datums.exact) return metadata;
+
+  return {
+    ...metadata,
+    openGraph: {
+      ...metadata.openGraph,
+      type: "article",
+      publishedTime: datums.gepubliceerd,
+      ...(datums.bijgewerkt ? { modifiedTime: datums.bijgewerkt } : {}),
+    },
+  };
+}
+
+// Het logoverzicht (/log): titel en description uit LOG_INDEX.
+export function logIndexPage(language: Language): PageLocation {
+  return { basePath: LOG_INDEX.basePath, language };
+}
+
+export function logIndexMetadata(language: Language): Metadata {
+  return caseStudyMetadata(logIndexPage(language), {
+    title: LOG_INDEX.titel,
+    description: LOG_INDEX.samenvatting,
   });
 }
 
@@ -84,6 +111,7 @@ export const LOCALIZED_PAGES = [
   { basePath: "/nidus", metadata: nidusMetadata },
   { basePath: "/lowi", metadata: lowiMetadata },
   { basePath: OUDENAARDE_1550.basePath, metadata: oudenaardeMetadata },
+  { basePath: LOG_INDEX.basePath, metadata: logIndexMetadata },
   ...LOG_POSTS.map((post) => ({
     basePath: post.basePath,
     metadata: (language: Language) => logPostMetadata(post.slug, language),

@@ -1,5 +1,5 @@
-import { Fragment, type CSSProperties, type ReactNode, type RefObject } from "react";
-import { OpDeVloer, Regio, Uitknip, Vloer } from "@/components/diorama/Kamer";
+import { Fragment, memo, useMemo, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { OpDeVloer, Regio, Uitknip, Vloer, dioramaStijl } from "@/components/diorama/Kamer";
 import { u, r2 } from "@/components/diorama/maat";
 import { INKT, PALET } from "@/components/diorama/papier";
 import styles from "./Poppenhuis.module.css";
@@ -23,11 +23,16 @@ const GOOT = 3 * V; // dakgoot
 const NOK = GOOT + 40; // nok
 
 // [focus x, focus y (omhoog positief), focus z, rotateX, rotateY, zoom]
+// - ai: het huis staat rechts van het kaartje en de dakrand begint voorbij de
+//   papierwaas; het nest zit rond het midden van de rechterhelft.
+// - api: bijna recht ervoor en op ooghoogte van de verdieping. Zo dekt de
+//   vloer erboven het schakelbord niet af en staan het bord, de deur en het
+//   label "api" vrij, met de zijmuur ruim naast het kaartje (review r1).
 export const CAMERA: Record<HuisStand, readonly [number, number, number, number, number, number]> = {
   overzicht: [8, 92, 0, -17, -20, 1.1],
-  ai: [0, NOK - 4, 0, -26, 14, 2.2],
+  ai: [-34, NOK - 3, 0, -20, 14, 1.5],
   client: [0, 2.5 * V + 2, -8, -9, -16, 2.35],
-  api: [0, 1.5 * V, -8, -6, 16, 2.4],
+  api: [-24, 1.5 * V - 3, -8, -2, -10, 1.75],
   data: [0, 0.5 * V, -8, -5, -18, 2.3],
   edge: [116, 28, 36, -14, -12, 2.4],
   principes: [6, 92, 0, -20, 26, 1.08],
@@ -114,7 +119,18 @@ function Achtermuur({ dim }: { dim: Record<Laag, boolean> }) {
   );
 }
 
-function Planken() {
+/** Binnenkant van een zijmuur: per verdieping mee uit focus, zoals de achtermuur. */
+function Binnenmuur({ dim }: { dim: Record<Laag, boolean> }) {
+  return (
+    <svg viewBox={`0 0 ${D} ${GOOT}`} preserveAspectRatio="none" style={svgVol}>
+      {(["client", "api", "data"] as const).map((laag, i) => (
+        <rect key={laag} className={styles.dim} style={{ opacity: dim[laag] ? "var(--dim-sterkte, 0.92)" : 0 }} x="0" y={i * V} width={D} height={V} />
+      ))}
+    </svg>
+  );
+}
+
+const Planken = memo(function Planken() {
   return (
     <svg viewBox={`0 0 ${W} ${D}`} preserveAspectRatio="none" style={svgVol}>
       <rect width={W} height={D} fill="#c79a6b" />
@@ -123,9 +139,9 @@ function Planken() {
       ))}
     </svg>
   );
-}
+});
 
-function Dakvlak() {
+const Dakvlak = memo(function Dakvlak() {
   return (
     <svg viewBox="0 0 100 60" preserveAspectRatio="none" style={svgVol}>
       <rect width="100" height="60" fill={PALET.teal} />
@@ -135,7 +151,7 @@ function Dakvlak() {
       <rect width="100" height="60" fill="none" stroke={INKT} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
   );
-}
+});
 
 function Huis({ dim }: { dim: Record<Laag, boolean> }) {
   const overhang = 10;
@@ -155,7 +171,9 @@ function Huis({ dim }: { dim: Record<Laag, boolean> }) {
       {/* zijmuren: rood buiten, crème binnen */}
       {[-1, 1].map((kant) => (
         <Fragment key={kant}>
-          <Vlak x={kant * (W / 2) - D / 2 - kant * 0.6} y={GOOT} z={0} w={D} h={GOOT} na={`rotateY(${kant * -90}deg)`} className={`${styles.muur} ${styles.binnen}`} />
+          <Vlak x={kant * (W / 2) - D / 2 - kant * 0.6} y={GOOT} z={0} w={D} h={GOOT} na={`rotateY(${kant * -90}deg)`} className={`${styles.muur} ${styles.binnen}`}>
+            <Binnenmuur dim={dim} />
+          </Vlak>
           <Vlak x={kant * (W / 2) - D / 2 + kant * 0.6} y={GOOT} z={0} w={D} h={GOOT} na={`rotateY(${kant * 90}deg)`} className={`${styles.muur} ${styles.buiten}`} />
           {/* voorrand van de doorgesneden muur */}
           <Vlak x={kant * (W / 2) - (kant > 0 ? 4 : 0)} y={GOOT} z={D / 2} w={4} h={GOOT} className={styles.snijrand} />
@@ -192,7 +210,7 @@ function Huis({ dim }: { dim: Record<Laag, boolean> }) {
 
 // ---------- inrichting (rechtopstaande uitknipsels) ----------
 
-function Scherm() {
+const Scherm = memo(function Scherm() {
   return (
     <svg viewBox="0 0 80 52" style={svgVol}>
       <rect x="6" y="2" width="56" height="36" rx="3" fill="#2d4f5c" {...lijn} />
@@ -207,9 +225,9 @@ function Scherm() {
       <circle cx="70.5" cy="34" r="2" fill={PALET.teal} />
     </svg>
   );
-}
+});
 
-function Schakelbord() {
+const Schakelbord = memo(function Schakelbord() {
   return (
     <svg viewBox="0 0 70 44" style={svgVol}>
       <rect x="1" y="1" width="68" height="42" rx="3" fill={PALET.teal} {...lijn} />
@@ -220,9 +238,9 @@ function Schakelbord() {
       <text x="35" y="35" textAnchor="middle" fontSize="6" fill="#bfe0dc" style={{ fontFamily: "var(--font-body)", fontWeight: 700 }}>nidus-api</text>
     </svg>
   );
-}
+});
 
-function Databank() {
+const Databank = memo(function Databank() {
   return (
     <svg viewBox="0 0 96 50" style={svgVol}>
       {[16, 44, 72].map((x, i) => (
@@ -235,9 +253,9 @@ function Databank() {
       <text x="16" y="31" textAnchor="middle" fontSize="5.5" fill="#fbf6ea" style={{ fontFamily: "var(--font-body)", fontWeight: 700 }}>RLS</text>
     </svg>
   );
-}
+});
 
-function Grafiekbord() {
+const Grafiekbord = memo(function Grafiekbord() {
   return (
     <svg viewBox="0 0 50 40" style={svgVol}>
       <rect x="1" y="1" width="48" height="32" rx="1.5" fill="#fbf6ea" {...lijn} />
@@ -247,9 +265,9 @@ function Grafiekbord() {
       <text x="25" y="8.5" textAnchor="middle" fontSize="5" fill={PALET.teal} style={hand}>ml</text>
     </svg>
   );
-}
+});
 
-function Nest() {
+const Nest = memo(function Nest() {
   return (
     <svg viewBox="0 0 64 40" style={svgVol}>
       <circle className={styles.halo} cx="32" cy="16" r="20" />
@@ -260,9 +278,9 @@ function Nest() {
       <path d="M12 28 L28 32 M36 34 L52 26 M18 34 L46 32" stroke="#c39062" strokeWidth="1.3" />
     </svg>
   );
-}
+});
 
-function Tuinhuis() {
+const Tuinhuis = memo(function Tuinhuis() {
   return (
     <svg viewBox="0 0 76 76" style={svgVol}>
       <rect x="8" y="32" width="60" height="44" fill="#c99a68" {...lijn} />
@@ -277,9 +295,9 @@ function Tuinhuis() {
       <path d="M39 56 h5 M39 61 h3" stroke="#d7ead9" strokeWidth="0.9" />
     </svg>
   );
-}
+});
 
-function Boom({ kleur }: { kleur: string }) {
+const Boom = memo(function Boom({ kleur }: { kleur: string }) {
   return (
     <svg viewBox="0 0 40 70" style={svgVol}>
       <rect x="17" y="38" width="6" height="32" fill="#7d5838" />
@@ -287,17 +305,17 @@ function Boom({ kleur }: { kleur: string }) {
       <path d="M10 22 Q16 14 24 16" fill="none" stroke="#fbf6ea" strokeOpacity="0.35" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
-}
+});
 
-function Kabel() {
+const Kabel = memo(function Kabel() {
   return (
     <svg viewBox="0 0 100 40" style={svgVol}>
       <path d="M96 30 C70 30 50 8 4 12" fill="none" stroke={INKT} strokeWidth="1.6" strokeDasharray="4 3" />
     </svg>
   );
-}
+});
 
-function Pad() {
+const Pad = memo(function Pad() {
   return (
     <svg viewBox="0 0 40 110" style={svgVol}>
       {Array.from({ length: 6 }, (_, i) => (
@@ -305,12 +323,17 @@ function Pad() {
       ))}
     </svg>
   );
-}
+});
 
 const kamerKlasse = (dim: Record<Laag, boolean>, l: Laag) => `${styles.kamer} ${dim[l] ? styles.gedimd : ""}`;
 
-/** Het huis met zijn inrichting en het nest, zonder tuin. Ook gebruikt op de homepage. */
-export function HuisMetInrichting({ dim = GEEN_DIM }: { dim?: Record<Laag, boolean> }) {
+const GEEN_DIM: Record<Laag, boolean> = { ai: false, client: false, api: false, data: false, edge: false };
+
+/**
+ * Het huis met zijn inrichting en het nest, zonder tuin. Ook gebruikt op de homepage.
+ * `nestSchaal` maakt het nest groter: op de Nidus-pagina is het een halte op zich.
+ */
+export const HuisMetInrichting = memo(function HuisMetInrichting({ dim = GEEN_DIM, nestSchaal = 1 }: { dim?: Record<Laag, boolean>; nestSchaal?: number }) {
   return (
     <>
       <Huis dim={dim} />
@@ -322,54 +345,80 @@ export function HuisMetInrichting({ dim = GEEN_DIM }: { dim?: Record<Laag, boole
       {/* gelijkvloers: data */}
       <Uitknip x={-30} z={-12} y={0} w={70} h={37}><div className={kamerKlasse(dim, "data")}><Databank /></div></Uitknip>
       <Uitknip x={42} z={-D / 2 + 3} y={4} w={34} h={28} schaduw={false}><div className={kamerKlasse(dim, "data")}><Grafiekbord /></div></Uitknip>
-      {/* nok: het nest met de AI */}
-      <Uitknip x={0} z={0} y={NOK - 6} w={42} h={27} tik="ai" beweging="hup" schaduw={false}><div className={kamerKlasse(dim, "ai")}><Nest /></div></Uitknip>
+      {/* nok: het nest met de AI (de kom zakt altijd even diep over de nok) */}
+      <Uitknip x={0} z={0} y={NOK - 6 * nestSchaal} w={r2(42 * nestSchaal)} h={r2(27 * nestSchaal)} tik="ai" beweging="hup" schaduw={false}><div className={kamerKlasse(dim, "ai")}><Nest /></div></Uitknip>
     </>
   );
-}
+});
 
-const GEEN_DIM: Record<Laag, boolean> = { ai: false, client: false, api: false, data: false, edge: false };
+/** Wat nooit van de stand afhangt, behalve of het scherp staat. */
+const Tuin = memo(function Tuin({ vaag }: { vaag: boolean }) {
+  return (
+    <>
+      <Regio vaag={vaag}>
+        <OpDeVloer x={-4} z={D / 2 + 50} w={30} d={84} className={styles.padVlak}><Pad /></OpDeVloer>
+      </Regio>
+      {/* bomen: decor */}
+      <Regio vaag={vaag}>
+        <Uitknip x={-132} z={-60} w={34} h={60}><Boom kleur="#5f9a6e" /></Uitknip>
+        <Uitknip x={120} z={-86} w={30} h={52}><Boom kleur="#7eae7c" /></Uitknip>
+        <Uitknip x={-118} z={60} w={24} h={40}><Boom kleur="#4f8a5e" /></Uitknip>
+      </Regio>
+    </>
+  );
+});
 
+/** Het tuinhuis met de kabel naar het huis (edge). */
+const Erf = memo(function Erf({ vaag }: { vaag: boolean }) {
+  return (
+    <Regio vaag={vaag}>
+      <OpDeVloer x={W / 2 + 26} z={20} w={60} d={26} className={styles.kabel}><Kabel /></OpDeVloer>
+      {/* eigen schaduw: de standaardschaduw is breder dan de wanden van het
+          huisje en stak er rechts als een losse lijn onderuit (review r1) */}
+      <OpDeVloer x={124} z={36} w={40} d={12} draai={6} className={dioramaStijl.vloerschaduw} />
+      <Uitknip x={124} z={34} w={52} h={52} draai={-6} tik="edge" schaduw={false}><Tuinhuis /></Uitknip>
+    </Regio>
+  );
+});
 
-export default function Poppenhuis({ stand, rigRef }: { stand: HuisStand; rigRef?: RefObject<HTMLDivElement | null> }) {
+const Eiland = memo(function Eiland() {
+  return (
+    <>
+      <Vloer r={190} dikte={12} />
+      <OpDeVloer x={0} z={0} w={260} d={170} className={styles.gloed} />
+    </>
+  );
+});
+
+function Poppenhuis({ stand, rigRef }: { stand: HuisStand; rigRef?: RefObject<HTMLDivElement | null> }) {
   const laag = LAAG_VAN[stand];
-  const dim: Record<Laag, boolean> = {
+  // zelfde object zolang de laag gelijk blijft: zo rendert het huis enkel bij een echte wissel
+  const dim = useMemo<Record<Laag, boolean>>(() => ({
     ai: laag !== null && laag !== "ai",
     client: laag !== null && laag !== "client",
     api: laag !== null && laag !== "api",
     data: laag !== null && laag !== "data",
     edge: laag !== null && laag !== "edge",
-  };
+  }), [laag]);
 
   return (
     <div className={styles.podium} data-stand={stand} aria-hidden="true">
       <div className={styles.camera}>
         <div ref={rigRef} className={styles.rig} style={{ transform: rigTransform(CAMERA.overzicht) }}>
-          <Vloer r={190} dikte={12} />
-          <OpDeVloer x={0} z={0} w={260} d={170} className={styles.gloed} />
-          <Regio vaag={laag !== null}>
-            <OpDeVloer x={-4} z={D / 2 + 50} w={30} d={84} className={styles.padVlak}><Pad /></OpDeVloer>
-          </Regio>
+          <Eiland />
+          <Tuin vaag={laag !== null} />
 
           {/* het huis gaat uit focus wanneer de camera bij het tuinhuis staat */}
           <Regio vaag={laag === "edge"}>
-            <HuisMetInrichting dim={dim} />
+            <HuisMetInrichting dim={dim} nestSchaal={1.35} />
           </Regio>
 
           {/* tuin: edge, enkel scherp in het overzicht en bij de Pi */}
-          <Regio vaag={laag !== null && laag !== "edge"}>
-            <OpDeVloer x={W / 2 + 26} z={20} w={60} d={26} className={styles.kabel}><Kabel /></OpDeVloer>
-            <Uitknip x={124} z={34} w={52} h={52} draai={-6} tik="edge"><Tuinhuis /></Uitknip>
-          </Regio>
-
-          {/* bomen: decor */}
-          <Regio vaag={laag !== null}>
-            <Uitknip x={-132} z={-60} w={34} h={60}><Boom kleur="#5f9a6e" /></Uitknip>
-            <Uitknip x={120} z={-86} w={30} h={52}><Boom kleur="#7eae7c" /></Uitknip>
-            <Uitknip x={-118} z={60} w={24} h={40}><Boom kleur="#4f8a5e" /></Uitknip>
-          </Regio>
+          <Erf vaag={laag !== null && laag !== "edge"} />
         </div>
       </div>
     </div>
   );
 }
+
+export default memo(Poppenhuis);

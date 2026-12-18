@@ -4,9 +4,11 @@ import { useEffect, useRef, type RefObject } from "react";
 import type { GeslotenPost, WerkplaatsStand } from "@/content/gesloten/types";
 import { useBeweging } from "@/hooks/useBeweging";
 import { useLanguage } from "@/hooks/useLanguage";
-import { useScrollCamera } from "@/hooks/useScrollCamera";
+import { MOBIEL, useScrollCamera } from "@/hooks/useScrollCamera";
 import { useScrollVoortgang } from "@/hooks/useScrollVoortgang";
 import Werkplaats, { CAMERA, rigTransform } from "./Werkplaats";
+import { LogKruimel } from "@/components/log/LogKop";
+import logStyles from "@/components/log/LogPost.module.css";
 import styles from "@/components/diorama/Scene.module.css";
 import eigen from "./Proces.module.css";
 
@@ -50,7 +52,7 @@ const MOBIEL_LAGER: Partial<Record<WerkplaatsStand, number>> = { partner: 14, mo
 type SceneInhoud = Pick<GeslotenPost, "soort" | "titel" | "lead" | "scene">;
 
 export default function ProcesScene({ inhoud }: { inhoud: SceneInhoud }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const containerRef = useRef<HTMLElement>(null);
   usePlakHoogte(containerRef);
   const { actieveFase } = useScrollVoortgang(containerRef);
@@ -62,7 +64,7 @@ export default function ProcesScene({ inhoud }: { inhoud: SceneInhoud }) {
       const c = CAMERA[fase as WerkplaatsStand] ?? CAMERA.overzicht;
       // Mobiel: minder diep inzoomen, de strook boven het kaartje is klein,
       // en hoge dingen (de laptop op de statafel) iets lager in beeld.
-      if (!window.matchMedia("(max-width: 760px)").matches) return c;
+      if (!window.matchMedia(MOBIEL).matches) return c;
       const zoom = fase === "overzicht" ? 0.66 : 0.8;
       return [c[0], c[1] + (MOBIEL_LAGER[fase as WerkplaatsStand] ?? 0), c[2], c[3], c[4], c[5] * zoom];
     },
@@ -84,7 +86,10 @@ export default function ProcesScene({ inhoud }: { inhoud: SceneInhoud }) {
       <div className={`${styles.kaarten} ${styles.plakKaarten}`}>
         <div className={styles.stop} data-phase="overzicht">
           <header className={`${styles.kaart} ${styles.intro}`}>
-            <p className={styles.eyebrow}>{t(inhoud.soort)}</p>
+            <div className={logStyles.kopRegel}>
+              <LogKruimel language={language} />
+              <p className={styles.eyebrow}>{t(inhoud.soort)}</p>
+            </div>
             <h1 id="log-titel" className={`${styles.titel} ${eigen.sceneTitel}`}>
               {t(inhoud.titel)}
             </h1>

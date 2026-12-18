@@ -55,11 +55,11 @@ export default function NidusRoute({ language }: NidusRouteProps) {
 
                 <SketchSection
                   id="nidus-screenshots"
-                  eyebrow={nidusRedesignCopy.interface}
+                  eyebrow={nidusRedesignCopy.interfaceEyebrow}
                   title={content.sectionTitles.screenshots}
                   className={styles.embedSection}
                 >
-                  {/* NidusMockups blijft ongewijzigd; deze houder zet alleen de
+                  {/* Deze houder zet voor het venster van de mockup de
                       overerving terug zoals vóór het redesign (zie CSS). */}
                   <div className={styles.embed}>
                     <NidusMockups
@@ -72,10 +72,9 @@ export default function NidusRoute({ language }: NidusRouteProps) {
                   </div>
                 </SketchSection>
 
-
                 <SketchSection
                   id="nidus-decision-log"
-                  eyebrow={nidusRedesignCopy.decisions}
+                  eyebrow={nidusRedesignCopy.decisionsEyebrow}
                   title={content.sectionTitles.decisionLog}
                 >
                   <NidusDecisionLog entries={content.decisionLog} />
@@ -89,7 +88,7 @@ export default function NidusRoute({ language }: NidusRouteProps) {
                   layout="split"
                   className={styles.codeSection}
                 >
-                  <NidusSlot />
+                  <NidusSlot email={placeholderContent.contact.email} />
                 </SketchSection>
               </main>
 

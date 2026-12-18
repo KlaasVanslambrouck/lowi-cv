@@ -1,11 +1,30 @@
 import type { NextConfig } from "next";
 import {
   MARKDOWN_ACCEPT_CONDITION,
+  MARKDOWN_KNOWN_PATHS,
   MARKDOWN_NOT_FOUND_PATH,
   MARKDOWN_ROUTES,
+  markdownAlias,
   markdownDestination,
 } from "./lib/markdownRoutes";
 import { OUDENAARDE_WERELD_PAD, oudenaardeWereldRewrites } from "./lib/oudenaardeWereld";
+
+// Zelfde voorwaarde voor HSTS en upgrade-insecure-requests: enkel waar de site
+// zeker over https loopt. Op http://localhost zou upgrade-insecure-requests
+// elke subresource naar https sturen en de dev-server breken.
+const isHttpsOnly =
+  process.env.VERCEL_ENV === "production" || process.env.ENABLE_HSTS === "true";
+
+// Bewust geen script-src: de statische pagina's hebben inline scripts (thema,
+// JSON-LD) en Next zet zelf inline bootstrap-scripts.
+const contentSecurityPolicy = [
+  "frame-ancestors 'none'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  // Alle formulieren (beheer, kerstwensen, scorelijst) posten naar de site zelf.
+  "form-action 'self'",
+  ...(isHttpsOnly ? ["upgrade-insecure-requests"] : []),
+].join("; ");
 
 const securityHeaders = [
   {
@@ -27,23 +46,25 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
+    value: contentSecurityPolicy,
+  },
+  {
+    // Een venster dat de site opent (of door de site geopend wordt) op een
+    // andere origin krijgt geen verwijzing naar dit venster.
+    key: "Cross-Origin-Opener-Policy",
+    value: "same-origin",
   },
 ];
 
-if (
-  process.env.VERCEL_ENV === "production" ||
-  process.env.ENABLE_HSTS === "true"
-) {
+// Twee jaar, met subdomeinen en "preload" (beslissing van Klaas, 18/12): dat
+// zijn de voorwaarden van hstspreload.org. De header alleen zet de site niet
+// op de preload-lijst; aanmelden is een handmatige stap van Klaas (AGENTS.md).
+if (isHttpsOnly) {
   securityHeaders.push({
     key: "Strict-Transport-Security",
-    value: "max-age=31536000; includeSubDomains",
+    value: "max-age=63072000; includeSubDomains; preload",
   });
 }
-
-// Server-side env var (géén NEXT_PUBLIC): de basis-URL van nidus-api wordt
-// enkel in de rewrite gebruikt, dus ze hoeft niet in de browserbundel.
-const nidusApiUrl = process.env.NIDUS_API_URL?.trim().replace(/\/+$/, "");
 
 // Voor het hele kerstproject: niet indexeren, niet tonen, niet bewaren, niet gebruiken voor AI.
 const KERST_ROBOTS = "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai";
@@ -52,6 +73,12 @@ const nextConfig: NextConfig = {
   // Drie.js-gerelateerde packages worden getranspileerd door Next zelf,
   // verdere configuratie is voor deze fase niet nodig.
   reactStrictMode: true,
+  // Geen "X-Powered-By: Next.js" in de antwoorden.
+  poweredByHeader: false,
+  // AVIF eerst, WebP als terugval, voor alles wat via next/image loopt.
+  images: {
+    formats: ["image/avif", "image/webp"],
+  },
   // Geen dev-badge linksonder tijdens ontwikkelen/screenshots;
   // heeft geen effect op de productie-build.
   devIndicators: false,
@@ -63,6 +90,13 @@ const nextConfig: NextConfig = {
     "10.*.*.*",
     ...(process.env.DEV_ORIGINS?.split(",").map((origin) => origin.trim()).filter(Boolean) ?? []),
   ],
+  // De terugval van /cv.pdf (lib/cvPdf.ts) leest de statische kopie met
+  // readFile. Het pad wordt tijdens het draaien samengesteld, dus de tracing
+  // van Next ziet het niet: zonder deze regel zit het bestand op Vercel niet
+  // bij de functie en valt de terugval stil door naar de 503.
+  outputFileTracingIncludes: {
+    "/cv.pdf": ["./public/cv/*.pdf"],
+  },
   experimental: {
     // Twee root layouts (app/(nl) en app/(en)/en): de 404 voor onbekende URL's
     // komt uit app/global-not-found.tsx, want er is geen gedeelde layout.
@@ -78,6 +112,22 @@ const nextConfig: NextConfig = {
       has: [MARKDOWN_ACCEPT_CONDITION],
     }));
 
+    // De leesbare alias <pagina>.md, zonder Accept-header. Enkel voor de
+    // routes uit de tabel; elk ander .md-adres blijft een gewone 404.
+    const markdownAliases = MARKDOWN_ROUTES.map((route) => ({
+      source: markdownAlias(route),
+      destination: markdownDestination(route),
+    }));
+
+    // Een rechtstreeks opgevraagd Markdown-adres dat niet bestaat
+    // (/markdown/de/home, /markdown/nl/bestaat-niet) krijgt de Markdown-404 in
+    // plaats van de HTML-404. Als rewrite en niet in de route zelf, zodat een
+    // willekeurig pad geen nieuwe statische pagina in de cache zet.
+    const markdownUnknown = {
+      source: `/markdown/:rest((?!${MARKDOWN_KNOWN_PATHS}).*)`,
+      destination: MARKDOWN_NOT_FOUND_PATH,
+    };
+
     // fallback loopt pas als geen enkele route of bestand past: precies de
     // URL's die anders de HTML-404 van app/global-not-found.tsx krijgen.
     const markdownNotFound = {
@@ -86,30 +136,17 @@ const nextConfig: NextConfig = {
       has: [MARKDOWN_ACCEPT_CONDITION],
     };
 
-    // /cv.pdf hoort bij het eigen domein; nidus-api genereert het bestand.
-    // De upstream zet zelf Content-Type: application/pdf en
-    // Content-Disposition: attachment; filename="Klaas-Vanslambrouck-CV.pdf".
-    if (!nidusApiUrl) {
-      console.warn(
-        "NIDUS_API_URL ontbreekt — /cv.pdf wordt niet doorgestuurd en geeft 404.",
-      );
-    }
-    const cvPdf = nidusApiUrl
-      ? [
-          {
-            source: "/cv.pdf",
-            destination: `${nidusApiUrl}/api/portfolio/cv-pdf`,
-          },
-        ]
-      : [];
+    // /cv.pdf is geen rewrite meer maar een route handler (app/cv.pdf/route.ts):
+    // die haalt het bestand op bij nidus-api en valt terug als die dienst
+    // uitvalt.
 
     // Oudenaarde 1550 (LOWI): de wereld draait als apart Vercel-project (lib/oudenaardeWereld.ts).
     // Zonder OUDENAARDE_WERELD_URL bestaat het pad niet (404).
     const oudenaardeWereld = oudenaardeWereldRewrites(process.env.OUDENAARDE_WERELD_URL);
 
     return {
-      beforeFiles: markdownPages,
-      afterFiles: [...cvPdf, ...oudenaardeWereld],
+      beforeFiles: [...markdownPages, ...markdownAliases, markdownUnknown],
+      afterFiles: oudenaardeWereld,
       fallback: [markdownNotFound],
     };
   },
@@ -164,6 +201,12 @@ const nextConfig: NextConfig = {
       // gewone LOWI-pagina. Het project van de wereld stuurt dezelfde header; dit is een tweede slot.
       {
         source: `${OUDENAARDE_WERELD_PAD}/:path*`,
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
+      // De statische kopie van de CV (public/cv) is ook rechtstreeks
+      // opvraagbaar. Het adres voor mensen en machines blijft /cv.pdf.
+      {
+        source: "/cv/:path*",
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
       // Geen Vary: Accept voor de HTML-pagina's: Next overschrijft de Vary van

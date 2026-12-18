@@ -52,7 +52,8 @@ export default function CtaLink({
       href={localizedPath(href, language)}
       onClick={handleClick}
     >
-      {children}
+      {/* tekstlink: de lijn staat enkel onder de tekst, niet onder de pijl */}
+      {variant === "link" ? <span className={styles.linkTekst}>{children}</span> : children}
       {arrow ? (
         variant === "link" ? (
           <span aria-hidden="true">→</span>
