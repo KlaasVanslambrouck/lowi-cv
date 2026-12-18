@@ -251,6 +251,8 @@ export function homeMarkdown(
     "",
     copy.contactTekst[language],
     "",
+    copy.contactBureau[language],
+    "",
     copy.contactAntwoord[language],
     "",
     `- ${LABELS.email[language]}: [${contact.email}](mailto:${contact.email})`,
