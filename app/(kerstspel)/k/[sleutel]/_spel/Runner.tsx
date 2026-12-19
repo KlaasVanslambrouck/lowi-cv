@@ -266,7 +266,11 @@ function Uitweg({ uitwegen, filmLabel, boven = false }: { uitwegen: Uitwegen; fi
       {uitwegen.kaart && <a href={uitwegen.kaart}>← kerstkaart</a>}
       {uitwegen.film && (
         <a href={uitwegen.film}>
-          <span aria-hidden="true">🎬</span> {filmLabel}
+          {/* Dezelfde ▶ als "Kijk onze kerstfilm" op de kaart en de kerstpagina. */}
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+            <polygon points="7 4 20 12 7 20 7 4" />
+          </svg>
+          {filmLabel}
         </a>
       )}
     </nav>

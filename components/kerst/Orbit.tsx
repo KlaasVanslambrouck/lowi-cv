@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode, type PointerEvent } from "react";
+import { useRef, type MouseEvent, type ReactNode, type PointerEvent } from "react";
 
 // Laat de papieren kamer een stukje ronddraaien met vinger of muis, en laat
 // uitknipsels reageren op een tik (sneeuwman huppelt, hertje springt...).
@@ -14,6 +14,8 @@ export default function Orbit({ className, children }: { className?: string; chi
   const ref = useRef<HTMLDivElement>(null);
   const sleep = useRef<{ x: number; start: number; bewogen: boolean } | null>(null);
   const draai = useRef(0);
+  // Of de laatste aanraking een sleep was: dan is de click die erop volgt geen tik.
+  const gesleept = useRef(false);
 
   function zet(graden: number) {
     draai.current = Math.max(-MAX, Math.min(MAX, graden));
@@ -36,11 +38,20 @@ export default function Orbit({ className, children }: { className?: string; chi
     if (s.bewogen) zet(s.start + dx * GEVOELIG);
   }
 
-  function los(e: PointerEvent<HTMLDivElement>) {
-    const s = sleep.current;
+  function los() {
+    gesleept.current = !!sleep.current?.bewogen;
     sleep.current = null;
     ref.current?.classList.remove("sleept");
-    if (s && !s.bewogen) tik(e.clientX, e.clientY);
+  }
+
+  // De tik zelf op click, niet op pointerup: Safari telt enkel click als tik die geluid mag
+  // starten (de film opent bij een tik op het huis, Bioscoop).
+  function klik(e: MouseEvent<HTMLDivElement>) {
+    if (gesleept.current) {
+      gesleept.current = false;
+      return;
+    }
+    tik(e.clientX, e.clientY);
   }
 
   function tik(x: number, y: number) {
@@ -64,6 +75,7 @@ export default function Orbit({ className, children }: { className?: string; chi
       onPointerDown={neer}
       onPointerMove={beweeg}
       onPointerUp={los}
+      onClick={klik}
       onPointerCancel={() => {
         sleep.current = null;
         ref.current?.classList.remove("sleept");

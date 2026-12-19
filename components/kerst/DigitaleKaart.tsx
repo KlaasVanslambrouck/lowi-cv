@@ -1,8 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Bioscoop, { openFilm } from "./Bioscoop";
+import Gamepad from "./Gamepad";
 import Orbit from "./Orbit";
+import { KAART_HERSTEL_ATTR, KAART_OPEN_VLAG as OPEN_VLAG } from "@/lib/kerstKaart";
 import styles from "./DigitaleKaart.module.css";
+import k from "./Knoppen.module.css";
 
 // De digitale kerstkaart (/kerst/<code>/kaart), in de papieren stijl van de kerstpagina (en zo van
 // de portfolio): gekleurd tekenpapier, Fredoka met handschrift, de fluo-markeerstift.
@@ -17,6 +21,12 @@ import styles from "./DigitaleKaart.module.css";
 // Toegankelijkheid: de scène is decoratief (Orbit zet aria-hidden); wat ze toont, staat als tekst
 // voor schermlezers in de kolom. Echte knoppen en links; de focus volgt mee (titel bij openen, de
 // knop bij dichtdoen). Een tik op "Open de kaart" gaat als beacon naar de cijferpagina.
+//
+// Open wijst de kaart meteen de weg: "Kijk onze kerstfilm" opent de bioscoop hier, op de kaart, in
+// dezelfde tik (dus met geluid, ook op een iPhone). Zonder JS gaat de link naar ?film op de
+// kerstpagina. "Speel het spelletje" gaat rechtstreeks naar het spel. Wie
+// daarna terugkeert (terugknop), vindt de kaart open terug: de stand staat in history.state. Een
+// klein script in de pagina verbergt de dichte kaart tot dan (KAART_HERSTEL_ATTR), zonder flits.
 
 interface Beeld {
   webp: string;
@@ -28,6 +38,12 @@ interface DigitaleKaartProps {
   ondertekening: string | null;
   /** /kerst/<code>: de kerstpagina met de film en het spel. */
   kerstpagina: string;
+  /** De film: `bron` speelt hier in de bioscoop, `pagina` (/kerst/<code>?film) is de terugval zonder JS. */
+  film: { pagina: string; bron: string; licht: string | null; beeld: string | null } | null;
+  /** /kerst/<code>/spel: rechtstreeks naar het spel, of null zonder spel. */
+  spel: string | null;
+  /** /kerst/<code>#kerstwensen, of null als de kerstwensen uit staan. */
+  wensen: string | null;
   /** Waar de tik op "Open de kaart" gemeld wordt (POST, sendBeacon). */
   geopend: string;
   voorkant: Beeld;
@@ -41,6 +57,13 @@ type Stand = "dicht" | "opent" | "open";
 
 // De pop-up vouwt open in 1,4 s (CSS); de tekst wisselt als hij bijna staat.
 const OPENKLAPPEN_MS = 1000;
+
+function zetVlag(open: boolean) {
+  const rest = { ...((history.state as Record<string, unknown> | null) ?? {}) };
+  if (open) rest[OPEN_VLAG] = true;
+  else delete rest[OPEN_VLAG];
+  history.replaceState(rest, "");
+}
 
 const BESCHRIJVING_DICHT = "Kerstkaart: ons huis in de sneeuw met het gezin ervoor en de tekst Zalig Kerstfeest.";
 const BESCHRIJVING_OPEN =
@@ -77,14 +100,53 @@ function meld(url: string) {
   }
 }
 
-export default function DigitaleKaart({ ondertekening, kerstpagina, geopend, voorkant, wand, vloer, gezin, boom }: DigitaleKaartProps) {
+export default function DigitaleKaart({ ondertekening, kerstpagina, film, spel, wensen, geopend, voorkant, wand, vloer, gezin, boom }: DigitaleKaartProps) {
   const [stand, setStand] = useState<Stand>("dicht");
+  // Terug van de film of het spel: meteen open, zonder openvouwen en zonder de focus te verzetten.
+  const [hersteld, setHersteld] = useState(false);
   const titel = useRef<HTMLHeadingElement>(null);
   const openKnop = useRef<HTMLButtonElement>(null);
   const gemeld = useRef(false);
   const vorige = useRef<Stand>("dicht");
 
   // De focus volgt de kaart: naar de titel als ze open is, terug naar de knop als ze dicht is.
+  // De kaart werkt: het vangnet (gewone links, zie .reserve) mag weg.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-kaart-klaar", "");
+  }, []);
+
+  // De server kent history.state niet: herstel daarom na de hydratatie, in de eerste frame.
+  useEffect(() => {
+    const html = document.documentElement;
+    // Het herstelscript zette het attribuut al: na de terugknop, of bij ?film (de bioscoop haalt die
+    // query zelf weg voor dit effect loopt, want zijn effect draait eerst).
+    if (!(history.state as Record<string, unknown> | null)?.[OPEN_VLAG] && !html.hasAttribute(KAART_HERSTEL_ATTR)) {
+      html.removeAttribute(KAART_HERSTEL_ATTR);
+      return;
+    }
+    gemeld.current = true;
+    // ?open (uit het spel) heeft zijn werk gedaan: uit de URL, zodat herladen of delen de dichte kaart geeft.
+    const zoek = new URLSearchParams(window.location.search);
+    if (zoek.has("open")) {
+      zoek.delete("open");
+      const rest = zoek.toString();
+      history.replaceState(history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}${window.location.hash}`);
+    }
+    const frame = requestAnimationFrame(() => {
+      vorige.current = "open"; // geen focus verzetten: de bezoeker komt gewoon terug
+      zetVlag(true);
+      setHersteld(true);
+      setStand("open");
+    });
+    // Na de render met de open kaart mag ze weer zichtbaar zijn.
+    const zichtbaar = requestAnimationFrame(() => requestAnimationFrame(() => html.removeAttribute(KAART_HERSTEL_ATTR)));
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(zichtbaar);
+      html.removeAttribute(KAART_HERSTEL_ATTR);
+    };
+  }, []);
+
   useEffect(() => {
     if (stand === "open" && vorige.current !== "open") titel.current?.focus({ preventScroll: true });
     if (stand === "dicht" && vorige.current === "open") openKnop.current?.focus({ preventScroll: true });
@@ -104,13 +166,20 @@ export default function DigitaleKaart({ ondertekening, kerstpagina, geopend, voo
       meld(geopend);
     }
     const rustig = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    zetVlag(true);
     setStand(rustig ? "open" : "opent");
+  }
+
+  function dichtdoen() {
+    zetVlag(false);
+    setHersteld(false);
+    setStand("dicht");
   }
 
   const isOpen = stand !== "dicht";
 
   return (
-    <main className={`${styles.pagina} ${isOpen ? styles.isOpen : ""}`}>
+    <main className={`${styles.pagina} ${isOpen ? styles.isOpen : ""} ${hersteld ? styles.hersteld : ""}`}>
       <div className={styles.opbouw}>
         {stand === "open" ? (
           <h1 key="titel-open" id="kaart-titel" ref={titel} tabIndex={-1} className={`${styles.titel} ${styles.tekstIn}`}>
@@ -150,26 +219,66 @@ export default function DigitaleKaart({ ondertekening, kerstpagina, geopend, voo
             <p>We maakten een kleine kerstfilm over ons gezin en Wolleke, en een spelletje met Marcel, Maurice en Rudy.</p>
             <p>Zalig kerstfeest en een warm en gelukkig 2027!</p>
             {ondertekening ? <p className={styles.namen}>{ondertekening}</p> : null}
-            <a href={kerstpagina} className={styles.knop}>
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                <polygon points="7 4 20 12 7 20 7 4" />
-              </svg>
-              Bekijk de film en speel mee
-            </a>
-            <button type="button" className={styles.dichtdoen} onClick={() => setStand("dicht")}>
-              Kaart weer dichtdoen
-            </button>
+            <div className={k.knoppen}>
+              <a
+                href={film?.pagina ?? kerstpagina}
+                className={k.knop}
+                data-filmknop={film ? "" : undefined}
+                aria-haspopup={film ? "dialog" : undefined}
+                onClick={(e) => {
+                  if (!film) return;
+                  e.preventDefault();
+                  openFilm(e.currentTarget);
+                }}
+              >
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                  <polygon points="7 4 20 12 7 20 7 4" />
+                </svg>
+                {film ? "Kijk onze kerstfilm" : "Naar onze kerstpagina"}
+              </a>
+              {film && spel ? (
+                // Een gewone link: de route zet een cookie en stuurt door naar het spel.
+                <a href={spel} className={`${k.knop} ${k.tweede}`}>
+                  <Gamepad />
+                  Speel het spelletje
+                </a>
+              ) : null}
+            </div>
+            <div className={k.verder}>
+              {wensen ? (
+                <a href={wensen} className={k.link}>
+                  Schrijf een kerstwens
+                </a>
+              ) : null}
+              <button type="button" className={k.link} onClick={dichtdoen}>
+                Kaart weer dichtdoen
+              </button>
+            </div>
           </div>
         ) : (
           <div key="rest-dicht" className={`${styles.rest} ${stand === "opent" ? styles.weg : ""}`}>
             <p className={styles.verborgen}>{BESCHRIJVING_DICHT}</p>
             <p className={styles.van}>{ondertekening ? `Een kaartje van ${ondertekening}` : "Een kaartje voor jou"}</p>
-            <button ref={openKnop} type="button" className={styles.knop} onClick={open} aria-disabled={stand === "opent"}>
-              Open de kaart
-            </button>
+            <div className={k.knoppen}>
+              <button ref={openKnop} type="button" className={k.knop} onClick={open} aria-disabled={stand === "opent"}>
+                Open de kaart
+              </button>
+            </div>
+            {/* Vangnet: draait het script niet (heel oude browser, JavaScript uit), dan verschijnen
+                na 4 s gewone links. Met een werkende kaart blijft dit verborgen. */}
+            <p className={styles.reserve}>
+              Gaat de kaart niet open?{" "}
+              {film ? (
+                <>
+                  <a href={film.bron}>Kijk hier de film</a> of{" "}
+                </>
+              ) : null}
+              <a href={kerstpagina}>ga naar de kerstpagina</a>.
+            </p>
           </div>
         )}
       </div>
+      {film ? <Bioscoop film={film.bron} licht={film.licht} beeld={film.beeld} spel={spel} /> : null}
     </main>
   );
 }
