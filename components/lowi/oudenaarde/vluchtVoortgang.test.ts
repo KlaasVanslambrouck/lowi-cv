@@ -86,7 +86,7 @@ describe("onderschriften", () => {
 
   it("zijn er in het Nederlands en het Engels, zonder em-dash", () => {
     const vlucht = OUDENAARDE_1550.vlucht;
-    const teksten = [vlucht.eyebrow, vlucht.kop, vlucht.beschrijving, vlucht.hint, vlucht.laden, vlucht.overslaan, ...standen.map((s) => s.label)];
+    const teksten = [vlucht.eyebrow, vlucht.kop, vlucht.beschrijving, vlucht.hint, vlucht.laden, vlucht.starten, vlucht.overslaan, ...standen.map((s) => s.label)];
     for (const tekst of teksten) {
       expect(tekst.nl.trim()).not.toBe("");
       expect(tekst.en.trim()).not.toBe("");

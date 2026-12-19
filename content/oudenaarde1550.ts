@@ -51,6 +51,8 @@ export interface Vlucht {
   hint: Bilingual;
   /** zolang de film laadt, met het percentage erachter */
   laden: Bilingual;
+  /** knop op het beeld als iOS het stille afspelen weigert (spaarstand) */
+  starten: Bilingual;
   overslaan: Bilingual;
   /** de onderschriften, met het moment (in seconden van de film) waarop ze beginnen */
   standen: readonly { vanaf: number; label: Bilingual }[];
@@ -165,6 +167,7 @@ export const OUDENAARDE_1550: ProjectPagina = {
     ),
     hint: b("Scroll om mee te vliegen", "Scroll to fly along"),
     laden: b("De film laadt", "Loading the film"),
+    starten: b("Start de vlucht", "Start the flight"),
     overslaan: b("Sla de vlucht over", "Skip the flight"),
     standen: [
       { vanaf: 0, label: b("Langs de Schelde", "Along the Scheldt") },

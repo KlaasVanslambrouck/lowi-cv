@@ -23,7 +23,14 @@ import styles from "./Vlucht.module.css";
 //   in beeld komt (vluchtVoortgang.ts).
 // - Zonder beweging (de knop of prefers-reduced-motion) of met Save-Data:
 //   geen scrollfilm, maar een gewone speler die je zelf start.
-// - Kan het toestel de film niet afspelen: het laatste beeld als foto.
+// - Safari op iOS haalt zonder afspeelopdracht enkel de metadata op en tekent
+//   geen beeld bij het zoeken. Daarom start de film na de metadata even en
+//   pauzeert hij meteen (zonder geluid mag dat). In de spaarstand weigert iOS
+//   dat: dan verschijnt op het beeld een knop "Start de vlucht" (een tik mag
+//   wel), en daarna werkt het scrollen gewoon. Is er na WACHT nog geen beeld
+//   zonder dat iOS weigerde, dan eerst het bestand rechtstreeks, en daarna
+//   de gewone speler: nooit een film die blijft hangen op "laadt".
+// - Kan het toestel de film helemaal niet afspelen: het laatste beeld als foto.
 // Per frame schrijft de hook rechtstreeks naar de DOM (CSS-variabelen en
 // data-attributen): geen React-render tijdens het scrollen.
 
@@ -36,12 +43,16 @@ function spaarData(): boolean {
 /** Eén beeld per 1/48 s is genoeg: de film heeft 24 beelden per seconde. */
 const STAP = 1 / 48;
 
+/** Zo lang mag het duren van een bron tot het eerste beeld, voor we iets anders proberen. */
+const WACHT = 5000;
+
 export default function Vlucht({ inhoud }: { inhoud: VluchtInhoud }) {
   const { t, language } = useLanguage();
   const [beweging] = useBeweging();
   const zuinig = useSyncExternalStore(geenAbonnement, spaarData, () => false);
-  const [fout, setFout] = useState(false);
-  const stil = !beweging || zuinig || fout;
+  // terugval als de scrollfilm op dit toestel niet lukt
+  const [terugval, setTerugval] = useState<"speler" | "foto" | null>(null);
+  const stil = !beweging || zuinig || terugval !== null;
 
   const sectieRef = useRef<HTMLElement>(null);
   const podiumRef = useRef<HTMLDivElement>(null);
@@ -116,18 +127,72 @@ export default function Vlucht({ inhoud }: { inhoud: VluchtInhoud }) {
       if (!frame) frame = requestAnimationFrame(teken);
     }
 
-    function opKlaar() {
+    let ontgrendeld = false;
+    let geweigerd = false;
+    let rechtstreeks = false;
+    let waakhond = 0;
+
+    function maakKlaar() {
+      if (klaar || video!.readyState < 2) return;
       klaar = true;
+      window.clearTimeout(waakhond);
       sectie!.dataset.klaar = "";
-      // Safari op iOS tekent soms geen beeld bij het zoeken in een film die
-      // nog nooit speelde: even starten en meteen pauzeren (zonder geluid mag
-      // dat). Lukt het niet (spaarstand), dan werkt zoeken meestal toch.
+      delete sectie!.dataset.tik;
+      plan();
+    }
+
+    function opTik() {
+      window.removeEventListener("touchend", opTik);
+      window.removeEventListener("click", opTik);
+      ontgrendel();
+    }
+
+    // even starten en meteen pauzeren: zo haalt iOS de beelden op
+    function ontgrendel() {
+      if (ontgrendeld) return;
       video!
         .play()
-        .then(() => video!.pause())
-        .catch(() => {})
-        .finally(plan);
-      plan();
+        .then(() => {
+          ontgrendeld = true;
+          video!.pause();
+          if (huidig !== null) video!.currentTime = huidig;
+          maakKlaar();
+        })
+        .catch(() => {
+          // spaarstand of geen autoplay: een tik is een gebruikersactie
+          geweigerd = true;
+          window.clearTimeout(waakhond);
+          sectie!.dataset.tik = "";
+          window.addEventListener("touchend", opTik, { once: true, passive: true });
+          window.addEventListener("click", opTik, { once: true });
+        });
+    }
+
+    function zetBron(url: string) {
+      video!.src = url;
+      video!.load();
+      window.clearTimeout(waakhond);
+      waakhond = window.setTimeout(geenBeeld, WACHT);
+    }
+
+    // Na WACHT nog geen beeld: eerst het bestand rechtstreeks (zonder blob),
+    // daarna de gewone speler die je zelf start.
+    function geenBeeld() {
+      if (klaar || geweigerd) return;
+      if (!rechtstreeks) {
+        rechtstreeks = true;
+        ontgrendeld = false;
+        zetBron(inhoud.video);
+        return;
+      }
+      setTerugval("speler");
+    }
+
+    function opFout() {
+      if (klaar) return;
+      // kan de blob niet, dan het bestand zelf; kan ook dat niet: een foto
+      if (!rechtstreeks) geenBeeld();
+      else setTerugval("foto");
     }
 
     function toonLaden(deel: number) {
@@ -160,17 +225,24 @@ export default function Vlucht({ inhoud }: { inhoud: VluchtInhoud }) {
       haalBlob()
         .then((blob) => {
           blobUrl = URL.createObjectURL(blob);
-          video!.src = blobUrl;
+          zetBron(blobUrl);
         })
         .catch(() => {
           // geen fetch of geen blob: laat de browser de film zelf ophalen
-          if (!afbreken.signal.aborted) video!.src = inhoud.video;
+          if (afbreken.signal.aborted) return;
+          rechtstreeks = true;
+          zetBron(inhoud.video);
         });
     }
 
-    const opFout = () => setFout(true);
-    video.addEventListener("loadeddata", opKlaar, { once: true });
-    video.addEventListener("seeked", plan);
+    const opGezocht = () => {
+      maakKlaar();
+      plan();
+    };
+    video.addEventListener("loadedmetadata", ontgrendel);
+    video.addEventListener("loadeddata", maakKlaar);
+    video.addEventListener("canplay", maakKlaar);
+    video.addEventListener("seeked", opGezocht);
     video.addEventListener("error", opFout);
 
     // Ophalen zodra de sectie tweeënhalf scherm ver is.
@@ -211,13 +283,19 @@ export default function Vlucht({ inhoud }: { inhoud: VluchtInhoud }) {
       inBeeld.disconnect();
       window.removeEventListener("scroll", opScroll);
       window.removeEventListener("resize", opResize);
-      video.removeEventListener("loadeddata", opKlaar);
-      video.removeEventListener("seeked", plan);
+      window.clearTimeout(waakhond);
+      window.removeEventListener("touchend", opTik);
+      window.removeEventListener("click", opTik);
+      video.removeEventListener("loadedmetadata", ontgrendel);
+      video.removeEventListener("loadeddata", maakKlaar);
+      video.removeEventListener("canplay", maakKlaar);
+      video.removeEventListener("seeked", opGezocht);
       video.removeEventListener("error", opFout);
       video.removeAttribute("src");
       video.load();
       if (blobUrl) URL.revokeObjectURL(blobUrl);
       delete sectie.dataset.klaar;
+      delete sectie.dataset.tik;
     };
   }, [stil, inhoud.video, duur, standen, language]);
 
@@ -229,7 +307,7 @@ export default function Vlucht({ inhoud }: { inhoud: VluchtInhoud }) {
           {t(inhoud.kop)}
         </h2>
         <figure className={styles.stilBeeld}>
-          {fout ? (
+          {terugval === "foto" ? (
             // eslint-disable-next-line @next/next/no-img-element -- een still uit de film, al in het juiste formaat
             <img src={inhoud.einde} width={1280} height={720} alt={t(inhoud.beschrijving)} loading="lazy" decoding="async" />
           ) : (
@@ -260,6 +338,14 @@ export default function Vlucht({ inhoud }: { inhoud: VluchtInhoud }) {
     >
       <div ref={podiumRef} className={styles.podium}>
         <div className={styles.kader} data-kader="">
+          {/* enkel zichtbaar als iOS het stille afspelen weigert (spaarstand);
+              de klik loopt via het venster (opTik) */}
+          <button type="button" className={styles.start}>
+            <span aria-hidden="true" className={styles.startIcoon}>
+              ▶
+            </span>
+            {t(inhoud.starten)}
+          </button>
           <video
             ref={videoRef}
             className={styles.film}

@@ -65,6 +65,47 @@
   );
 }
 
+/* Knop op het beeld, enkel als iOS het stille afspelen weigert (spaarstand):
+   een tik mag wel, en daarna loopt de film met de scroll mee. */
+.start {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background-color: rgb(8 10 12 / 0.62);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--tekst-3, 1.0625rem);
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+
+.vlucht[data-tik] .start {
+  display: inline-flex;
+}
+
+.start:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.startIcoon {
+  font-size: 0.8em;
+}
+
+/* zolang je moet tikken, is "laadt" geen juiste melding */
+.vlucht[data-tik] .laden {
+  display: none;
+}
+
 .film {
   display: block;
   width: 100%;
