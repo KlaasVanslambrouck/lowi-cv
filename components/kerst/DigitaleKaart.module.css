@@ -27,7 +27,9 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* Bovenaan, niet gecentreerd: open is de tekst onder de kaart hoger, en gecentreerd sprong de
+     kaart dan net voor ze helemaal open was omhoog (gsm). */
+  justify-content: flex-start;
   overflow-x: hidden;
   color: #fbf6ec;
   background:
@@ -82,6 +84,22 @@
 .rest {
   position: relative;
   z-index: 1;
+}
+
+/* De twee titels (dicht en open) liggen op elkaar; de niet-actieve houdt enkel de hoogte vast. */
+.titels {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+}
+
+.titels > * {
+  grid-area: 1 / 1;
+}
+
+.titel.schaduw {
+  visibility: hidden;
 }
 
 .titel {
@@ -331,23 +349,22 @@
 /* De achterkant: wit papier in de vorm van de figuur. */
 .figuurAchter {
   transform: rotateY(180deg);
-  background: linear-gradient(180deg, #f4eee3, #e3d9c8);
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
   mask-repeat: no-repeat;
   -webkit-mask-repeat: no-repeat;
   /* Het witte papier piepte tijdens het vouwen even voorbij de rand van de wand (de figuren staan
      37 mm voor de vouw, dus hun top steekt verder dan de wand zolang die schuin staat). Daarom:
-     dichtdoen = de achterkant vervaagt meteen; openvouwen = ze komt pas als de figuren bijna
-     rechtop staan en je ze niet meer van achteren ziet. Opacity mag hier: dit is een blad, geen
-     preserve-3d-groep. */
-  opacity: 0;
-  transition: opacity 250ms ease;
+     dichtdoen = de achterkant verdwijnt meteen; openvouwen = ze komt pas als de figuren bijna
+     rechtop staan en je ze niet meer van achteren ziet. Met een kleur, niet met opacity: Safari
+     tekent een gedraaid 3D-vlak met een opacity-animatie soms even zonder backface-visibility. */
+  background: rgb(236 228 213 / 0);
+  transition: background-color 250ms ease;
 }
 
 .isOpen .figuurAchter {
-  opacity: 1;
-  transition: opacity 200ms ease calc(var(--duur) * 0.6);
+  background-color: rgb(236 228 213 / 1);
+  transition: background-color 200ms ease calc(var(--duur) * 0.6);
 }
 
 .hersteld .figuurAchter {
@@ -415,9 +432,16 @@
     text-align: left;
   }
 
-  .titel {
+  .pagina {
+    justify-content: center;
+  }
+
+  .titels {
     grid-area: titel;
     align-self: end;
+  }
+
+  .titel {
     font-size: 3rem;
   }
 
