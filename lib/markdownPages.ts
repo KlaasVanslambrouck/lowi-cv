@@ -472,6 +472,11 @@ export function oudenaardeMarkdown(language: Language): string {
     `## ${language === "nl" ? "In het kort" : "In short"}`,
     "",
     ...pagina.scene.haltes.flatMap((halte) => [`### ${halte.kop[language]}`, "", halte.tekst[language], ""]),
+    // de vlucht tussen de stad en het verhaal (een film die met de scroll meeloopt)
+    `### ${pagina.vlucht.kop[language]}`,
+    "",
+    pagina.vlucht.beschrijving[language],
+    "",
     ...pagina.inleiding.flatMap((alinea) => [alinea[language], ""]),
     ...pagina.cijfers.map((cijfer) => `- **${cijfer.waarde[language]}**: ${cijfer.label[language]}`),
     "",
