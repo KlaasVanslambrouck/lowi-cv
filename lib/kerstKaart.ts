@@ -9,6 +9,12 @@ import { lokaleMap } from "./kerstspel/lokaleAssets";
 
 const VERSIE = /^v[0-9]{2}$/;
 
+/** De vlag in history.state: de digitale kaart was open toen je wegging (terug = meteen open). */
+export const KAART_OPEN_VLAG = "kerstKaartOpen";
+
+/** Het attribuut op <html> dat de dichte kaart verbergt tot ze hersteld is (zonder flits). */
+export const KAART_HERSTEL_ATTR = "data-kaart-herstel";
+
 /** De versie uit KERST_KAART, of null als ze ontbreekt of ongeldig is. */
 export function kerstKaartVersie(env: Record<string, string | undefined> = process.env): string | null {
   const versie = env.KERST_KAART?.trim();

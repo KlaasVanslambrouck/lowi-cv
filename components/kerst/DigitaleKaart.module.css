@@ -73,7 +73,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 28px 16px 32px;
+  padding: 20px 16px 28px;
   text-align: center;
 }
 
@@ -177,61 +177,7 @@
   }
 }
 
-/* Eén soort knop, zoals de kerstwensen: rond, op een dikke rand. Geel op het blauw. */
-.knop {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  min-height: 56px;
-  margin-top: 4px;
-  padding: 0 28px;
-  border: 0;
-  border-radius: 999px;
-  font-size: 1.15rem;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: none;
-  color: var(--inkt);
-  background: var(--geel);
-  box-shadow: 0 4px 0 var(--geel-donker);
-  cursor: pointer;
-  transition: transform 120ms ease, box-shadow 120ms ease;
-}
-
-.knop:hover {
-  transform: translateY(-1px);
-}
-
-.knop:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--geel-donker);
-}
-
-.knop:focus-visible,
-.dichtdoen:focus-visible {
-  outline: 2px solid #fff1d6;
-  outline-offset: 4px;
-}
-
-.dichtdoen {
-  min-height: 44px;
-  margin-top: -4px;
-  padding: 0 12px;
-  border: 0;
-  font-size: 0.95rem;
-  color: #e9dfcd;
-  background: transparent;
-  cursor: pointer;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.dichtdoen:hover {
-  color: #fffaf0;
-}
+/* De knoppen en kleine links komen uit Knoppen.module.css: dezelfde taal als de kerstpagina. */
 
 /* ---------- de pop-up ---------- */
 
@@ -349,11 +295,15 @@
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
   transform: translateZ(2px) rotateX(-180deg);
-  transition: transform var(--duur) var(--zacht) 80ms;
+  /* Dichtdoen: de figuren gaan eerst plat, de wand volgt (zie .wand). Zo blijven ze altijd onder
+     de wand en steken ze er nooit even door. */
+  transition: transform var(--duur) var(--zacht);
 }
 
+/* Openvouwen: omgekeerd, eerst de wand, de figuren 80 ms later. */
 .isOpen .figuur {
   transform: translateZ(2px) rotateX(-90deg);
+  transition-delay: 80ms;
 }
 
 .gezin {
@@ -386,6 +336,22 @@
   -webkit-mask-size: 100% 100%;
   mask-repeat: no-repeat;
   -webkit-mask-repeat: no-repeat;
+  /* Het witte papier piepte tijdens het vouwen even voorbij de rand van de wand (de figuren staan
+     37 mm voor de vouw, dus hun top steekt verder dan de wand zolang die schuin staat). Daarom:
+     dichtdoen = de achterkant vervaagt meteen; openvouwen = ze komt pas als de figuren bijna
+     rechtop staan en je ze niet meer van achteren ziet. Opacity mag hier: dit is een blad, geen
+     preserve-3d-groep. */
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.isOpen .figuurAchter {
+  opacity: 1;
+  transition: opacity 200ms ease calc(var(--duur) * 0.6);
+}
+
+.hersteld .figuurAchter {
+  transition: none;
 }
 
 .knip {
@@ -403,11 +369,13 @@
   transform-origin: 50% 100%;
   transform-style: preserve-3d;
   transform: translateZ(4px) rotateX(-180deg);
-  transition: transform var(--duur) var(--zacht);
+  /* Dichtdoen: de wand 80 ms na de figuren (zie .figuur). */
+  transition: transform var(--duur) var(--zacht) 80ms;
 }
 
 .isOpen .wand {
   transform: translateZ(4px) rotateX(-90deg);
+  transition-delay: 0ms;
 }
 
 .wandBinnen,
@@ -474,14 +442,51 @@
     transform-origin: left center;
   }
 
-  .knop {
-    width: auto;
-    min-width: 260px;
-  }
+}
 
-  .dichtdoen {
-    margin-left: -12px;
+/* Het vangnet onder "Open de kaart": enkel zichtbaar als de kaart na 4 s nog niet werkt. */
+.rest .reserve {
+  display: none;
+  font-size: 0.95rem;
+  color: #e9dfcd;
+}
+
+.reserve a {
+  color: #fff1d6;
+  text-underline-offset: 3px;
+}
+
+:global(html:not([data-kaart-klaar])) .rest .reserve {
+  display: block;
+  visibility: hidden;
+  animation: zichtbaar 0s 4s forwards;
+}
+
+/* Terug van de film of het spel: tot React de kaart open zet, is de dichte kaart onzichtbaar. */
+:global(html[data-kaart-herstel]) .pagina:not(.isOpen) .opbouw {
+  visibility: hidden;
+  /* Vangnet: laadt de JS niet, dan verschijnt de dichte kaart na 2 s toch. */
+  animation: zichtbaar 0s 2s forwards;
+}
+
+@keyframes zichtbaar {
+  to {
+    visibility: visible;
   }
+}
+
+/* Terug van de film of het spel: de kaart staat meteen open, zonder openvouwen. */
+.hersteld .kaart,
+.hersteld .figuur,
+.hersteld .wand,
+.hersteld .vloer::after,
+.hersteld .schaduw {
+  transition: none;
+}
+
+.hersteld .fluo,
+.hersteld .tekstIn {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -495,8 +500,7 @@
   .wand,
   .vloer::after,
   .schaduw,
-  .weg,
-  .knop {
+  .weg {
     transition: none;
   }
 }

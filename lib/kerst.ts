@@ -61,6 +61,18 @@ export function linkvoorbeeldDoel(pathname: string): "pagina" | "beeld" | null {
   return null;
 }
 
+/**
+ * Cookie van het spel: waar de bezoeker "thuis" is. Wie via de digitale kaart naar het spel gaat
+ * (/kerst/<code>/spel?van=kaart), keert via "← kerstkaart" en "film" terug naar die kaart; wie via
+ * de kerstpagina of de spel-QR komt, naar de kerstpagina.
+ */
+export const THUIS_COOKIE = "kerst_thuis";
+
+/** Of het spel hier ingesteld is (sleutel en geheim); anders toont de kerstpagina "binnenkort". */
+export function kerstSpelBeschikbaar(env: Record<string, string | undefined> = process.env): boolean {
+  return !!(env.KERSTSPEL_SLEUTEL && env.KERSTSPEL_GEHEIM);
+}
+
 /** Ondertekening onderaan de pagina; uit de env, zodat er geen namen in git staan. */
 export function kerstOndertekening(): string | null {
   const tekst = process.env.KERST_ONDERTEKENING?.trim();

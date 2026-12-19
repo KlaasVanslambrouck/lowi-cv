@@ -69,7 +69,9 @@ export default function KerstRootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="nl" className={`${fredoka.variable} ${caveat.variable}`}>
+    // suppressHydrationWarning: het herstelscript van de digitale kaart (kaart/page.tsx) zet voor de
+    // hydratatie een data-attribuut op <html>. Geldt enkel voor de attributen van dit element.
+    <html lang="nl" className={`${fredoka.variable} ${caveat.variable}`} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { kerstFilmNaam, leesBereik } from "./kerstFilm";
+import { kerstFilmBeeldNaam, kerstFilmLichtNaam, kerstFilmNaam, leesBereik } from "./kerstFilm";
 
 describe("kerstFilmNaam", () => {
   it("aanvaardt een gewone mp4-naam", () => {
@@ -10,6 +10,34 @@ describe("kerstFilmNaam", () => {
   it("weigert paden, andere types en lege waarden", () => {
     for (const KERST_FILM of [undefined, "", "film/klik.mp4", "../klik.mp4", "klik..mp4", ".klik.mp4", "klik.mov", "klik.mp4?x=1", "klik mp4.mp4"]) {
       expect(kerstFilmNaam({ KERST_FILM })).toBeNull();
+    }
+  });
+});
+
+describe("kerstFilmLichtNaam", () => {
+  it("geeft de lichte versie enkel naast een gewone film", () => {
+    expect(kerstFilmLichtNaam({ KERST_FILM: "Klik_v01_site.mp4", KERST_FILM_LICHT: "Klik_v01_licht.mp4" })).toBe("Klik_v01_licht.mp4");
+    expect(kerstFilmLichtNaam({ KERST_FILM_LICHT: "Klik_v01_licht.mp4" })).toBeNull();
+    expect(kerstFilmLichtNaam({ KERST_FILM: "Klik_v01_site.mp4" })).toBeNull();
+  });
+
+  it("weigert paden en andere bestanden", () => {
+    for (const KERST_FILM_LICHT of ["../geheim.mp4", "map/licht.mp4", "licht.mov", ""]) {
+      expect(kerstFilmLichtNaam({ KERST_FILM: "Klik_v01_site.mp4", KERST_FILM_LICHT })).toBeNull();
+    }
+  });
+});
+
+describe("kerstFilmBeeldNaam", () => {
+  it("geeft een jpg of webp, enkel naast een gewone film", () => {
+    expect(kerstFilmBeeldNaam({ KERST_FILM: "Klik_v01_site.mp4", KERST_FILM_BEELD: "Klik_v01_beeld.jpg" })).toBe("Klik_v01_beeld.jpg");
+    expect(kerstFilmBeeldNaam({ KERST_FILM: "Klik_v01_site.mp4", KERST_FILM_BEELD: "beeld.webp" })).toBe("beeld.webp");
+    expect(kerstFilmBeeldNaam({ KERST_FILM_BEELD: "Klik_v01_beeld.jpg" })).toBeNull();
+  });
+
+  it("weigert paden en andere bestanden", () => {
+    for (const KERST_FILM_BEELD of ["../beeld.jpg", "map/beeld.jpg", "beeld.png", "beeld.mp4"]) {
+      expect(kerstFilmBeeldNaam({ KERST_FILM: "Klik_v01_site.mp4", KERST_FILM_BEELD })).toBeNull();
     }
   });
 });

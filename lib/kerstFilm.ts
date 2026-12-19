@@ -6,11 +6,33 @@
 import { lokaleMap } from "./kerstspel/lokaleAssets";
 
 const FILM_NAAM = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.mp4$/;
+const BEELD_NAAM = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}\.(jpg|webp)$/;
+
+function geldigeNaam(waarde: string | undefined): string | null {
+  const naam = waarde?.trim();
+  return naam && FILM_NAAM.test(naam) && !naam.includes("..") ? naam : null;
+}
 
 /** De bestandsnaam uit KERST_FILM, of null als ze ontbreekt of ongeldig is (geen paden). */
 export function kerstFilmNaam(env: Record<string, string | undefined> = process.env): string | null {
-  const naam = env.KERST_FILM?.trim();
-  return naam && FILM_NAAM.test(naam) && !naam.includes("..") ? naam : null;
+  return geldigeNaam(env.KERST_FILM);
+}
+
+/**
+ * De lichte versie voor een trage verbinding (KERST_FILM_LICHT, bv. Klik_v01_licht.mp4: 540×960,
+ * ±600 kbit/s), of null. Enkel naast een gewone film: zonder KERST_FILM bestaat er geen film.
+ */
+export function kerstFilmLichtNaam(env: Record<string, string | undefined> = process.env): string | null {
+  return kerstFilmNaam(env) ? geldigeNaam(env.KERST_FILM_LICHT) : null;
+}
+
+/**
+ * Het eerste beeld van de film als poster (KERST_FILM_BEELD, bv. Klik_v01_beeld.jpg, ±90 kB), of
+ * null. Zo is er meteen beeld onder "even geduld…" en de ▶, ook op een trage verbinding.
+ */
+export function kerstFilmBeeldNaam(env: Record<string, string | undefined> = process.env): string | null {
+  const naam = env.KERST_FILM_BEELD?.trim();
+  return kerstFilmNaam(env) && naam && BEELD_NAAM.test(naam) && !naam.includes("..") ? naam : null;
 }
 
 /** Of de film hier te zien is: een geldige naam én een plek om hem te halen (bucket of lokale map). */

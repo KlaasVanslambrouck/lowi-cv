@@ -385,28 +385,31 @@
   margin: -6px 0 14px;
 }
 
+/* De weg terug naar de kaart en de film: dezelfde omrande pil als de tweede keuze op de kaart en de
+   kerstpagina (components/kerst/Knoppen.module.css), zodat de overgang naar het spel niet stoort.
+   De letter blijft die van het spel (geen webfonts hier). */
 .uitweg a {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 14px;
-  border-radius: 3px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  color: #2a1a08;
-  background: #f3ead8;
-  box-shadow: 0 6px 12px -6px #000a;
-  transform: rotate(-1.5deg);
-  transition: transform 160ms ease;
-}
-
-.uitweg a:nth-child(2) {
-  transform: rotate(1.2deg);
+  color: #fffaf0;
+  background: rgba(255, 250, 240, 0.08);
+  box-shadow: inset 0 0 0 2px rgba(255, 241, 214, 0.7), 0 3px 0 rgba(0, 0, 0, 0.25);
+  transition: background-color 160ms ease, transform 160ms ease;
 }
 
 .uitweg a:hover,
+.uitweg a:focus-visible {
+  background: rgba(255, 250, 240, 0.16);
+  transform: translateY(-1px);
+}
+
 .uitweg a:focus-visible {
   transform: rotate(0deg) translateY(-1px);
 }

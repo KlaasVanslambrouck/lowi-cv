@@ -145,7 +145,7 @@ export default function Kerstwensen({ pad }: { pad: string }) {
           </p>
 
           <button type="submit" className={styles.knop} disabled={bezig || lengte < 3 || lengte > WENS_MAX}>
-            {bezig ? "even geduld…" : "hang op de muur"}
+            {bezig ? "Even geduld…" : "Hang op de muur"}
           </button>
 
           <p className={`${styles.melding} ${melding && melding.soort !== "getoond" && melding.soort !== "wacht" ? styles.oei : ""}`} role="status" aria-live="polite">
