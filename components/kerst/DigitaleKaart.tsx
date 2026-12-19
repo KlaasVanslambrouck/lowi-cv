@@ -181,15 +181,28 @@ export default function DigitaleKaart({ ondertekening, kerstpagina, film, spel, 
   return (
     <main className={`${styles.pagina} ${isOpen ? styles.isOpen : ""} ${hersteld ? styles.hersteld : ""}`}>
       <div className={styles.opbouw}>
-        {stand === "open" ? (
-          <h1 key="titel-open" id="kaart-titel" ref={titel} tabIndex={-1} className={`${styles.titel} ${styles.tekstIn}`}>
-            Er is nog <span className={styles.fluo}>meer kerst</span>
-          </h1>
-        ) : (
-          <h1 key="titel-dicht" className={`${styles.titel} ${stand === "opent" ? styles.weg : ""}`}>
-            Er zit <span className={styles.fluo}>post</span> voor je in
-          </h1>
-        )}
+        {/* Beide titels in hetzelfde vak (de andere onzichtbaar): breekt er een over twee regels,
+            dan verspringt de kaart eronder niet als de tekst wisselt. */}
+        <div className={styles.titels}>
+          {stand === "open" ? (
+            <h1 key="titel-open" id="kaart-titel" ref={titel} tabIndex={-1} className={`${styles.titel} ${styles.tekstIn}`}>
+              Er is nog <span className={styles.fluo}>meer kerst</span>
+            </h1>
+          ) : (
+            <p key="schaduw-open" className={`${styles.titel} ${styles.schaduw}`} aria-hidden="true">
+              Er is nog <span className={styles.fluo}>meer kerst</span>
+            </p>
+          )}
+          {stand === "open" ? (
+            <p key="schaduw-dicht" className={`${styles.titel} ${styles.schaduw}`} aria-hidden="true">
+              Er zit <span className={styles.fluo}>post</span> voor je in
+            </p>
+          ) : (
+            <h1 key="titel-dicht" className={`${styles.titel} ${stand === "opent" ? styles.weg : ""}`}>
+              Er zit <span className={styles.fluo}>post</span> voor je in
+            </h1>
+          )}
+        </div>
 
         {/* De pop-up. Dicht opent een tik (muis en vinger) de kaart; de knop blijft de weg voor
             toetsenbord en schermlezer. Open kan je hem een stukje draaien. */}
