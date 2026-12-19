@@ -198,7 +198,7 @@ Niet gecontroleerd:
 
 ## Open opmerkingen van de controle
 
-- Controles op git status, Datashift en em-dashes: niets onder app/(kerst), app/(kerstspel), components/kerst, beheer of prototype gewijzigd. 'Datashift' komt enkel voor in content/logPosts.test.ts, een test die controleert dat de naam niet voorkomt. Em-dashes staan enkel in tests en docs/archive, niet in nieuwe tekst.
+- Controles op git status, de naam van het vroegere bureau en em-dashes: niets onder app/(kerst), app/(kerstspel), components/kerst, beheer of prototype gewijzigd. De naam komt enkel voor in content/logPosts.test.ts, een test die controleert dat hij nergens anders staat. Em-dashes staan enkel in tests en docs/archive, niet in nieuwe tekst.
 - Dev-server op 3410 antwoordt: alle pagina's in scope en het agent-oppervlak geven 200, /log/proces-in-kaart en /bestaat-niet geven 404. In dev.log staan alleen oude '[browser] unhandledRejection: No link element found for chunk ..css' (HMR-ruis in dev). Geen server-runtimefouten gezien.
 - Niet gedaan, voor Klaas of de gebieden: oude home-componenten opruimen (Hero, CVSection, ExperienceTimeline, EducationList, LanguageSkillsList, LowiSection, ProjectCard, Skills, NidusCta, ContactFooter, home.module.css-klassen, X-ray-context, JarvisExplain*). Een deel is volgens de lijst al weg; ik heb niets verwijderd.
 - Niet gedaan, docs: DIORAMA.md (regels 89 en 277, secties 'Open' en 'Na akkoord ongebruikt', CelTekening), docs/observatory.md, scripts/screenshots.ts en commentaar in JarvisPresence.tsx en SketchSection.tsx noemen nog verwijderde componenten.

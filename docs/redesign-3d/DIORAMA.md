@@ -283,7 +283,7 @@ Na akkoord ongebruikt (nog niet verwijderd): `Hero.tsx`, `home/HomeDuo.tsx`, `ho
 ## Open
 
 - **Oudenaarde 1550:** de link "Terug naar LOWI" in de wereld (`oudenaarde-walk/06_app/index.html`) kan naar `/lowi/oudenaarde-1550` wijzen; dat vraagt een nieuwe publicatie van de wereld.
-- **Kerstcase:** gebouwd op `feat/kerstcase` (ronde 5) en ter review in een PR naar main. Klaas merget zelf.
+- **Kerstcase:** gebouwd op `feat/kerstcase` (ronde 5), live sinds 17/12 via PR #15.
 - Testen op de telefoon met een productiebuild (`npm run build && ./node_modules/.bin/next start -p 3200 -H 0.0.0.0`), vooral in Safari.
 - Prestaties meten: aantal lagen en geheugen op mobiel.
 - Ongebruikte componenten opruimen. Na deze ronde zijn onder meer niet meer in gebruik: `Hero`, `HomeDuo`, `SystemSketch`, `XrayStackStrip`, `LowiSection`, `ProjectCard`, `ContactFooter`, `ExperienceTimeline`, `Skills`, `EducationLanguages`, `NidusIntro`, `NidusArchitecture`, `NidusPlaceholder` (verwijderd), `CelTekening`, `ControlStack`/`XrayToggle` en de X-ray-context. Ook `three` en `@react-three/*` hingen enkel nog aan het verwijderde biotechlabo.
