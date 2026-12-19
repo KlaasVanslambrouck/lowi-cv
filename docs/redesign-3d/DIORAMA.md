@@ -256,6 +256,20 @@ De brandfilm uit `Personal_branding/10_export` (62 s, Engels gesproken, papier e
 - **Bron van de tekst:** `content/sitefilm.ts`, met de tijden uit `Personal_branding/08_audio/_scripts/mix.py`.
 - Analytics: `sitefilm_open` en `sitefilm_einde`.
 
+## Ronde 8: de vlucht op Oudenaarde 1550 (19/12, branch `feat/oudenaarde-vlucht`)
+
+Een korte vlucht (seconde 10 tot 20 van de video van Klaas) tussen de papieren stad en het verhaal op `/lowi/oudenaarde-1550`. Je speelt ze af met de scroll; daarna loopt het laatste beeld over in het papier en begint het verhaal.
+
+- **Plaats:** na de scène, voor het verhaal (`#vlucht`). Het begin van de video (over het platteland) valt bewust weg. De knop "Lees het verhaal" bovenaan springt er gewoon over, en in de sectie staat "Sla de vlucht over".
+- **Opbouw:** sectie van 400svh (260svh in de mobiele opstelling), een podium plakt onder de header. Het kader groeit bij het binnenkomen tot de volle breedte; de film loopt met lichte inertie (zelfde TAU als de camera's) over ± 77 % van de plakkende baan (± 270 px scroll per seconde film op een laptop). Daarna loopt het laatste beeld over in het papier: een masker, zodat het stippenpatroon van de pagina doorloopt. Vier onderschriften met een balk per stuk. De rekensom staat zonder DOM in `components/lowi/oudenaarde/vluchtVoortgang.ts`.
+- **Overgang naar het verhaal:** de sectie heeft een negatieve marge onderaan (-40svh) en het verhaal (`.naVlucht`, boven de vlucht) schuift over het laatste stuk. De overgang is klaar op het moment dat de tekst de onderrand van het kader haalt; in de mobiele opstelling schuift de tekst al in het papier onder het kader terwijl het beeld nog uitloopt. Zo valt er geen leeg papier tussen film en tekst.
+- **Laden:** zolang de film niet binnen is, blijven de onderschriften op het eerste staan en toont het podium "De film laadt · 33 %".
+- **Mobiel:** een film van 16:9 over een staand scherm snijdt te veel weg. In de mobiele opstelling staat de kop erboven, een vierkant kader (gsm) of 4:3 (tablet in portret), en het onderschrift eronder op het papier.
+- **Bestand:** `public/lowi/oudenaarde-1550/vlucht.mp4`, H.264 1280×720, 24 fps, sleutelbeeld om de 6 beelden, zonder geluid, 2,4 MB; plus twee stills (`vlucht-begin.webp`, `vlucht-einde.webp`). Bewust wel in de repo, anders dan de sitefilm: klein genoeg, en zelfde herkomst, zodat de pagina het bestand in één keer als blob kan ophalen (zoeken in het geheugen is op elk toestel meteen raak, ook in Safari op iOS) zonder CORS. Opnieuw maken: `ffmpeg -ss 10 -i bron.mp4 -t 10.04 -an -vf scale=1280:-2:flags=lanczos -c:v libx264 -preset slow -profile:v high -pix_fmt yuv420p -crf 28 -g 6 -keyint_min 6 -sc_threshold 0 -bf 0 -movflags +faststart vlucht.mp4`.
+- **Ophalen:** pas als de sectie tweeënhalf scherm ver is. Gemeten tijdens doorlopend scrollen: zoeken duurt gemiddeld 2,5 ms (Chrome) en 3,8 ms (WebKit).
+- **Zonder beweging** (de knop of `prefers-reduced-motion`) of met Save-Data: geen scrollfilm, maar een gewone speler die je zelf start. Kan het toestel de film niet afspelen: het laatste beeld als foto.
+- **Tekst:** eyebrow "Impressie · gemaakt met AI", kop "Een vlucht naar de Markt". De film is met AI gemaakt (bevestigd door Klaas, 19/12): een impressie, geen bronnenwerk, en dat staat er ook zo. De onderschriften benoemen enkel wat je ziet (Schelde, stadsmuur, daken, Markt en stadhuis).
+
 ## Gewijzigde bestanden
 
 Nieuw:

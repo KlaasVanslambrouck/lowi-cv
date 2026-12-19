@@ -20,10 +20,12 @@ import { localizedPath, pageLanguageLinks } from "@/lib/site";
 import { oudenaardeGraph } from "@/lib/structuredData";
 import type { Language } from "@/types/content";
 import StadScene from "./StadScene";
+import Vlucht from "./Vlucht";
 import styles from "./Oudenaarde.module.css";
 
 // De projectpagina van LOWI over Oudenaarde 1550 (/lowi/oudenaarde-1550):
-// bovenaan de papieren stad met kaartjes, daarna het verhaal als leespagina
+// bovenaan de papieren stad met kaartjes, dan een korte vlucht die met de
+// scroll meeloopt (Vlucht.tsx), daarna het verhaal als leespagina
 // met een inhoudstafel. Zelfde typografie en opbouw als de lange posts in de
 // log (de kerstcase en de procespost). De wereld zelf staat op
 // /lowi/oudenaarde-1550/wereld (rewrite, lib/oudenaardeWereld.ts).
@@ -52,7 +54,11 @@ export default function OudenaardeRoute({ language }: { language: Language }) {
               <main id="inhoud" tabIndex={-1}>
                 <StadScene inhoud={pagina} />
 
-                <div className={proces.verhaal}>
+                {/* De vlucht: met de scroll langs de Schelde naar de Markt,
+                    en dan over in het verhaal. */}
+                <Vlucht inhoud={pagina.vlucht} />
+
+                <div className={`${proces.verhaal} ${styles.naVlucht}`}>
                   <Hoofdstukken hoofdstukken={hoofdstukken} />
 
                   <article id="verhaal" className={`${logStyles.artikel} ${proces.artikel}`} aria-label={LABELS.verhaal[language]}>

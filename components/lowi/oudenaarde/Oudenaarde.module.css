@@ -57,6 +57,13 @@ h1.sceneTitel {
   line-height: 1.45;
 }
 
+/* Het verhaal schuift over het einde van de vlucht (Vlucht.module.css):
+   het moet erboven liggen. */
+.naVlucht {
+  position: relative;
+  z-index: 1;
+}
+
 /* de knop naar de wereld onderaan het verhaal */
 .naarWereld {
   display: flex;

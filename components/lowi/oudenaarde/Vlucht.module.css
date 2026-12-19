@@ -1,0 +1,445 @@
+/* De vlucht (Vlucht.tsx): een film die met de scroll meeloopt, tussen de
+   papieren stad en het verhaal. JS zet op de sectie:
+   --in (0-1): het podium schuift binnen, het kader groeit tot de volle breedte
+   --uit (0-1): het laatste beeld loopt over in het papier (een masker, zodat
+   het stippenpatroon van de pagina doorloopt)
+   --voortgang (0-1): hoe ver de scroll door de vlucht is
+   Dit is geen diorama: filter, opacity en overflow mogen hier gewoon. */
+
+.vlucht {
+  position: relative;
+  /* de tekst is weg voor het papier opkomt: geen witte letters op licht papier */
+  --tekst-zicht: clamp(0, calc(1 - var(--uit, 0) * 2.5), 1);
+  /* de knop "Sla over" verschijnt pas als het kader (bijna) vol is */
+  --knop-zicht: clamp(0, calc((var(--in, 0) - 0.8) * 5), 1);
+  /* linkerrand van de inhoudskolom, gelijk aan de kaartjes erboven */
+  --kolom: max(24px, calc((100% - 1248px) / 2));
+}
+
+@media (min-width: 1024px) {
+  .vlucht {
+    --kolom: max(96px, calc((100% - 1248px) / 2));
+  }
+}
+
+/* ---------- de scrollfilm ---------- */
+
+/* Vier schermen: drie om te vliegen (± 270 px scroll per seconde film op
+   een laptop), het vierde is het podium zelf. Het verhaal schuift over het
+   laatste stuk (negatieve marge, zie de naloop in vluchtVoortgang.ts), zodat
+   er geen leeg papier tussen film en tekst valt. */
+.scrub {
+  height: 400vh;
+  height: 400svh;
+  margin-bottom: -40vh;
+  margin-bottom: -40svh;
+}
+
+.podium {
+  position: sticky;
+  top: var(--header-offset, 76px);
+  height: calc(100vh - var(--header-offset, 76px));
+  height: calc(100svh - var(--header-offset, 76px));
+  overflow: hidden;
+}
+
+/* Het kader groeit van een kaartje op het papier tot de volle breedte. */
+.kader {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc((1 - var(--in, 0)) * 12px);
+  background-color: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  transform: scale(calc(0.86 + 0.14 * var(--in, 0)));
+  transform-origin: 50% 40%;
+  /* Het laatste beeld loopt van onderen over in het papier; het stadhuis
+     blijft bovenaan nog even zichtbaar. */
+  --u: var(--uit, 0);
+  mask-image: linear-gradient(
+    0deg,
+    rgb(0 0 0 / calc(1 - var(--u))) 0%,
+    rgb(0 0 0 / calc(1 - var(--u))) 34%,
+    rgb(0 0 0 / calc(1 - 0.75 * var(--u))) 58%,
+    rgb(0 0 0 / calc(1 - 0.35 * var(--u))) 82%,
+    rgb(0 0 0 / calc(1 - 0.2 * var(--u))) 100%
+  );
+}
+
+.film {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Waas onder de tekst: donker genoeg voor witte letters op elk beeld. */
+.kader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, rgb(8 10 12 / 0.72) 0%, rgb(8 10 12 / 0.38) 26%, transparent 52%),
+    linear-gradient(90deg, rgb(8 10 12 / 0.34) 0%, transparent 46%);
+  opacity: calc(1 - var(--uit, 0));
+}
+
+.tekst {
+  position: absolute;
+  bottom: clamp(28px, 8vh, 80px);
+  left: var(--kolom);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(620px, calc(100% - 2 * var(--kolom)));
+  color: #fff;
+  opacity: calc(var(--tekst-zicht) * clamp(0, calc((var(--in, 0) - 0.5) * 2), 1));
+}
+
+.eyebrow {
+  color: color-mix(in srgb, var(--accent) 30%, #fff);
+  font-weight: 700;
+  font-size: var(--tekst-1, 0.8125rem);
+  letter-spacing: 0.15rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.kop {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(2.2rem, 4.2vw, 4rem);
+  line-height: 1.02;
+  text-wrap: balance;
+}
+
+.scrub .kop {
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.35);
+}
+
+.standen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* De onderschriften liggen op elkaar; enkel het actieve is zichtbaar. */
+.labels {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.label {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-weight: 700;
+  font-size: var(--tekst-4, 1.25rem);
+  line-height: 1.3;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
+}
+
+.label[data-actief] {
+  opacity: 1;
+  transform: none;
+}
+
+.nummer {
+  color: color-mix(in srgb, var(--accent) 30%, #fff);
+  font-size: var(--tekst-1, 0.8125rem);
+  letter-spacing: 0.08rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Een streep per onderschrift, zoals de haltes van een rondleiding. */
+.balk {
+  display: grid;
+  grid-template-columns: repeat(var(--standen, 4), 1fr);
+  gap: 6px;
+  width: min(100%, 340px);
+}
+
+.streep {
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background-color: rgb(255 255 255 / 0.3);
+}
+
+.vul {
+  display: block;
+  height: 100%;
+  background-color: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+
+.hint,
+.laden {
+  color: rgb(255 255 255 / 0.86);
+  font-size: var(--tekst-1, 0.8125rem);
+  line-height: 1.4;
+}
+
+.hint {
+  opacity: clamp(0, calc(1 - var(--voortgang, 0) * 14), 1);
+}
+
+/* Tot de film er is: hoe ver het laden staat, in plaats van de hint. */
+.vlucht:not([data-klaar]) .hint,
+.vlucht[data-klaar] .laden {
+  display: none;
+}
+
+.laden span {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wie niet wil vliegen, springt naar het verhaal. */
+.overslaan {
+  position: absolute;
+  top: 18px;
+  right: var(--kolom);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background-color: rgb(8 10 12 / 0.5);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--tekst-2, 0.9375rem);
+  text-decoration: none;
+  opacity: calc(var(--tekst-zicht) * var(--knop-zicht));
+}
+
+.overslaan:hover .overslaanTekst {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.overslaan:focus-visible {
+  opacity: 1;
+  outline: 3px solid var(--teal);
+  outline-offset: 3px;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Lage schermen (een telefoon op zijn kant): kleiner, zonder hint. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .tekst {
+    bottom: 18px;
+    gap: 6px;
+  }
+
+  .kop {
+    font-size: clamp(1.6rem, 3.4vw, 2.2rem);
+  }
+
+  .label {
+    font-size: var(--tekst-3, 1.0625rem);
+  }
+
+  .hint,
+  .laden {
+    display: none;
+  }
+
+  .overslaan {
+    top: 10px;
+  }
+}
+
+/* AFSPRAAK "mobiele opstelling" (zelfde query als in
+   components/diorama/Scene.module.css): telefoons en tablets in portret.
+   Een film van 16:9 over een staand scherm zou het grootste deel van het
+   beeld wegsnijden. Hier is de film een kader over de volle breedte, met de
+   kop erboven en het onderschrift eronder, op het papier. */
+@media (max-width: 760px), (max-width: 1023px) and (orientation: portrait) {
+  .scrub {
+    height: 260vh;
+    height: 260svh;
+    margin-bottom: -40vh;
+    margin-bottom: -40svh;
+  }
+
+  .podium {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    padding: 8px 0 16px;
+  }
+
+  .tekst {
+    display: contents;
+    color: var(--ink);
+  }
+
+  .tekst > *,
+  .overslaan {
+    margin-inline: var(--kolom);
+  }
+
+  .scrub .eyebrow {
+    order: 0;
+    color: var(--teal);
+    /* de kop gaat samen met het beeld weg, niet eerder (geen leeg papier
+       boven een kader dat nog uitloopt) */
+    opacity: calc(1 - var(--uit, 0));
+  }
+
+  .scrub .kop {
+    order: 1;
+    margin-top: -6px;
+    text-shadow: none;
+    opacity: calc(1 - var(--uit, 0));
+  }
+
+  .kop {
+    font-size: clamp(1.9rem, 7.4vw, 2.8rem);
+  }
+
+  .kader {
+    order: 2;
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 52vh;
+    max-height: 52svh;
+    margin-block: 4px;
+  }
+
+  .kader::after {
+    content: none;
+  }
+
+  .standen {
+    order: 3;
+    margin-top: 0;
+    opacity: var(--tekst-zicht);
+  }
+
+  .nummer {
+    color: color-mix(in srgb, var(--accent) 84%, var(--ink));
+  }
+
+  .streep {
+    background-color: color-mix(in srgb, var(--rule) 80%, transparent);
+  }
+
+  .vul {
+    background-color: var(--ink);
+  }
+
+  .hint,
+  .laden {
+    color: var(--mute);
+  }
+
+  .overslaan {
+    order: 4;
+    position: static;
+    align-self: flex-start;
+    padding: 0;
+    background: none;
+    color: var(--ink);
+    opacity: var(--tekst-zicht);
+  }
+
+  .overslaanTekst {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+}
+
+/* Telefoon: een vierkant kader, zodat het beeld groot genoeg blijft. */
+@media (max-width: 599px) {
+  .kader {
+    aspect-ratio: 1 / 1;
+  }
+}
+
+/* Tablet in portret: een kader van 5:4, zodat het podium gevuld is. */
+@media (min-width: 600px) and (max-width: 1023px) and (orientation: portrait) {
+  .kader {
+    aspect-ratio: 5 / 4;
+    max-height: 60vh;
+    max-height: 60svh;
+  }
+}
+
+/* ---------- zonder beweging: een gewone speler ---------- */
+
+.stil {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 72px var(--kolom) 24px;
+}
+
+.stil > * {
+  width: 100%;
+  max-width: 1040px;
+  margin-inline: auto;
+}
+
+.stil .eyebrow {
+  color: var(--teal);
+}
+
+.stil .kop {
+  color: var(--ink);
+}
+
+.stilBeeld {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 4px auto 0;
+}
+
+.stilBeeld video,
+.stilBeeld img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background-color: #2a2d2a;
+}
+
+.onderschrift {
+  color: var(--mute);
+  font-size: var(--tekst-2, 0.9375rem);
+  line-height: 1.5;
+}
+
+@media print {
+  .vlucht {
+    display: none;
+  }
+}

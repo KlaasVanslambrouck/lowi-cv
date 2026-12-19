@@ -30,6 +30,32 @@ export interface ProjectSectie extends LogSectie {
   id: string;
 }
 
+/**
+ * Een korte film die je met de scroll afspeelt: seconde 10 tot 20 van de
+ * vlucht van Klaas (het begin, over het platteland, valt bewust weg). Het
+ * bestand is één keer omgezet met ffmpeg: H.264, 1280×720, 24 fps, elke
+ * zesde beeld een sleutelbeeld (snel zoeken bij het scrollen), zonder geluid.
+ */
+export interface Vlucht {
+  /** mp4, ± 2,4 MB, in public/ (zelfde herkomst: ineens op te halen zonder CORS) */
+  video: string;
+  /** eerste en laatste beeld, als poster en als terugval */
+  begin: string;
+  einde: string;
+  /** lengte van de film in seconden */
+  duur: number;
+  eyebrow: Bilingual;
+  kop: Bilingual;
+  /** wat je ziet, voor schermlezers, de Markdown en de stille versie */
+  beschrijving: Bilingual;
+  hint: Bilingual;
+  /** zolang de film laadt, met het percentage erachter */
+  laden: Bilingual;
+  overslaan: Bilingual;
+  /** de onderschriften, met het moment (in seconden van de film) waarop ze beginnen */
+  standen: readonly { vanaf: number; label: Bilingual }[];
+}
+
 export interface ProjectPagina {
   basePath: "/lowi/oudenaarde-1550";
   /** Pad van de wereld zelf (rewrite naar het eigen Vercel-project). */
@@ -47,6 +73,8 @@ export interface ProjectPagina {
     haltes: readonly { stand: Exclude<StadStand, "overzicht">; eyebrow: Bilingual; kop: Bilingual; tekst: Bilingual }[];
     brug: { eyebrow: Bilingual; kop: Bilingual; tekst: Bilingual; link: Bilingual };
   };
+  /** De vlucht tussen de stad en het verhaal (components/lowi/oudenaarde/Vlucht.tsx). */
+  vlucht: Vlucht;
   inleiding: readonly Bilingual[];
   cijfers: readonly { waarde: Bilingual; label: Bilingual }[];
   secties: readonly ProjectSectie[];
@@ -123,6 +151,27 @@ export const OUDENAARDE_1550: ProjectPagina = {
       ),
       link: b("Lees hoe het gemaakt is", "Read how it was made"),
     },
+  },
+  vlucht: {
+    video: "/lowi/oudenaarde-1550/vlucht.mp4",
+    begin: "/lowi/oudenaarde-1550/vlucht-begin.webp",
+    einde: "/lowi/oudenaarde-1550/vlucht-einde.webp",
+    duur: 10,
+    eyebrow: b("Impressie · gemaakt met AI", "Impression · made with AI"),
+    kop: b("Een vlucht naar de Markt", "A flight to the Market Square"),
+    beschrijving: b(
+      "Een korte vlucht, gemaakt met AI: een impressie, geen bronnenwerk. Langs de Schelde, over de stadsmuur en de daken, tot op de Markt voor het stadhuis.",
+      "A short flight, made with AI: an impression, not sourced work. Along the Scheldt, over the town wall and the roofs, down to the Market Square in front of the town hall.",
+    ),
+    hint: b("Scroll om mee te vliegen", "Scroll to fly along"),
+    laden: b("De film laadt", "Loading the film"),
+    overslaan: b("Sla de vlucht over", "Skip the flight"),
+    standen: [
+      { vanaf: 0, label: b("Langs de Schelde", "Along the Scheldt") },
+      { vanaf: 1.6, label: b("Over de stadsmuur", "Over the town wall") },
+      { vanaf: 3.9, label: b("Over de daken", "Over the roofs") },
+      { vanaf: 5.9, label: b("De Markt en het stadhuis", "The Market Square and the town hall") },
+    ],
   },
   inleiding: [
     b(

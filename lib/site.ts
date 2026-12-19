@@ -207,7 +207,7 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = [
     path: "/lowi/oudenaarde-1550",
     changeFrequency: "monthly",
     priority: 0.7,
-    lastModified: "2026-12-18",
+    lastModified: "2026-12-19",
     localized: true,
   },
   // De log (content/logPosts.ts). Paden uitgeschreven, zoals de rest van
